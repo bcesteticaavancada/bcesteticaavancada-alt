@@ -34,6 +34,12 @@ async function openClient(id){
  section.querySelector('p').textContent=client.nome+' · '+client.telefone;list.replaceChildren();
  for(const visit of client.atendimentos){
   const item=node('li',visit.data+' · '+visit.procedimento),details=node('ul');
+  if(Number.isSafeInteger(visit.contratado_centavos)){
+   const received=visit.recebimentos.reduce((sum,receipt)=>sum+receipt.valor_centavos,0);
+   details.append(node('li','Contratado R$ '+format(visit.contratado_centavos)),
+    node('li','Recebido R$ '+format(received)),
+    node('li','A receber R$ '+format(visit.contratado_centavos-received)));
+  }
   for(const r of visit.retornos)details.append(node('li','Retorno em '+r.data+' às '+r.hora));
   for(const d of visit.documentos)details.append(node('li','Documento vinculado · '+optionText(d.categoria)));
   for(const r of visit.recebimentos)details.append(node('li','Recebimento em '+r.data+' · R$ '+format(r.valor_centavos)));
@@ -75,7 +81,7 @@ $('mic').onclick=async()=>{
  }catch{stream?.getTracks().forEach(t=>t.stop());status('O microfone está indisponível. Você pode anexar o arquivo.');}
 };
 $('pdf').onclick=async()=>{try{const blob=await makePdf(items);const a=node('a');a.href=objUrl(blob);a.download='maya-scan-copia.pdf';a.click();status('Cópia multipágina preparada.');}catch(e){status(e.message);}};
-function setSample(){$('message').value='Cadastre a cliente. Nome: Íris Exemplo; telefone: 31900001111. Ela realizou um procedimento de R$ 600, pagou R$ 200 no Pix, vai pagar o restante no próximo mês e precisa de retorno.';$('kind').value='auto';$('message').focus();}
+function setSample(){$('message').value='Cadastre a cliente. Nome: Íris Exemplo; telefone: 31900001111. Ela realizou um procedimento de R$ 900, pagou R$ 680 no Pix, vai pagar o restante no próximo mês e precisa de retorno.';$('kind').value='auto';$('message').focus();}
 $('example').onclick=setSample;
 for(const [k,v] of Object.entries(types))opt($('kind'),k,v.label);
 const records=async type=>api('list',{tipo:type});

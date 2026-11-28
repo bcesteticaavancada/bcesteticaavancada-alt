@@ -25,8 +25,24 @@ async function body(req,limit){
  return Buffer.concat(buffers);
 }
 const wallClock=()=>Date.now();
-export async function startLab({port=0,store=new ReviewStore(),clock=wallClock}={}){
+function cloudPreviewOrigin(value){
+ if(value===undefined)return null;
+ const url=URL.parse(value);
+ const previewHost=/^8080-[a-z0-9-]+(?:\.[a-z0-9-]+)*\.cloudshell\.dev$/;
+ if(!url||url.protocol!=='https:'||!previewHost.test(url.hostname)||
+    (value!==url.origin&&value!==url.origin+'/')||url.port){
+  throw Error('MAYA_LAB_PREVIEW_ORIGIN deve conter a origem HTTPS exata da prévia do Cloud Shell na porta 8080.');
+ }
+ return url.origin;
+}
+export async function startLab({port=0,store,clock=wallClock,previewOrigin}={}){
+ const preview=cloudPreviewOrigin(previewOrigin);
+ store??=new ReviewStore();
  const tickets=new Map(),sessions=new Map();
+ const allowedHosts=new Set();
+ const cookieName=preview?'__Host-maya_lab':'maya_lab';
+ const cookiePattern=new RegExp('(?:^|;\\s*)'+cookieName+'=([a-f0-9]{64})(?:;|$)');
+ const cookie=(value,age)=>cookieName+'='+value+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+age+(preview?'; Secure':'');
  let origin,cash;
  const sessionFor=sid=>{
   const session=sid&&sessions.get(digest(sid));
@@ -42,7 +58,9 @@ export async function startLab({port=0,store=new ReviewStore(),clock=wallClock}=
   const headers={'Cache-Control':'no-store','Content-Security-Policy':csp,'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Permissions-Policy':'microphone=(self), camera=(self), geolocation=()','Cross-Origin-Resource-Policy':'same-origin','X-Frame-Options':'DENY'};
   const json=(data,status=200,more={})=>{res.writeHead(status,{...headers,'Content-Type':'application/json',...more});res.end(JSON.stringify(data));};
   try{
-   if(req.headers.host!==new URL(origin).host)throw fault(403,'Origem indisponível.');
+   // The proxy may preserve Host or rewrite it to the listener. Forwarding headers grant no authority.
+   if(req.headersDistinct.host?.length!==1||!allowedHosts.has(req.headers.host)||
+      (req.headers.origin!==undefined&&req.headers.origin!==origin))throw fault(403,'Origem indisponível.');
    const path=new URL(req.url,origin).pathname;
    if(req.method==='GET'&&choices.has(path)){
     let bytes;try{bytes=await readFile(join(root,choices.get(path)));}catch{throw fault(404,'Recurso local indisponível.');}
@@ -53,7 +71,7 @@ export async function startLab({port=0,store=new ReviewStore(),clock=wallClock}=
    const isDocument=path==='/api/original',contentType=req.headers['content-type']?.split(';')[0];
    if(contentType!==(isDocument?'application/octet-stream':'application/json'))throw fault(415,'Formato indisponível.');
    // Authenticate before reading any medium. Audio bytes are never accepted as an operation.
-   const sid=(req.headers.cookie||'').match(/(?:^|;\s*)maya_lab=([a-f0-9]{64})(?:;|$)/)?.[1];
+   const sid=(req.headers.cookie||'').match(cookiePattern)?.[1];
    const p=sessionFor(sid);
    if(path!=='/api/session'&&!p)throw fault(401,'Sessão expirada. Abra o acesso local de homologação.');
    if(!['/api/session','/api/logout','/api/cash'].includes(path)&&!canReadCash(p)){
@@ -76,9 +94,9 @@ export async function startLab({port=0,store=new ReviewStore(),clock=wallClock}=
     if(!activeCentralProfile(profile))throw fault(403,'Perfil indisponível.');
     const secret=randomBytes(32).toString('hex'),session={id:profile.id,session:randomUUID(),until:clock()+45*60000};
     sessions.set(digest(secret),session);
-    return json({ready:true,operacional:canReadCash(profile)},200,{'Set-Cookie':'maya_lab='+secret+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=2700'});
+    return json({ready:true,operacional:canReadCash(profile)},200,{'Set-Cookie':cookie(secret,2700)});
    }
-   if(path==='/api/logout'){sessions.delete(digest(sid));return json({ok:true},200,{'Set-Cookie':'maya_lab=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'});}
+   if(path==='/api/logout'){sessions.delete(digest(sid));return json({ok:true},200,{'Set-Cookie':cookie('',0)});}
    if(path==='/api/intake'){keys('propostas');return json(store.intake(p,b.propostas));}
    if(path==='/api/review'){keys('id','campos','homonimo');return json(store.review(p,b.id,b.campos,{homonimo:b.homonimo}));}
    if(path==='/api/confirm'){keys('id','token');return json(store.confirm(p,b.id,b.token));}
@@ -107,13 +125,23 @@ export async function startLab({port=0,store=new ReviewStore(),clock=wallClock}=
   }catch(err){json({error:err.status||!err.code?String(err.message).slice(0,220):'A operação não foi concluída.'},err.status||400);}
  });
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(port,'127.0.0.1',ok);});
- origin='http://127.0.0.1:'+server.address().port;
+ const localHost='127.0.0.1:'+server.address().port,localOrigin='http://'+localHost;
+ origin=preview||localOrigin;
+ allowedHosts.add(localHost);
+ if(preview){
+  const host=new URL(preview).host;
+  allowedHosts.add(host);
+  allowedHosts.add(host+':443');
+  allowedHosts.add('localhost:'+server.address().port);
+ }
  cash=createLocalCash({origin,store,sessionFor,clock});
  const close=()=>{server.close();server.closeAllConnections();};
  const lifetime=setTimeout(close,60*60000);lifetime.unref();
  server.on('close',()=>{clearTimeout(lifetime);sessions.clear();tickets.clear();store.db.close();});
- return {origin,issue,close};
+ return {origin,localOrigin,issue,close};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const lab=await startLab();console.log('Maya Executiva · homologação com dados fictícios\nAbra em até cinco minutos no mesmo aparelho:\n'+lab.origin+'/#'+lab.issue()+'\nCtrl+C encerra e descarta a sessão.');
+ const previewOrigin=process.env.MAYA_LAB_PREVIEW_ORIGIN;
+ const lab=await startLab({previewOrigin,port:previewOrigin===undefined?0:8080});
+ console.log('Maya Executiva · homologação com dados fictícios\nAbra o link completo em até cinco minutos'+(previewOrigin?' na conta do Cloud Shell':' no mesmo aparelho')+':\n'+lab.origin+'/#'+lab.issue()+'\nCtrl+C encerra e descarta a sessão.');
 }
