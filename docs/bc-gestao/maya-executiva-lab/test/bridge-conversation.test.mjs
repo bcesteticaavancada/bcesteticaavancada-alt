@@ -71,3 +71,33 @@ test('a rota privada rejeita modelo, papel e autorização do cliente; preserva 
   assert.equal((await turn('Cadastre. Nome: Íris Exemplo; realizou um procedimento de R$ 900, pagou R$ 680 e precisa de retorno.')).body.handled,false);
   assert.equal((await fetch(app.origin+'/bridge-providers.mjs')).status,404);
 });
+
+test('homônimos: preserva pagamento, limita a escolha às candidatas e exige confirmação',async t=>{
+  const {store,cookie,post,turn}=await session(t);
+  const p={...store.profile(actorDemo),session:randomUUID(),until:Date.now()+30000};
+  const source={modalidade:'texto',mime_type:'text/plain',sha256_arquivo:digest('homônimos fictícios'),motor_utilizado:'parser_texto_local',processado_100_local:true,confianca_global:null};
+  const write=(tipo,campos,homonimo=false)=>{
+    const op=store.intake(p,[{tipo,campos,origem_captura:source,evidencias:[],depends:[]}]).entidades[0];
+    const {token}=store.review(p,op.id,campos,{homonimo});return store.confirm(p,op.id,token).referencia_homologacao;
+  };
+  const a=write('cadastro',{nome:'Íris Exemplo',telefone:'31900001111'});
+  const b=write('cadastro',{nome:'Íris Exemplo',telefone:'31900002222'},true);
+  const c=write('cadastro',{nome:'Íris Exemplo',telefone:'31911112222'},true);
+  const other=write('cadastro',{nome:'Outra Exemplo',telefone:'31900003333'});
+  for(const cliente_id of [a,b,c,other])write('atendimento',{cliente_id,procedimento:'Limpeza de pele',profissional:'Ana Exemplo',data:'2026-10-10',hora:'10:00',contratado_centavos:90000});
+  let response=await turn('Íris Exemplo pagou R$ 680 via Pix em 15/10/2026');
+  assert.match(response.body.text,/final do WhatsApp/);assert.equal(response.body.card,undefined);
+  response=await turn('3333');
+  assert.match(response.body.text,/Não identifiquei/);assert.equal(response.body.card,undefined);
+  response=await turn('2222');
+  assert.match(response.body.text,/WhatsApp completo/);assert.equal(response.body.card,undefined);
+  response=await turn('(31) 90000-2222');
+  assert.equal(response.status,200);
+  assert.match(response.body.card.lines.join(' '),/680,00.*15\/10\/2026/);
+  assert.equal(store.db.prepare("SELECT count(*) n FROM records WHERE kind='recebimento'").get().n,0);
+  const payload={id:response.body.card.id,token:response.body.card.token};
+  const [first,second]=await Promise.all([post('confirm',payload,cookie),post('confirm',payload,cookie)]);
+  assert.equal(first.status,200);assert.equal(first.body.referencia_homologacao,second.body.referencia_homologacao);
+  const rows=store.db.prepare("SELECT body FROM records WHERE kind='recebimento'").all().map(row=>JSON.parse(row.body));
+  assert.equal(rows.length,1);assert.equal(rows[0].cliente_id,b);assert.equal(rows[0].valor_centavos,68000);assert.equal(rows[0].data,'2026-10-15');
+});
