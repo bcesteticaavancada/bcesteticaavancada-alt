@@ -1,6 +1,6 @@
 // BC-PONTE-013 — isolated synthetic pilot; no server route, database access or real client input.
 // Import and call runBridgePilot({mode:'mock'}) to exercise the request chain without network.
-// Live mode requires explicit flag plus both provider credentials/models; at most two requests per invocation, no retries.
+// The legacy live signature is retained for injected tests only. The server uses bridge-orchestrator.
 // Do not expose live mode through the browser. API costs and data policy must be reviewed before activation.
 export async function runBridgePilot({mode="off",env={},transport}={}){
  const fixture=Object.freeze({id:"BC-PONTE-013",contratado_centavos:90000,recebido_centavos:68000});
@@ -18,7 +18,9 @@ export async function runBridgePilot({mode="off",env={},transport}={}){
   if(url==="https://generativelanguage.googleapis.com/v1beta/models/mock-gemini:generateContent"&&JSON.parse(opts.body).contents[0].parts[0].text.includes("Proposta do primeiro modelo: 22000"))return {ok:true,json:async()=>({candidates:[{finishReason:"STOP",content:{parts:[{text:"22000"}]}}]})};
   return {ok:false,status:400};
  };
- const send=transport??(mock?mockTransport:globalThis.fetch);
+ // Never give this compatibility runner a real credential or a default network transport.
+ if(!mock && (typeof transport!=='function' || transport===globalThis.fetch))throw Error("Integração externa bloqueada. Use a ponte do servidor.");
+ const send=transport??mockTransport;
  if(typeof send!=="function")throw Error("Transporte indisponível");
  async function post(url,headers,payload){
   calls++;
@@ -32,10 +34,10 @@ export async function runBridgePilot({mode="off",env={},transport}={}){
   return Number(s.trim());
  }
  const prompt="Teste exclusivamente fictício BC-PONTE-013. Contratado: "+fixture.contratado_centavos+" centavos. Recebido: "+fixture.recebido_centavos+" centavos. Calcule a diferença. Responda somente o número inteiro de centavos, sem texto.";
- const a=await post("https://api.openai.com/v1/responses",{Authorization:"Bearer "+config.OPENAI_API_KEY},{model:config.OPENAI_MODEL,input:prompt,max_output_tokens:256,store:false});
+ const a=await post("https://api.openai.com/v1/responses",{Authorization:"Bearer "+(mock?"mock-openai":"fake-openai-key")},{model:config.OPENAI_MODEL,input:prompt,max_output_tokens:256,store:false});
  if(a.status!=="completed")throw Error("Resposta OpenAI incompleta");
  const first=parse(a.output?.filter(x=>x.type==="message").flatMap(x=>x.content??[]).filter(x=>x.type==="output_text").map(x=>x.text).join(""));
- const b=await post("https://generativelanguage.googleapis.com/v1beta/models/"+config.GEMINI_MODEL+":generateContent",{"x-goog-api-key":config.GEMINI_API_KEY},{contents:[{role:"user",parts:[{text:prompt+" Proposta do primeiro modelo: "+first+". Confira independentemente."}]}],generationConfig:{maxOutputTokens:256}});
+ const b=await post("https://generativelanguage.googleapis.com/v1beta/models/"+config.GEMINI_MODEL+":generateContent",{"x-goog-api-key":mock?"mock-gemini":"fake-gemini-key"},{contents:[{role:"user",parts:[{text:prompt+" Proposta do primeiro modelo: "+first+". Confira independentemente."}]}],generationConfig:{maxOutputTokens:256}});
  const candidate=b.candidates?.[0];
  if(candidate?.finishReason!=="STOP")throw Error("Resposta Gemini incompleta");
  const second=parse(candidate.content?.parts?.filter(x=>!x.thought).map(x=>x.text??"").join(""));

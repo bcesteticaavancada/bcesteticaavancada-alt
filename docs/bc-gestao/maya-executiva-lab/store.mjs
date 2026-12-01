@@ -18,6 +18,7 @@ export const actorDemo='00000000-0000-4000-8000-000000000001';
 export class ReviewStore {
  constructor({clock=Date.now,beforeCommit=()=>{},databasePath=':memory:'}={}){
   this.clock=clock;this.beforeCommit=beforeCommit;
+  this.persistent=databasePath!==':memory:'&&Boolean(databasePath);
   this.db=new DatabaseSync(databasePath);
   this.db.exec(`PRAGMA foreign_keys=ON;
     CREATE TABLE IF NOT EXISTS profiles(id TEXT PRIMARY KEY,role TEXT NOT NULL,active INTEGER NOT NULL CHECK(active IN (0,1)));
@@ -52,6 +53,15 @@ export class ReviewStore {
   return this.db.prepare('SELECT id,body FROM records WHERE actor=? AND kind=? ORDER BY rowid DESC LIMIT 120').all(p.id,type).map(r=>{
     const f=read(r);return {id:r.id,nome:f.nome||f.titulo||f.procedimento,telefone:f.telefone?.slice(-4),cliente_id:f.cliente_id};
   });
+ }
+ outstanding(p){
+  this.authorize(p);
+  const visits=this.db.prepare("SELECT id,json_extract(body,'$.contratado_centavos') AS total FROM records WHERE actor=? AND kind='atendimento'").all(p.id);
+  const payments=this.db.prepare("SELECT json_extract(body,'$.atendimento_id') AS visit,sum(json_extract(body,'$.valor_centavos')) AS total FROM records WHERE actor=? AND kind='recebimento' GROUP BY visit").all(p.id);
+  const paid=new Map(payments.map(row=>[row.visit,row.total]));
+  const total=visits.reduce((sum,visit)=>sum+Math.max(0,(visit.total??0)-(paid.get(visit.id)??0)),0);
+  if(!Number.isSafeInteger(total))throw fault(422,'Saldo fora do intervalo.');
+  return total;
  }
  history(p){this.authorize(p);return this.db.prepare('SELECT actor,role,kind,event,op,at FROM audit WHERE actor=? ORDER BY id DESC LIMIT 60').all(p.id);}
  clientFile(p,id){

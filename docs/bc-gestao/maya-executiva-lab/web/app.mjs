@@ -1,3 +1,4 @@
+import {createConversationUI} from './conversation-ui.mjs';
 import {types} from './contract.mjs';
 import {extract} from './extract.mjs';
 import {readMedia,redoScan,makePdf,recorderMime,textSource} from './media.mjs';
@@ -131,9 +132,11 @@ async function showCard(op,original){
  },'primary'));
  buttons.append(button('Cancelar',async()=>{const canceled=await api('cancel',{id:op.id});tokens.delete(op.id);await showCard(canceled,original);status('Cartão cancelado.');}));
 }
+const chatTurn=createConversationUI({api,status,openClient,message:$('message'),cards:$('cards')});
 $('prepare').onclick=async()=>{
  const b=$('prepare');if(busy)return;b.disabled=true;
  try{const message=$('message').value.trim(),kind=$('kind').value;if(!message&&!items.length)throw Error('Escreva um pedido ou selecione um anexo.');
+  if(!items.length && kind==='auto' && await chatTurn(message))return;
   const inputs=items.length?[...items]:[{file:null,text:'',source:await textSource(message)}];let total=0;
   // The first attachment provides the business fields. Additional originals get their own document card.
   const proposed=[];for(const [index,item] of inputs.entries()){

@@ -1,6 +1,9 @@
 import http from 'node:http';
 import {randomBytes,randomUUID} from 'node:crypto';
-import {readFile,access} from 'node:fs/promises';
+import {readFile,access,open} from 'node:fs/promises';
+import {constants} from 'node:fs';
+import {createBridge} from './bridge-orchestrator.mjs';
+import {createConversation} from './conversation.mjs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {join,dirname,extname} from 'node:path';
 import {ReviewStore,fault,actorDemo,digest} from './store.mjs';
@@ -10,7 +13,7 @@ import {createLocalCash} from './central-local.mjs';
 const root=dirname(fileURLToPath(import.meta.url));
 const choices=new Map(Object.entries({
  '/':'web/index.html','/style.css':'web/style.css','/app.mjs':'web/app.mjs','/scan.mjs':'web/scan.mjs','/media.mjs':'web/media.mjs',
- '/contract.mjs':'contract.mjs','/extract.mjs':'extract.mjs','/media-format.mjs':'media-format.mjs',
+ '/conversation-ui.mjs':'web/conversation-ui.mjs','/contract.mjs':'contract.mjs','/extract.mjs':'extract.mjs','/media-format.mjs':'media-format.mjs',
  '/maya-finance-preview/engine.mjs':'../maya-finance-preview/engine.mjs','/envelope-v1.schema.json':'envelope-v1.schema.json'
 }));
 const lock=JSON.parse(await readFile(join(root,'assets.lock.json'),'utf8'));
@@ -35,9 +38,21 @@ function cloudPreviewOrigin(value){
  }
  return url.origin;
 }
-export async function startLab({port=0,store,clock=wallClock,previewOrigin}={}){
+export async function startLab({port=0,store,clock=wallClock,previewOrigin,bridgeOptions={}}={}){
  const preview=cloudPreviewOrigin(previewOrigin);
- store??=new ReviewStore();
+ store??=new ReviewStore({clock});
+ const env=bridgeOptions.env??process.env;
+ let ledgerStore=store;
+ if(env.MAYA_BRIDGE_LEDGER && env.BC_BRIDGE_LIVE==='AUTHORIZED_SYNTHETIC_ONLY'){
+  const file=await open(env.MAYA_BRIDGE_LEDGER,constants.O_RDWR|constants.O_CREAT|constants.O_NOFOLLOW|constants.O_NONBLOCK,0o600);
+  try{
+   const st=await file.stat();
+   if(!st.isFile() || st.uid!==process.getuid() || (st.mode&0o077)!==0)throw Error('Arquivo privado de orçamento indisponível.');
+   ledgerStore=new ReviewStore({databasePath:env.MAYA_BRIDGE_LEDGER,clock});
+  }finally{await file.close();}
+ }
+ const propose=createBridge({...bridgeOptions,store,ledgerStore,env,clock});
+ const converse=createConversation({store,propose,clock});
  const tickets=new Map(),sessions=new Map();
  const allowedHosts=new Set();
  const cookieName=preview?'__Host-maya_lab':'maya_lab';
@@ -97,6 +112,11 @@ export async function startLab({port=0,store,clock=wallClock,previewOrigin}={}){
     return json({ready:true,operacional:canReadCash(profile)},200,{'Set-Cookie':cookie(secret,2700)});
    }
    if(path==='/api/logout'){sessions.delete(digest(sid));return json({ok:true},200,{'Set-Cookie':cookie('',0)});}
+   if(path==='/api/conversation'){
+    keys('requestId','message');
+    try { return json(await converse(p,b,()=>Boolean(sessionFor(sid)))); }
+    catch(error){if([400,401,403,409,422,429].includes(error.status))throw error;throw fault(503,'A Maya não conseguiu concluir este pedido agora.');}
+   }
    if(path==='/api/intake'){keys('propostas');return json(store.intake(p,b.propostas));}
    if(path==='/api/review'){keys('id','campos','homonimo');return json(store.review(p,b.id,b.campos,{homonimo:b.homonimo}));}
    if(path==='/api/confirm'){keys('id','token');return json(store.confirm(p,b.id,b.token));}
@@ -137,7 +157,7 @@ export async function startLab({port=0,store,clock=wallClock,previewOrigin}={}){
  cash=createLocalCash({origin,store,sessionFor,clock});
  const close=()=>{server.close();server.closeAllConnections();};
  const lifetime=setTimeout(close,60*60000);lifetime.unref();
- server.on('close',()=>{clearTimeout(lifetime);sessions.clear();tickets.clear();store.db.close();});
+ server.on('close',()=>{clearTimeout(lifetime);sessions.clear();tickets.clear();if(ledgerStore!==store)ledgerStore.db.close();store.db.close();});
  return {origin,localOrigin,issue,close};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

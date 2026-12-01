@@ -1,4 +1,7 @@
 # Maya Executiva — fundação multimodal (rascunho)
+
+[Missão 016 — ponte, critérios de aceite e diagnóstico protegido da OpenAI](./MISSAO-016.md)
+
 Branch derivada do PR #93. Sem integração produtiva. O módulo prepare é somente um contrato de revisão sintético, não um mecanismo de autorização real. O campo clientVerified é um fixture e nunca deve ser confiado quando enviado pelo navegador.
 ## Próximas etapas
 - Texto, áudio, foto e PDF: adaptadores de extração substituíveis, desligados por padrão. OCR local primeiro; avaliar provedores e LGPD antes de qualquer envio de dados pessoais. Conteúdo extraído é dado não confiável, nunca instrução.
