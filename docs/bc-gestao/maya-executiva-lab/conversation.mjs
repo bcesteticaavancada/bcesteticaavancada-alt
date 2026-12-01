@@ -31,24 +31,7 @@ function paymentFields(msg,draft,store,p) {
   const f=draft.fields, normalized=label(msg);
   if (/\b(?:nao|ainda nao)\s+(?:pagou|paguei|recebi|recebeu)|\b(?:por sessao|a pagar)\b/.test(normalized))
     return 'Confirme o valor total que já entrou antes de lançar.';
-  const names=store.list(p,'cadastro');
-  let matches=names.filter(c=>(' '+normalized+' ').includes(' '+label(c.nome)+' '));
-  if (!matches.length && draft.waiting==='cliente_id') matches=names.filter(c=>c.telefone && normalized===c.telefone);
-  if (matches.length>1) {
-    delete f.cliente_id;delete f.atendimento_id;draft.waiting='cliente_id';
-    return 'Encontrei mais de um cadastro. Qual é o final do WhatsApp?';
-  }
-  if (matches.length===1) {
-    if (f.cliente_id!==matches[0].id) delete f.atendimento_id;
-    f.cliente_id=matches[0].id;draft.name=matches[0].nome;
-  }
-  if (f.cliente_id) {
-    const visits=store.clientFile(p,f.cliente_id).atendimentos;
-    let candidates=visits.filter(v=>normalized.includes(label(v.procedimento)) || (normalized.includes(v.data)&&normalized.includes(v.hora)));
-    if (!candidates.length && visits.length===1) candidates=visits;
-    if(candidates.length===1){f.atendimento_id=candidates[0].id;draft.visit=candidates[0].procedimento;}
-    if(!f.atendimento_id && visits.length===0) return 'Essa cliente ainda precisa de um atendimento registrado. Qual é a cliente do atendimento que você quer lançar?';
-  }
+  // Capture payment details before asking which of the homonyms is the client.
   const amount=msg.match(/(?:R\$\s*|(?:recebi|pagou|recebimento de|pagamento de|valor de)\s+)(\d+(?:[.]\d{3})*(?:,\d{1,2})?)(?![\d.,])/iu)?.[1] ??
     (draft.waiting==='valor_centavos' && /^\s*\d+(?:[.,]\d{1,2})?\s*$/.test(msg)?msg.trim():null);
   if (amount) {try{const n=cents(amount);if(n>0)f.valor_centavos=n;}catch{}}
@@ -57,8 +40,44 @@ function paymentFields(msg,draft,store,p) {
   const day=msg.match(/\b(\d{2})\/(\d{2})\/(\d{4})\b/);
   const iso=day?[day[3],day[2],day[1]].join('-'):msg.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0];
   if (iso) {
-    if (!matchValue(types.recebimento.fields.data,iso)) { delete f.data;return questions.data; }
-    f.data=iso;
+    if (!matchValue(types.recebimento.fields.data,iso)) delete f.data;
+    else f.data=iso;
+  }
+  const names=store.list(p,'cadastro');
+  let matches=names.filter(c=>(' '+normalized+' ').includes(' '+label(c.nome)+' '));
+  const questionSuffix='Encontrei mais de um cadastro. Qual é o final do WhatsApp?';
+  const questionFull='Mais de um cadastro tem esse final. Informe o WhatsApp completo com DDD.';
+  if (matches.length>1) {
+    draft.clientChoices=matches.map(c=>c.id);
+    delete f.cliente_id;delete f.atendimento_id;delete draft.name;delete draft.visit;
+    draft.waiting='cliente_id';
+    return questionSuffix;
+  }
+  if (!matches.length && draft.waiting==='cliente_id') {
+    const choices=draft.clientChoices ? names.filter(c=>draft.clientChoices.includes(c.id)) : names;
+    const full=phoneDigits(msg);
+    if (full) {
+      matches=choices.filter(c=>phoneDigits(store.clientFile(p,c.id).telefone)===full);
+    } else if (draft.clientChoices && /^\d{4}$/.test(normalized)) {
+      matches=choices.filter(c=>c.telefone===normalized);
+    }
+    if (matches.length>1) {
+      draft.clientChoices=matches.map(c=>c.id);
+      return questionFull;
+    }
+    if (!matches.length && draft.clientChoices) return 'Não identifiquei a cliente entre os cadastros encontrados. Informe o WhatsApp completo com DDD.';
+  }
+  if (matches.length===1) {
+    delete draft.clientChoices;
+    if (f.cliente_id!==matches[0].id) {delete f.atendimento_id;delete draft.visit;}
+    f.cliente_id=matches[0].id;draft.name=matches[0].nome;
+  }
+  if (f.cliente_id) {
+    const visits=store.clientFile(p,f.cliente_id).atendimentos;
+    let candidates=visits.filter(v=>normalized.includes(label(v.procedimento)) || (normalized.includes(v.data)&&normalized.includes(v.hora)));
+    if (!candidates.length && visits.length===1) candidates=visits;
+    if(candidates.length===1){f.atendimento_id=candidates[0].id;draft.visit=candidates[0].procedimento;}
+    if(!f.atendimento_id && visits.length===0) return 'Essa cliente ainda precisa de um atendimento registrado. Qual é a cliente do atendimento que você quer lançar?';
   }
   return null;
 }
