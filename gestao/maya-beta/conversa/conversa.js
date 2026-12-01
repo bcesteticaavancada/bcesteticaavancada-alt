@@ -1,4 +1,5 @@
 import {cleanName, displayPhone, interpret, phoneDigits} from './cadastro.js';
+import {isPackageOrder, readPackage, missingField, questionFor, packageFields, real, brDate} from './pacote.js';
 import {draftStore} from './drafts.js';
 
 const byId = id => document.getElementById(id);
@@ -19,14 +20,15 @@ function row(...children) {
   node.append(...children);
   return node;
 }
-function fields(name, phone) {
+function fields(name, phone, entries) {
   const list = element('dl');
-  list.append(element('dt','Nome'), element('dd',name), element('dt','WhatsApp'), element('dd',displayPhone(phone) || phone));
+  for (const [label,value] of entries || [['Nome',name],['WhatsApp',displayPhone(phone) || phone]]) list.append(element('dt',label),element('dd',value));
   return list;
 }
 
-export function startChat({api, scope, actor, signOut, helpUrl, previewLabel = '', sampleMessage}) {
+export function startChat({api, packageApi, scope, actor, signOut, helpUrl, folderUrl, previewLabel = '', sampleMessage}) {
   const store = draftStore(scope);
+  const call = (action,d) => d.packet && packageApi ? packageApi(action,d) : api(action,d);
   let draft = store.read();
   let running = false;
   let closed = false;
@@ -82,45 +84,63 @@ export function startChat({api, scope, actor, signOut, helpUrl, previewLabel = '
     bubble(turns,'Maya','Pedido descartado.');
     lockComposer();
   }
-  function openButton(key, content) {
+  function openButton(key, content, packet = false, receipt = false) {
     let detail;
-    const link = button('Abrir ficha', async () => {
+    const label = receipt ? 'Ver recebimento' : 'Abrir ficha';
+    const link = button(label, async () => {
       if (closed) return;
       link.disabled = true;
       link.textContent = 'Abrindo…';
       try {
-        const result = await api('open',{key});
+        const result = await call(receipt ? 'openReceipt' : 'open',{key,packet});
         if (closed) return;
-        if (result.state !== 'record') throw new Error('unavailable');
+        if (result.state !== (receipt ? 'receipt' : 'record')) throw new Error('unavailable');
         detail?.remove();
         detail = element('section');
-        detail.setAttribute('aria-label','Ficha de cadastro');
-        detail.append(element('h2','Ficha de cadastro'),fields(result.name,result.phone));
-        const close = button('Fechar ficha', () => {
+        const title = receipt ? 'Recebimento de teste' : 'Ficha de cadastro';
+        detail.setAttribute('aria-label',title);
+        const items = receipt ? [['Cliente',result.name],['Total recebido',real(result.cents)],['Forma',result.method],['Pagamento em',brDate(result.paidOn)],['Lançado em',new Date(result.recordedAt).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})],['Pacote',result.sessions+' sessões de '+result.procedure]] :
+          [['Nome',result.name],['WhatsApp',displayPhone(result.phone) || result.phone]];
+        if (!receipt && result.age != null) items.push(['Idade informada',result.age+' anos']);
+        detail.append(element('h2',title),fields(null,null,items));
+        const close = button(receipt ? 'Fechar recebimento' : 'Fechar ficha', () => {
           detail.remove(); link.hidden = false; link.focus();
         });
-        detail.append(row(close));
+        const address = !packet && !receipt && folderUrl?.(result.id);
+        if (address) {
+          const editRecord=element('a','Editar no BC Gestão','folder-link'); editRecord.href=address;
+          detail.append(row(editRecord,close));
+        } else detail.append(row(close));
         content.append(detail);
         link.hidden = true;
-        announce('Ficha de ' + result.name);
+        announce((receipt ? 'Recebimento de ' : 'Ficha de ') + result.name);
         reveal(detail);
       } catch {
         if (closed) return;
         detail?.remove();
         detail = element('p','Não consegui abrir a ficha agora. Tente de novo.');
         content.append(detail); announce(detail.textContent);
-      } finally { link.textContent = 'Abrir ficha'; link.disabled = false; }
+      } finally { link.textContent = label; link.disabled = false; }
     });
     return link;
   }
-  function saved() {
+  function saved(result) {
     const current = finish();
-    const content = card(turns,current.name.split(' ')[0] + ' cadastrada.');
-    content.append(row(openButton(current.key,content)));
+    if (current.packet) {
+      const text = result.existingReceipt ? 'Encontrei esse mesmo recebimento no teste.' :
+        'Cadastro e recebimento de '+real(current.packet.cents)+' registrados no teste.';
+      const content=card(turns,text);
+      content.append(row(openButton(current.key,content,true),openButton(current.key,content,true,true)));
+    } else {
+      const content=card(turns,current.name.split(' ')[0]+' cadastrada.');
+      content.append(row(openButton(current.key,content)));
+    }
   }
   function another(result) {
     const samePhone = result.match === 'phone';
+    const data=draft.packet;
     draft = fresh(draft.name,samePhone ? '' : draft.phone,true);
+    if(data) draft.packet={...data,phone:draft.phone};
     persist();
     if (draft.phone) void request('prepare');
     else { render(); message.focus(); }
@@ -128,10 +148,10 @@ export function startChat({api, scope, actor, signOut, helpUrl, previewLabel = '
   function showExisting(result) {
     const text = 'Já encontrei ' + result.name + ' com o WhatsApp ' + (displayPhone(result.phone) || result.phone) + '. Quer abrir a ficha?';
     const content = card(active,text);
-    content.append(row(openButton(draft.key,content), button('É outra pessoa',() => another(result))));
+    content.append(row(openButton(draft.key,content,Boolean(draft.packet)), button('É outra pessoa',() => another(result))));
   }
   function edit() {
-    draft.state = 'edit'; persist(); render();
+    draft.state = draft.packet ? 'editPacket' : 'edit'; persist(); render();
     byId('editName')?.focus();
   }
   function editField(form, label, id, value, type) {
@@ -177,6 +197,10 @@ export function startChat({api, scope, actor, signOut, helpUrl, previewLabel = '
       announce(busy.textContent);
       return;
     }
+    if (draft.packet && ['collect','editPacket'].includes(draft.state)) {
+      const text = draft.state==='editPacket' ? 'O que quer corrigir? Pode escrever, por exemplo, “são 5 sessões”.' : questionFor(draft.packet);
+      bubble(active,'Maya',text); announce(text); return;
+    }
     if (draft.state === 'collect') {
       const text = draft.invalid ? 'Esse número parece incompleto. Pode conferir o WhatsApp com DDD?' :
         !draft.name ? 'Qual é o nome da cliente?' : 'Qual é o WhatsApp da ' + draft.name + '?';
@@ -199,6 +223,12 @@ export function startChat({api, scope, actor, signOut, helpUrl, previewLabel = '
       return;
     }
     const expired = draft.state === 'expired';
+    if (draft.packet) {
+      const text = expired ? 'O prazo terminou. Quer confirmar este pedido de novo?' : 'Posso registrar este pacote e o pagamento na simulação?';
+      const content=card(active,text);
+      content.append(fields(null,null,packageFields(draft.packet)),row(button(expired?'Confirmar novamente':'Confirmar',()=>request(expired?'renew':'confirm',expired),true),button('Corrigir',edit)));
+      return;
+    }
     const content = card(active,expired ? 'O prazo deste pedido terminou. Quer confirmar o cadastro de ' + draft.name + ' de novo?' :
       'Posso cadastrar ' + draft.name + ' com esse WhatsApp?');
     content.append(fields(draft.name,draft.phone),row(button(expired ? 'Confirmar novamente' : 'Confirmar',
@@ -211,20 +241,20 @@ export function startChat({api, scope, actor, signOut, helpUrl, previewLabel = '
     draft.state = 'retry'; draft.retry = action; draft.approved = approved;
     persist(); render();
     try {
-      let result = await api(action,draft);
+      let result = await call(action,draft);
       if (closed || seq !== operation) return;
       if (result.state === 'ready' && approved) {
         draft.ticket = result.ticket; draft.retry = 'confirm'; draft.approved = false;
         persist();
-        result = await api('confirm',draft);
+        result = await call('confirm',draft);
       }
       if (closed || seq !== operation) return;
       if (result.state === 'stale' || result.state === 'unknown') {
         // Recover the server ticket or create an expired draft again. A fresh card asks for a new OK.
-        result = await api('prepare',draft);
+        result = await call('prepare',draft);
       }
       if (closed || seq !== operation) return;
-      if (result.state === 'saved') { saved(); return; }
+      if (result.state === 'saved') { saved(result); return; }
       if (!['ready','expired','existing','archived','ambiguous'].includes(result.state)) throw new Error('state');
       draft.ticket = result.ticket || draft.ticket;
       draft.state = result.state;
@@ -247,10 +277,24 @@ export function startChat({api, scope, actor, signOut, helpUrl, previewLabel = '
       const link=element('a','Abrir ajuda da Maya'); link.href=helpUrl; content.append(row(link));
       message.value=''; resize(); return;
     }
-    if (draft && !['collect','existing','archived','ambiguous'].includes(draft.state)) {
+    if (draft && !['collect','editPacket','existing','archived','ambiguous'].includes(draft.state)) {
       announce('Confira o pedido que está na tela.'); reveal(active); return;
     }
     const collecting = draft?.state === 'collect';
+    if (packageApi && (isPackageOrder(text) || (draft?.packet && ['collect','editPacket'].includes(draft.state)))) {
+      const old = draft?.packet && ['collect','editPacket'].includes(draft.state) ? draft.packet : {};
+      const bundle = readPackage(text,old,missingField(old));
+      bubble(turns,actor,text,true); message.value=''; resize();
+      if (draft?.state === 'editPacket' && JSON.stringify(old)===JSON.stringify(bundle)) {
+        const reply='Ainda não entendi a correção. Escreva o dado, por exemplo “pagou R$ 650” ou “telefone (31) 90000-1234”.';
+        bubble(turns,'Maya',reply); announce(reply); return;
+      }
+      draft={...fresh(bundle.name,bundle.phone,Boolean(draft?.other)),packet:bundle};
+      persist();
+      if (missingField(bundle)) { render(); message.focus(); }
+      else void request('prepare');
+      return;
+    }
     const input = interpret(text,collecting ? draft : undefined);
     if (input.unsupported) {
       bubble(turns,actor,text,true);

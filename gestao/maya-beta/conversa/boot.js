@@ -4,7 +4,8 @@ import {getCurrentProfile, signOut} from '../../js/auth.js';
 import {createBcGestaoClient} from '../../js/supabase-client.js';
 import {startChat} from './conversa.js';
 
-import {useConversation} from './ambiente.js';
+import {makePilotApi} from './ensaio.js';
+import {useConversation, clientFolderUrl} from './ambiente.js';
 
 async function boot() {
   if (!useConversation(location.hostname,SUPABASE_URL)) {
@@ -37,7 +38,7 @@ async function boot() {
     if (action === 'confirm' && data?.state === 'saved') notifyAppChange();
     return data;
   }
-  chat = startChat({api,helpUrl:'../?ajuda=1',scope:SUPABASE_URL + '/' + profile.user_id,actor:profile.display_name || 'Você',
+  chat = startChat({api,packageApi:makePilotApi(profile.user_id),helpUrl:'../?ajuda=1',folderUrl:id=>clientFolderUrl(profile.role,id),scope:SUPABASE_URL + '/' + profile.user_id,actor:profile.display_name || 'Você',
     signOut:async () => { await signOut(client); location.replace('../../login/'); }});
 }
 boot().catch(() => { document.getElementById('gate').textContent = 'Não consegui abrir a Maya agora. '; const retry = document.createElement('button'); retry.textContent = 'Tentar novamente'; retry.onclick = () => location.reload(); document.getElementById('gate').append(retry); });

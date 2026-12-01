@@ -55,3 +55,5 @@ footer { background: var(--paper); border-top: 1px solid #e2d5c8; padding-bottom
 .hello img { flex:none; }
 .hello h1 { margin:0; }
 .example { color:var(--brand); border:1px solid #d6c8b6; background:transparent; margin:0 0 1rem; }
+
+.folder-link { display:inline-flex; align-items:center; justify-content:center; min-height:48px; color:var(--brand); font-weight:650; }

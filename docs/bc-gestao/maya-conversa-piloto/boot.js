@@ -1,5 +1,7 @@
 import {startChat} from './conversa.js';
-import {pilotApi} from './piloto.js';
+import {makePilotApi} from './ensaio.js';
+import {exampleOrder} from './pacote.js';
+const pilotApi=makePilotApi();
 
 function leave() {
   sessionStorage.setItem('bc-maya-pilot-exited','1');
@@ -12,5 +14,5 @@ function leave() {
   gate.append(back);
 }
 if (sessionStorage.getItem('bc-maya-pilot-exited')) leave();
-else startChat({api:pilotApi,scope:'piloto-ficticio',actor:'Você',
+else startChat({api:pilotApi,packageApi:pilotApi,sampleMessage:exampleOrder,scope:'piloto-ficticio',actor:'Você',
   previewLabel:'Teste · dados fictícios neste aparelho',signOut:leave});
