@@ -1,0 +1,48 @@
+<svg viewBox="0 0 240 260" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+ <circle cx="120" cy="128" r="105" fill="#EAE1D5"/>
+ <path d="M26 169C42 207 77 232 120 233C162 232 199 207 214 169" stroke="#C9B89F" stroke-width="1.5"/>
+ <g class="maya-body">
+ <path d="M61 188C60 165 62 111 66 82C71 47 91 32 120 32C151 32 173 53 175 86L181 193L61 202Z" fill="#3E2C28"/>
+ <path d="M58 240L63 204C66 181 84 168 103 165H141C161 170 174 184 178 205L186 240" fill="#6D7059"/>
+ <path d="M104 158L102 174C106 188 132 190 141 175L137 155" fill="#C78E6B"/>
+ <path d="M102 174C113 184 130 185 141 175" stroke="#E4DBC6" stroke-width="2" stroke-linecap="round"/>
+ <path d="M82 194L78 239M158 196L165 240" stroke="#545940" stroke-width="2" stroke-linecap="round"/>
+ <path d="M104 190C113 196 130 197 140 190" stroke="#889078" stroke-width="1.5" stroke-linecap="round"/>
+ <rect x="91" y="201" width="16" height="9" rx="4.5" fill="#CFB073"/>
+ <path d="M95 205.5H103" stroke="#6D5838" stroke-linecap="round"/>
+ <g class="maya-hand">
+  <path d="M161 187C171 177 180 161 184 151L202 158C197 183 188 201 177 211" fill="#6D7059"/>
+  <path d="M183 154L185 136C184 131 180 128 181 125C183 121 187 125 190 130L193 108C194 103 198 104 198 109L198 126L203 103C204 99 208 100 207 106L204 127L211 109C213 105 216 107 214 112L209 133L216 120C219 117 221 119 219 123L213 144C210 155 204 161 198 163Z" fill="#D8A17B" stroke="#B47D5C" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M183 155L199 162L196 171L180 163" fill="#DAD3BB"/>
+ </g>
+ <g class="maya-head">
+  <ellipse cx="75" cy="111" rx="8" ry="12" fill="#C78E6B"/>
+  <ellipse cx="164" cy="111" rx="8" ry="12" fill="#C78E6B"/>
+  <path d="M76 88C75 63 92 48 120 48C148 48 164 68 164 93L160 127C155 150 139 164 120 164C101 163 83 148 79 125Z" fill="#D8A17B"/>
+  <path d="M70 98C65 68 83 39 116 39C142 37 165 54 169 84L165 109C160 86 147 72 133 65C119 84 94 89 77 85L75 112Z" fill="#49322B"/>
+  <path d="M77 76C97 80 117 68 126 52" stroke="#705047" stroke-width="3" stroke-linecap="round"/>
+  <path d="M142 62C151 70 158 80 160 91" stroke="#705047" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M91 99C96 95 102 95 107 98M134 98C139 95 146 96 150 100" stroke="#5B3B30" stroke-width="2.5" stroke-linecap="round"/>
+  <g class="maya-eyes">
+   <path d="M90 108C96 102 104 103 109 108C104 113 97 114 90 108ZM132 108C138 103 146 104 151 110C145 114 138 113 132 108Z" fill="#FFF5E9"/>
+   <ellipse cx="101" cy="108" rx="3.4" ry="4" fill="#473529"/><ellipse cx="140" cy="108" rx="3.4" ry="4" fill="#473529"/>
+   <circle cx="102" cy="107" r="1" fill="white"/><circle cx="141" cy="107" r="1" fill="white"/>
+   <path d="M90 107C96 103 103 103 109 107M132 107C138 103 145 104 151 109" stroke="#493229" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+  <path d="M121 112L117 125C119 128 123 128 125 126" stroke="#B87E5D" stroke-width="1.6" stroke-linecap="round"/>
+  <ellipse cx="93" cy="125" rx="8" ry="4" fill="#CE8D74" opacity=".5"/><ellipse cx="147" cy="126" rx="8" ry="4" fill="#CE8D74" opacity=".5"/>
+  <g class="maya-mouth-rest">
+   <path d="M109 137C116 141 125 142 133 136C128 148 115 149 109 137Z" fill="#965947"/>
+   <path d="M112 138C118 140 125 140 130 138" stroke="#FFF1DF" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+  <path class="maya-mouth-neutral" d="M112 139C118 141 124 141 130 138" stroke="#965947" stroke-width="2" stroke-linecap="round"/>
+  <g class="maya-smile">
+   <path d="M107 135C116 140 126 141 135 134C131 149 114 151 107 135Z" fill="#965947"/>
+   <path d="M111 137C118 140 126 140 131 136" stroke="#FFF1DF" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+  <path d="M75 119C70 119 70 128 75 128C80 128 80 119 75 119ZM165 120C160 120 160 129 165 129C170 129 170 120 165 120Z" stroke="#D9BC77" stroke-width="2.4"/>
+ </g>
+ <path d="M79 222C93 215 106 215 117 223L131 235L99 240L78 235" fill="#D8A17B"/>
+ <path d="M53 210L77 221L80 236L56 229" fill="#6D7059"/>
+ </g>
+</svg>

@@ -155,6 +155,8 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script type="module">
+import {useConversation} from './conversa/ambiente.js';
+import {SUPABASE_URL} from '../js/config.js';
 import {getCurrentProfile,installSessionGuard} from '../js/auth.js';
 import {createBcGestaoClient} from '../js/supabase-client.js';
 import {listAppGuides,findAppGuide,canUseMaya} from './app-guides.js?v=20261028-criacao';
@@ -411,7 +413,9 @@ async function answer(text,topic){
  line(asksSportsMassageAvailability(trimmed)?replies.massagemIndisponivel:getReply(selected),'maya');
  setMayaState(loaded?'answered':'unavailable',activity);
 }
-try{
+if (useConversation(location.hostname,SUPABASE_URL) && !location.search && !location.hash) {
+ location.replace('./conversa/');
+} else try{
  client=createBcGestaoClient(globalThis.supabase?.createClient);
  profile=await getCurrentProfile(client);
  if(!canUseMaya(profile)){
