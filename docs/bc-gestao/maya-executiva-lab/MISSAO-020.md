@@ -46,7 +46,7 @@ As seis frases fictícias vieram de uma voz Piper pt-BR gerada localmente. A ref
 
 ¹ Transferência da origem local, verificação e armazenamento no navegador. O teste usa loopback em Linux. ² Tempo de inicialização do motor após preparar os arquivos. ³ Pico do navegador e processos filhos, amostrado a cada 500 ms em Linux. Os números não medem RAM ou velocidade de um celular. O conjunto Tiny contém 43.622.127 bytes de modelo e configuração, e o Base contém 79.677.901. As bibliotecas comuns somam 22.528.676 bytes.
 
-No servidor de testes, a primeira instalação HTTPS, incluindo verificação e avisos de licença, levou 36.692 s para o Tiny e 31.353 s para o Base. A segunda instalação reutilizou os arquivos verificados. [Medição de preparo frio e repetido](evidencias/missao-020-preparo.json).
+No servidor de testes, a primeira instalação HTTPS, incluindo verificação e avisos de licença, levou 36,692 s para o Tiny e 31,353 s para o Base. A segunda instalação reutilizou os arquivos verificados. [Medição de preparo frio e repetido](evidencias/missao-020-preparo.json).
 
 No Base, “Maya, quanto falta receber?” virou “Maia, quanto falta receber?”. O modelo preservou R$ 680 por Pix, a correção para R$ 700 e 15 de outubro. Trocou Maria Exemplo no pedido de cadastro e perdeu Ana Exemplo no pedido de pagamento. O Tiny também perdeu R$ 680 por Pix nos dois motores. O Base foi escolhido **apenas como padrão da homologação** pelos acertos adicionais. Usa aproximadamente 36,06 MB extras e apresentou pico de memória maior. O dispositivo nunca carrega ambos na mesma gravação. A engenharia pode comparar o Tiny via `MAYA_LAB_VOICE_MODEL=tiny` ao iniciar o laboratório.
 
@@ -96,3 +96,10 @@ node "$lab/test/voice-benchmark.mjs" webkit "$amostras/wav" "$amostras/webkit.js
 ```
 
 O comparativo retorna 2 se perdeu elementos de referência e 1 para falha de infraestrutura ou rede. As duas execuções desta entrega retornaram 2. Os testes da interface retornaram 0. A revisão documental desta etapa cabe ao Gemini. A homologação termina na Etapa 01, com teste físico e aprovação de qualidade pendentes.
+
+
+## Pendência isolada para o Codex
+
+Em uma cópia de teste, pedir à geração do Base três alternativas de decodificação (`num_beams=3`) produziu as mesmas seis frases no Chromium e manteve 10/12 detalhes. Esse ajuste foi descartado. [Ensaio comparativo](evidencias/missao-020-decoding.json).
+
+> **Após a coleta física, investigar apenas a troca de nomes fictícios.** Usar o PR #94 e reservar para esta tarefa apenas `test/voice-benchmark.mjs`, `test/voice-samples/` e uma nova evidência de avaliação. Reproduzir a falha em pelo menos duas vozes fictícias e comparar a saída bruta do Base, a latência e a rede em Chromium e WebKit. Conferir se os nomes e valores desconhecidos são preservados, sem dar ao modelo as respostas esperadas. Manter a revisão humana, o processamento local e R$ 0 de custo. Se uma alteração de decodificação se justificar, apresentar o diff isolado para o Roque antes de qualquer alteração concorrente no worker. Entregar a comparação, os erros remanescentes e PASS, FAIL ou BLOCKED por ambiente.
