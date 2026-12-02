@@ -1,0 +1,250 @@
+{
+  "engine": "chromium",
+  "profile": "Pixel 7",
+  "platform": "linux",
+  "architecture": "x64",
+  "playwright": "1.62.1",
+  "physical": false,
+  "syntheticAudio": {
+    "engine": "eSpeak-NG 1.52.0",
+    "voice": "pt-br",
+    "rateWordsPerMinute": 145,
+    "Hz": 22050,
+    "samples": [
+      {
+        "id": "cadastro",
+        "file": "cadastro.wav",
+        "seconds": 3.424,
+        "sha256": "57aaf9e3a4f5bce2e7f3ce5b65377a1fccc748f02bf4cf7448b794e5149b2a4b"
+      },
+      {
+        "id": "pix",
+        "file": "pix.wav",
+        "seconds": 5.547,
+        "sha256": "94e95c2e0ad449b14f472294bb671367d994c33fa1dcc6b97a31a95db1e61e7c"
+      },
+      {
+        "id": "correcao",
+        "file": "correcao.wav",
+        "seconds": 4.893,
+        "sha256": "098e5ab31f65319b284a0ed99cef11eb18cb5bd6dc87763f167492be8576298c"
+      },
+      {
+        "id": "agenda",
+        "file": "agenda.wav",
+        "seconds": 5.081,
+        "sha256": "944677095893cf6b344dec5873b9dfa4ed4e60944f1f69e78eb27cff68c8c1bc"
+      },
+      {
+        "id": "consulta",
+        "file": "consulta.wav",
+        "seconds": 2.587,
+        "sha256": "f558ba999f48a0a3e926eb1c08b2aa1ca3cafb82c9c2b1945b71b256f53ea628"
+      },
+      {
+        "id": "sessoes",
+        "file": "sessoes.wav",
+        "seconds": 5.369,
+        "sha256": "a567fbbb5d39a0b2ac9db23917c9939691f84473ec90572aa583b751f7f0606b"
+      }
+    ]
+  },
+  "models": [
+    {
+      "model": "tiny",
+      "cold": {
+        "elapsedMs": 2097,
+        "assetMs": 543,
+        "initializationMs": 1545,
+        "fetchedBytes": 66150803,
+        "cachedBytes": 0,
+        "backend": "wasm"
+      },
+      "warm": {
+        "elapsedMs": 1847,
+        "assetMs": 204,
+        "initializationMs": 1629,
+        "fetchedBytes": 0,
+        "cachedBytes": 66150803,
+        "backend": "wasm"
+      },
+      "phrases": [
+        {
+          "id": "cadastro",
+          "reference": "Maya, cadastra a cliente Maria Exemplo.",
+          "text": "(música)",
+          "inferenceMs": 1997,
+          "checks": {
+            "nome": false
+          }
+        },
+        {
+          "id": "pix",
+          "reference": "Maya, a cliente Ana Exemplo pagou seiscentos e oitenta reais por Pix.",
+          "text": "e a gente vai ter uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu vou fazer uma ideia de que eu",
+          "inferenceMs": 10375,
+          "checks": {
+            "nome": false,
+            "valor": false,
+            "meio": false
+          }
+        },
+        {
+          "id": "correcao",
+          "reference": "Não, Maya, corrige o valor. Foram setecentos reais.",
+          "text": "e eu vou fazer uma coisa mais grande.",
+          "inferenceMs": 1956,
+          "checks": {
+            "correcao": false,
+            "valor": false
+          }
+        },
+        {
+          "id": "agenda",
+          "reference": "Preciso agendar a Maria Exemplo para quinta-feira às duas da tarde.",
+          "text": "Reciente na Martíale e Mundo para quem tem que fazer a sua parte.",
+          "inferenceMs": 2169,
+          "checks": {
+            "nome": false,
+            "dia": false,
+            "horario": false
+          }
+        },
+        {
+          "id": "consulta",
+          "reference": "Maya, quanto falta receber?",
+          "text": "é muito forte.",
+          "inferenceMs": 1771,
+          "checks": {
+            "consulta": false
+          }
+        },
+        {
+          "id": "sessoes",
+          "reference": "Ela fez quatro sessões de limpeza de pele e pagou no dia quinze de outubro.",
+          "text": "é a primeira vez que eu vou fazer uma parte de 4.0.",
+          "inferenceMs": 2123,
+          "checks": {
+            "sessoes": false,
+            "data": false
+          }
+        }
+      ],
+      "net": {
+        "external": [],
+        "inference": [],
+        "serverRequests": {
+          "cold": 14,
+          "warm": 4
+        }
+      },
+      "cspErrors": [],
+      "cacheEntries": {
+        "bc-maya-voz-tfjs-3.8.1-ort-1.22.0-89f8206b-q8-v1": 10
+      },
+      "memory": {
+        "metric": null,
+        "reason": "PSS dos processos indisponível neste host."
+      }
+    },
+    {
+      "model": "base",
+      "cold": {
+        "elapsedMs": 2870,
+        "assetMs": 875,
+        "initializationMs": 1985,
+        "fetchedBytes": 102206577,
+        "cachedBytes": 0,
+        "backend": "wasm"
+      },
+      "warm": {
+        "elapsedMs": 2000,
+        "assetMs": 214,
+        "initializationMs": 1742,
+        "fetchedBytes": 0,
+        "cachedBytes": 102206577,
+        "backend": "wasm"
+      },
+      "phrases": [
+        {
+          "id": "cadastro",
+          "reference": "Maya, cadastra a cliente Maria Exemplo.",
+          "text": "a cata acLei em te mais e ai eu imploro.",
+          "inferenceMs": 4142,
+          "checks": {
+            "nome": false
+          }
+        },
+        {
+          "id": "pix",
+          "reference": "Maya, a cliente Ana Exemplo pagou seiscentos e oitenta reais por Pix.",
+          "text": "a clima é a implopada de ser senta-me, oi, vinte, ai por pígula.",
+          "inferenceMs": 4440,
+          "checks": {
+            "nome": false,
+            "valor": false,
+            "meio": false
+          }
+        },
+        {
+          "id": "correcao",
+          "reference": "Não, Maya, corrige o valor. Foram setecentos reais.",
+          "text": "Não, mais eu, que isso é o valor de você ter sentido um terais.",
+          "inferenceMs": 4006,
+          "checks": {
+            "correcao": false,
+            "valor": false
+          }
+        },
+        {
+          "id": "agenda",
+          "reference": "Preciso agendar a Maria Exemplo para quinta-feira às duas da tarde.",
+          "text": "E se você ainda dá uma dívida em sua parte, a gente vai dar sua tarde.",
+          "inferenceMs": 3937,
+          "checks": {
+            "nome": false,
+            "dia": false,
+            "horario": false
+          }
+        },
+        {
+          "id": "consulta",
+          "reference": "Maya, quanto falta receber?",
+          "text": "e o que é que a gente não tem.",
+          "inferenceMs": 3651,
+          "checks": {
+            "consulta": false
+          }
+        },
+        {
+          "id": "sessoes",
+          "reference": "Ela fez quatro sessões de limpeza de pele e pagou no dia quinze de outubro.",
+          "text": "ela fez quatro sensões de limpeza de pele de pago, do dia 15 dezembro.",
+          "inferenceMs": 4282,
+          "checks": {
+            "sessoes": false,
+            "data": false
+          }
+        }
+      ],
+      "net": {
+        "external": [],
+        "inference": [],
+        "serverRequests": {
+          "cold": 14,
+          "warm": 4
+        }
+      },
+      "cspErrors": [],
+      "cacheEntries": {
+        "bc-maya-voz-tfjs-3.8.1-ort-1.22.0-89f8206b-q8-v1": 10
+      },
+      "memory": {
+        "metric": null,
+        "reason": "PSS dos processos indisponível neste host."
+      }
+    }
+  ],
+  "browserVersion": "158.0.8127.0",
+  "pageCSP": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob:; img-src 'self' blob: data:; media-src blob:; style-src 'self'; font-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+}

@@ -15,7 +15,7 @@ export async function pcm16(file){
   try{return new Float32Array((await render.startRendering()).getChannelData(0));}
   finally{source.disconnect();source.buffer=null;}
 }
-function runWorker(pcm,signal,preferGPU,onPhase){
+function runWorker(pcm,signal,preferGPU,onPhase,model){
   return new Promise((resolve,reject)=>{
     if(signal?.aborted){reject(Error('cancelled'));return;}
     const worker=new Worker('/voice-worker.mjs',{type:'module'});
@@ -45,18 +45,18 @@ function runWorker(pcm,signal,preferGPU,onPhase){
       else if(data?.type==='error'){finish(Error(data.code||'worker'));}
     };
     arm(120000);
-    try{worker.postMessage({type:'prepare',model:'tiny',backend:preferGPU?'webgpu':'wasm'});}
+    try{worker.postMessage({type:'prepare',model,backend:preferGPU?'webgpu':'wasm'});}
     catch{finish(Error('worker'));}
   });
 }
-export async function transcribeFile(file,{signal,onPhase,preferGPU=false}={}){
+export async function transcribeFile(file,{signal,onPhase,preferGPU=false,model='tiny'}={}){
   if(signal?.aborted)throw Error('cancelled');
   const pcm=await pcm16(file);
   try{
     if(signal?.aborted)throw Error('cancelled');
-    try{return await runWorker(pcm,signal,preferGPU,onPhase);}
+    try{return await runWorker(pcm,signal,preferGPU,onPhase,model);}
     catch(error){
-      if(preferGPU && error.message==='gpu' && !signal?.aborted)return await runWorker(pcm,signal,false,onPhase);
+      if(preferGPU && error.message==='gpu' && !signal?.aborted)return await runWorker(pcm,signal,false,onPhase,model);
       throw error;
     }
   }finally{pcm.fill(0);}

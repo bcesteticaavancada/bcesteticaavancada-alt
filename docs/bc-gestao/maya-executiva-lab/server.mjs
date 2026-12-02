@@ -41,7 +41,7 @@ function cloudPreviewOrigin(value){
  }
  return url.origin;
 }
-export async function startLab({port=0,store,clock=wallClock,previewOrigin,bridgeOptions={}}={}){
+export async function startLab({port=0,store,clock=wallClock,previewOrigin,bridgeOptions={},voiceModel=process.env.MAYA_LAB_VOICE_MODEL}={}){
  const preview=cloudPreviewOrigin(previewOrigin);
  store??=new ReviewStore({clock});
  const env=bridgeOptions.env??process.env;
@@ -144,7 +144,14 @@ export async function startLab({port=0,store,clock=wallClock,previewOrigin,bridg
     if(response.status===403)store.event(p,{id:key,tipo:'caixa'},'negada_rbac');
     return json(await response.json(),response.status);
    }
-   if(path==='/api/features'){keys();return json({voice:await hearing.available()});}
+   if(path==='/api/features'){
+    keys();
+    const candidates=voiceModel?[voiceModel]:['base','tiny'];
+    for(const candidate of candidates){
+     if(['tiny','base'].includes(candidate)&&await hearing.available(candidate))return json({voice:true,voiceModel:candidate});
+    }
+    return json({voice:false,voiceModel:null});
+   }
    throw fault(404,'Recurso indisponível.');
   }catch(err){json({error:err.status||!err.code?String(err.message).slice(0,220):'A operação não foi concluída.'},err.status||400);}
  });

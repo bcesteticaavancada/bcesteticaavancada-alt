@@ -37,8 +37,9 @@ export function installVoice({mic,panel,state,edit,accept,discard,message,prepar
   async function review(file,ticket){
     paint('processing');controller=new AbortController();
     try{
-      if(!available())throw Error('unavailable');
-      const text=await transcribe(file,{signal:controller.signal,onPhase:phase=>{
+      const model=available();
+      if(!model)throw Error('unavailable');
+      const text=await transcribe(file,{model,signal:controller.signal,onPhase:phase=>{
         if(ticket===generation)paint('processing',phase==='assets'?'Preparando a voz neste aparelho…':copy.processing);
       }});
       if(ticket!==generation)return;

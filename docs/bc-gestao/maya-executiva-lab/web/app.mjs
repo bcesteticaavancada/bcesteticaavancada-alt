@@ -152,6 +152,6 @@ try{
  const ticket=location.hash.slice(1);history.replaceState(null,'',location.pathname);
  const session=await api('session',ticket?{ticket}:{});
  if(!session.operacional)throw Error('Seu perfil não tem acesso ao caixa nem aos registros deste laboratório.');
- voice=(await api('features')).voice;
+ const features=await api('features');voice=features.voice&&features.voiceModel;
  $('gate').hidden=true;$('desk').hidden=false;$('history').hidden=false;
 }catch(e){$('gate').textContent=e.message;}

@@ -3,7 +3,7 @@ import { hasUsableSpeech, tokenLimit } from './voice-quality.mjs';
 const root=new URL('/assets/voice/',self.location.origin).href;
 const nativeFetch=self.fetch.bind(self);
 const tell=(type,details={})=>self.postMessage({type,...details});
-let phase='idle', modelRun, backend='wasm',cache;
+let phase='idle', modelRun, backend='wasm';
 const files=new Map(),memory=new Map();
 function asResponse(bytes,file){
   const mime=file.path.endsWith('.wasm')?'application/wasm':file.path.endsWith('.mjs')?'text/javascript':file.path.endsWith('.json')?'application/json':'application/octet-stream';
@@ -13,6 +13,41 @@ async function matches(bytes,file){
   if(bytes.byteLength!==file.bytes)return false;
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   return hash===file.sha256;
+}
+// IndexedDB stores model bytes only. A private browser may allow no persistent store.
+async function assetStore(version) {
+  if (self.indexedDB) {
+    try{
+      const db = await new Promise((resolve,reject)=>{
+        const request = indexedDB.open('bc-maya-voz-'+version,1);
+        request.onupgradeneeded = ()=>request.result.createObjectStore('assets');
+        request.onsuccess = ()=>resolve(request.result);
+        request.onerror = ()=>reject(request.error);
+        request.onblocked = ()=>reject(Error('storage'));
+      });
+      function transaction(mode,operation) {
+        return new Promise((resolve,reject)=>{
+          const tx=db.transaction('assets',mode);
+          const request=operation(tx.objectStore('assets'));
+          tx.oncomplete=()=>resolve(request.result);
+          tx.onabort=tx.onerror=()=>reject(tx.error);
+        });
+      }
+      return {
+        read: url=>transaction('readonly',store=>store.get(url)),
+        write: (url,bytes)=>transaction('readwrite',store=>store.put(bytes,url)),
+        close: ()=>db.close()
+      };
+    }catch{ /* Cache Storage may still be available. */ }
+  }
+  try{
+    const cache=await self.caches.open('bc-maya-voz-'+version);
+    return {
+      read: async url=>(await cache.match(url))?.arrayBuffer(),
+      write: (url,bytes,file)=>cache.put(url,asResponse(bytes,file)),
+      close: ()=>{}
+    };
+  }catch{return null;}
 }
 async function provision(model){
   const safeGet=url=>nativeFetch(url,{method:'GET',credentials:'same-origin',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'});
@@ -27,31 +62,33 @@ async function provision(model){
     files.set(url.href,file);
   }
   if(!files.has(root+'models/whisper-'+model+'/onnx/encoder_model_quantized.onnx'))throw Error('assets');
-  try{cache=await self.caches.open('bc-maya-voz-'+manifest.version);}catch{}
+  const storage=await assetStore(manifest.version);
   let fetchedBytes=0,cachedBytes=0;
-  for(const [url,file] of files){
-    let bytes;
-    if(cache){
-      try{
-        const cached=await cache.match(url);
-        if(cached){
-          const data=await cached.arrayBuffer();
-          if(await matches(data,file)){bytes=data;cachedBytes+=data.byteLength;}
-          else await cache.delete(url);
-        }
-      }catch{}
+  try{
+    for(const [url,file] of files){
+      let bytes;
+      if(storage){
+        try{
+          const stored=await storage.read(url);
+          if(stored && await matches(stored,file)){
+            bytes=stored;
+            cachedBytes+=bytes.byteLength;
+          }
+        }catch{ /* Eviction and private-mode errors fall back to a verified local GET. */ }
+      }
+      if(!bytes){
+        const res=await safeGet(url);
+        if(!res.ok)throw Error('assets');
+        bytes=await res.arrayBuffer();
+        if(!await matches(bytes,file))throw Error('integrity');
+        fetchedBytes+=bytes.byteLength;
+        if(storage){try{await storage.write(url,bytes,file);}catch{ /* Keep this session in memory. */ }}
+      }
+      // The model must consume the exact verified bytes, even if storage is evicted.
+      memory.set(url,bytes);
+      tell('progress',{fetchedBytes,cachedBytes});
     }
-    if(!bytes){
-      const res=await safeGet(url);
-      if(!res.ok)throw Error('assets');
-      bytes=await res.arrayBuffer();
-      if(!await matches(bytes,file))throw Error('integrity');
-      fetchedBytes+=bytes.byteLength;
-      if(cache){try{await cache.put(url,asResponse(bytes,file));}catch{memory.set(url,bytes);}}
-    }
-    if(!cache)memory.set(url,bytes);
-    tell('progress',{fetchedBytes,cachedBytes});
-  }
+  }finally{storage?.close();}
   return {fetchedBytes,cachedBytes};
 }
 // During initialization the libraries can only read model files already checked above.
@@ -63,9 +100,7 @@ self.fetch=async(input,init={})=>{
   const file=files.get(url.href);
   if(!file)return new Response(null,{status:404});
   if(memory.has(url.href))return asResponse(memory.get(url.href),file);
-  const cached=await cache?.match(url.href);
-  if(!cached)throw Error('assets');
-  return cached;
+  return new Response(null,{status:404});
 };
 for(const name of ['XMLHttpRequest','WebSocket','EventSource','WebTransport']){
   if(name in self)Object.defineProperty(self,name,{value:class{constructor(){throw Error('network');}}});
@@ -86,6 +121,7 @@ async function prepare(model,preferGPU){
     catch{throw Error('gpu');}
   }
   modelRun??=await open('wasm');
+  memory.clear();
   phase='ready';tell('ready',{backend,ms:performance.now()-start,assetMs:start-t,...counts});
 }
 async function decode(pcm){
