@@ -1,0 +1,86 @@
+{
+  "engine": "webkit",
+  "profile": "iPhone 13",
+  "platform": "linux",
+  "architecture": "x64",
+  "physical": false,
+  "playwright": "1.62.1",
+  "fixtureSha256": "7851ef915e804c0c1657236b54a1af4e7c02c3edd17ce3926a3b724a50c08511",
+  "checks": {
+    "initial-state": {
+      "status": "PASS",
+      "text": "Pronta para ouvir."
+    },
+    "missing-recorder-handled": {
+      "status": "PASS",
+      "message": "Microfone indisponível. Você pode tentar novamente ou digitar."
+    },
+    "getUserMedia-browser-test-device": {
+      "status": "BLOCKED",
+      "reason": "Native MediaRecorder/getUserMedia pair unavailable in this browser build."
+    },
+    "permission-cancel-before-stream-resolves-injected": {
+      "status": "BLOCKED",
+      "reason": "Native MediaRecorder/getUserMedia pair unavailable in this browser build."
+    },
+    "track-interrupted-event-injected": {
+      "status": "BLOCKED",
+      "reason": "Native MediaRecorder/getUserMedia pair unavailable in this browser build."
+    },
+    "native-recording-PCM-and-edit-in-conversation": {
+      "status": "BLOCKED",
+      "reason": "Native MediaRecorder/getUserMedia pair unavailable in this browser build."
+    },
+    "audio/webm;codecs=opus": {
+      "status": "BLOCKED",
+      "reason": "Format unsupported by this native encoder."
+    },
+    "audio/mp4": {
+      "status": "BLOCKED",
+      "reason": "Format unsupported by this native encoder."
+    },
+    "attachment-correct-or-discard": {
+      "status": "PASS"
+    },
+    "cancel-processing-and-terminate-worker-injected": {
+      "status": "PASS"
+    },
+    "worker-construction-fault-injected": {
+      "status": "PASS",
+      "source": "Worker constructor exception"
+    },
+    "worker-oom-fault-injected": {
+      "status": "PASS",
+      "source": "same worker failure signal delivered for an allocation error; physical OOM not forced"
+    },
+    "actual-recorder-to-local-Whisper-to-edit": {
+      "status": "BLOCKED",
+      "reason": "Native MediaRecorder/getUserMedia pair unavailable in this browser build."
+    },
+    "actual-attached-WAV-to-local-Whisper-to-edit": {
+      "status": "PASS",
+      "source": "synthetic local WAV file",
+      "recognition": "actual WASM Worker",
+      "backend": "wasm",
+      "workerTerminated": true,
+      "transcript": "Maia, quanto falta receber?"
+    },
+    "no-voice-writes-and-no-external-network": {
+      "status": "PASS",
+      "afterSessionStart": {
+        "externalRequests": 0,
+        "nonReadRequests": 0,
+        "sqliteChanges": 0,
+        "localReads": 15
+      },
+      "uncaughtPageErrors": []
+    }
+  },
+  "browserVersion": "26.5",
+  "testDevicePermission": "granted",
+  "capabilities": {
+    "nativeMedia": false,
+    "secure": true,
+    "webGpu": false
+  }
+}

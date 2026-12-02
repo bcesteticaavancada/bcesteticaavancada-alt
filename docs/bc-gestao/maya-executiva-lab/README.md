@@ -1,5 +1,7 @@
 # Maya Executiva — fundação multimodal (rascunho)
 
+[Missão 020 — testar o microfone da Maya e conferir os resultados em português](MISSAO-020.md).
+
 [Missão 016 — ponte, critérios de aceite e diagnóstico protegido da OpenAI](./MISSAO-016.md)
 
 Branch derivada do PR #93. Sem integração produtiva. O módulo prepare é somente um contrato de revisão sintético, não um mecanismo de autorização real. O campo clientVerified é um fixture e nunca deve ser confiado quando enviado pelo navegador.

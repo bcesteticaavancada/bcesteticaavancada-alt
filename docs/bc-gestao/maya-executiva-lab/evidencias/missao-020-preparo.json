@@ -1,0 +1,41 @@
+{
+  "host": "Linux x64, preparo sequencial em diretórios novos e segunda execução sobre os mesmos arquivos, sem áudio",
+  "models": {
+    "tiny": {
+      "cold": {
+        "version": "tfjs-3.8.1-ort-1.22.0-89f8206b-q8-v1",
+        "modelos": [
+          "tiny"
+        ],
+        "bytes_baixados": 66493483,
+        "segundos_preparo": 36.692
+      },
+      "warm": {
+        "version": "tfjs-3.8.1-ort-1.22.0-89f8206b-q8-v1",
+        "modelos": [
+          "tiny"
+        ],
+        "bytes_baixados": 0,
+        "segundos_preparo": 0.084
+      }
+    },
+    "base": {
+      "cold": {
+        "version": "tfjs-3.8.1-ort-1.22.0-89f8206b-q8-v1",
+        "modelos": [
+          "base"
+        ],
+        "bytes_baixados": 102549257,
+        "segundos_preparo": 31.353
+      },
+      "warm": {
+        "version": "tfjs-3.8.1-ort-1.22.0-89f8206b-q8-v1",
+        "modelos": [
+          "base"
+        ],
+        "bytes_baixados": 0,
+        "segundos_preparo": 0.122
+      }
+    }
+  }
+}
