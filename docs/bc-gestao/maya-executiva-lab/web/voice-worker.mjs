@@ -1,3 +1,5 @@
+import { hasUsableSpeech, tokenLimit } from './voice-quality.mjs';
+
 const root=new URL('/assets/voice/',self.location.origin).href;
 const nativeFetch=self.fetch.bind(self);
 const tell=(type,details={})=>self.postMessage({type,...details});
@@ -13,7 +15,7 @@ async function matches(bytes,file){
   return hash===file.sha256;
 }
 async function provision(model){
-  const safeGet=url=>nativeFetch(url,{method:'GET',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'});
+  const safeGet=url=>nativeFetch(url,{method:'GET',credentials:'same-origin',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'});
   const response=await safeGet(root+'manifest.json');
   if(!response.ok)throw Error('assets');
   const manifest=await response.json();
@@ -94,9 +96,9 @@ async function decode(pcm){
     for(const v of pcm){if(!Number.isFinite(v))throw Error('audio');peak=Math.max(peak,Math.abs(v));}
     if(peak<0.001)throw Error('silence');
     const output=await modelRun(pcm,{language:'portuguese',task:'transcribe',return_timestamps:false,
-      chunk_length_s:20,stride_length_s:3,do_sample:false});
+      chunk_length_s:20,stride_length_s:3,do_sample:false,max_new_tokens:tokenLimit(pcm.length)});
     const text=output?.text?.trim();
-    if(!text)throw Error('empty');
+    if(!hasUsableSpeech(text,pcm.length))throw Error('unintelligible');
     phase='ready';tell('transcript',{text:text.slice(0,2400),backend,ms:performance.now()-start});
   }finally{pcm.fill(0);}
 }
@@ -106,7 +108,8 @@ self.onmessage=async({data})=>{
     else if(data?.type==='transcribe')await decode(data.pcm);
     else throw Error('state');
   }catch(e){
-    const code=['assets','integrity','silence','audio','gpu','empty','state'].includes(e?.message)?e.message:'engine';
-    phase='failed';tell('error',{code});
+    const code=['assets','integrity','silence','audio','gpu','unintelligible','state'].includes(e?.message)?e.message:'engine';
+    phase=['silence','unintelligible','audio'].includes(code)&&modelRun?'ready':'failed';
+    tell('error',{code});
   }
 };

@@ -58,6 +58,7 @@
           "enum": [
             "parser_texto_local",
             "vosk_wasm_local",
+            "whisper_wasm_local",
             "transcricao_manual",
             "tesseract_wasm_local",
             "conferencia_manual",
@@ -753,6 +754,7 @@
               "enum": [
                 "parser_texto_local",
                 "vosk_wasm_local",
+                "whisper_wasm_local",
                 "transcricao_manual",
                 "tesseract_wasm_local",
                 "conferencia_manual",

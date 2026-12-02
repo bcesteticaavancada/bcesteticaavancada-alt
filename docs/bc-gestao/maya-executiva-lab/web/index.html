@@ -14,6 +14,10 @@
 <section class="compose"><label for="message">O que vamos registrar?</label>
 <textarea id="message" rows="3" maxlength="2400" placeholder="Ex.: Cadastre a cliente da foto e prepare o recebimento."></textarea>
 <div class="tools"><button id="mic" type="button">Gravar áudio</button><label class="tool">Câmera<input id="camera" type="file" accept="image/*" capture="environment"></label><label class="tool">Galeria<input id="gallery" type="file" accept="image/*" multiple></label><label class="tool">Anexar<input id="files" type="file" accept=".pdf,image/*,audio/*" multiple></label></div>
+<div id="voiceArea" class="voice-area" hidden><p id="voiceState" role="status" aria-live="polite"></p>
+<textarea id="voiceText" aria-label="Transcrição para corrigir" rows="3" maxlength="2400" hidden></textarea>
+<button id="voiceUse" type="button" class="primary" hidden>Usar texto na conversa</button>
+<button id="voiceDiscard" type="button" hidden>Descartar</button></div>
 <div id="attachments"></div><button id="pdf" hidden>Baixar digitalização em PDF</button>
 <div class="foot"><label>Preparar<select id="kind"><option value="auto">Interpretar pedido</option></select></label><button id="prepare" class="primary">Preparar conferência</button></div></section>
 <div class="after"><button id="example" class="link">Experimentar um exemplo fictício</button><span>Use somente dados fictícios.</span></div>

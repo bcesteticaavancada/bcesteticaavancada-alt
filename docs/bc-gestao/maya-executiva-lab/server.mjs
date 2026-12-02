@@ -15,7 +15,7 @@ const root=dirname(fileURLToPath(import.meta.url));
 const hearing=voiceResources(root);
 const choices=new Map(Object.entries({
  '/':'web/index.html','/style.css':'web/style.css','/app.mjs':'web/app.mjs','/scan.mjs':'web/scan.mjs','/media.mjs':'web/media.mjs',
- '/voice-worker.mjs':'web/voice-worker.mjs','/voice-session.mjs':'web/voice-session.mjs','/voice-controls.mjs':'web/voice-controls.mjs',
+ '/voice-worker.mjs':'web/voice-worker.mjs','/voice-session.mjs':'web/voice-session.mjs','/voice-controls.mjs':'web/voice-controls.mjs','/voice-quality.mjs':'web/voice-quality.mjs',
  '/conversation-ui.mjs':'web/conversation-ui.mjs','/contract.mjs':'contract.mjs','/extract.mjs':'extract.mjs','/media-format.mjs':'media-format.mjs',
  '/maya-finance-preview/engine.mjs':'../maya-finance-preview/engine.mjs','/envelope-v1.schema.json':'envelope-v1.schema.json'
 }));

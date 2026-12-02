@@ -1,16 +1,18 @@
 import {createConversationUI} from './conversation-ui.mjs';
+import {installVoice} from './voice-controls.mjs';
 import {types} from './contract.mjs';
 import {extract} from './extract.mjs';
-import {readMedia,redoScan,makePdf,recorderMime,textSource} from './media.mjs';
+import {identify} from './media-format.mjs';
+import {readMedia,redoScan,makePdf,textSource} from './media.mjs';
 import {cents} from '/maya-finance-preview/engine.mjs';
 const $=s=>document.getElementById(s),node=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e;};
-const items=[],cards=new Map(),tokens=new Map(),urls=new Set();let voice=false,rec=null,stream=null,audioTimer=null,busy=false;
+const items=[],cards=new Map(),tokens=new Map(),urls=new Set();let voice=false,busy=false;
 const labels={finalidade:'Tipo de agendamento',nome:'Nome completo',telefone:'Telefone com DDD',email:'E-mail',data_nascimento:'Nascimento',cpf:'CPF',logradouro:'Rua',numero:'Número',complemento:'Complemento',bairro:'Bairro',cidade:'Cidade',uf:'UF',cep:'CEP',cliente_id:'Cliente',atendimento_id:'Atendimento',documento_id:'Documento',descricao:'Descrição',competencia:'Data de competência',situacao:'Situação',pago_em:'Data de pagamento',procedimento:'Procedimento',profissional:'Profissional',data:'Data',hora:'Horário',meio:'Forma de pagamento',valor_centavos:'Valor (R$)',saldo_centavos:'Saldo a receber (R$)',contratado_centavos:'Valor contratado (R$)',parcelas:'Número de parcelas',vencimento:'Primeiro vencimento',titulo:'Título',categoria:'Categoria',conferencia:'Verificação do recebimento'};
 const optionText=s=>({agendamento:'Agendamento',retorno:'Retorno',recebimento_conferido:'Conferi o recebimento por outra fonte',a_pagar:'A pagar',paga:'Paga',pix:'Pix',credito:'Crédito',debito:'Débito',tcle_externo:'TCLE externo',exame_documento_apresentado:'Exame apresentado',documento_digitalizado:'Documento digitalizado',relatorio_externo:'Relatório externo',outro_clinico:'Outro documento clínico'})[s]||s;
 const format=v=>(v/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const status=s=>{$('status').textContent=s;};
 const objUrl=b=>{const url=URL.createObjectURL(b);urls.add(url);return url;};
-function cleanup(){clearTimeout(audioTimer);if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(t=>t.stop());urls.forEach(u=>URL.revokeObjectURL(u));urls.clear();}
+function cleanup(){hearing.reset();urls.forEach(u=>URL.revokeObjectURL(u));urls.clear();}
 window.addEventListener('pagehide',cleanup);
 async function api(path,data={},extra={}){
  const r=await fetch('/api/'+path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),...extra});
@@ -66,21 +68,16 @@ function addPreview(item){
  $('attachments').append(box);$('pdf').hidden=!items.some(i=>i.copy);
 }
 async function addFiles(files){
- if(busy)throw Error('Aguarde a leitura atual.');busy=true;$('prepare').disabled=true;
+ if(busy || hearing.blocksSubmit)throw Error('Conclua ou descarte a leitura atual.');busy=true;hearing.refresh();
  try{for(const file of files){if(items.length>=8){status('Limite de oito anexos por vez.');break;}status('Lendo '+file.name+' no aparelho…');
-  try{const i=await readMedia(file,{voice,status});if(items.some(x=>x.source.sha256_arquivo===i.source.sha256_arquivo)){status('Original já adicionado.');continue;}items.push(i);addPreview(i);status(i.warning||'Leitura pronta para conferência.');}catch(e){status(file.name+' — '+e.message);}
- }}finally{busy=false;$('prepare').disabled=false;}
+  try{
+   const mime=file.type && file.type!=='application/octet-stream' ? file.type : identify(new Uint8Array(await file.slice(0,16).arrayBuffer()));
+   if(mime.startsWith('audio/')){await hearing.fromFile(file);status('');continue;}
+   const i=await readMedia(file,{voice:false,status});if(items.some(x=>x.source.sha256_arquivo===i.source.sha256_arquivo)){status('Original já adicionado.');continue;}items.push(i);addPreview(i);status(i.warning||'Leitura pronta para conferência.');}catch(e){status(file.name+' — '+e.message);}
+ }}finally{busy=false;hearing.refresh();}
 }
 for(const id of ['camera','gallery','files'])$(id).onchange=async e=>{const f=[...e.target.files];e.target.value='';try{await addFiles(f);}catch(err){status(err.message);}};
-$('mic').onclick=async()=>{
- if(rec?.state==='recording'){rec.stop();return;}
- if(!navigator.mediaDevices?.getUserMedia||!globalThis.MediaRecorder){status('Microfone indisponível. Você pode anexar um áudio.');return;}
- try{stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});const mime=recorderMime();rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
-  const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
-  rec.onstop=async()=>{clearTimeout(audioTimer);stream.getTracks().forEach(t=>t.stop());$('mic').textContent='Gravar áudio';const type=rec.mimeType||mime;try{await addFiles([new File(chunks,'Ditado fictício',{type})]);}catch(e){status(e.message);}};
-  rec.start();$('mic').textContent='Parar gravação';status('Gravando no aparelho. Limite de 60 segundos.');audioTimer=setTimeout(()=>{if(rec.state==='recording')rec.stop();},59500);
- }catch{stream?.getTracks().forEach(t=>t.stop());status('O microfone está indisponível. Você pode anexar o arquivo.');}
-};
+const hearing=installVoice({mic:$('mic'),panel:$('voiceArea'),state:$('voiceState'),edit:$('voiceText'),accept:$('voiceUse'),discard:$('voiceDiscard'),message:$('message'),prepare:$('prepare'),available:()=>voice,isBusy:()=>busy});
 $('pdf').onclick=async()=>{try{const blob=await makePdf(items);const a=node('a');a.href=objUrl(blob);a.download='maya-scan-copia.pdf';a.click();status('Cópia multipágina preparada.');}catch(e){status(e.message);}};
 function setSample(){$('message').value='Cadastre a cliente. Nome: Íris Exemplo; telefone: 31900001111. Ela realizou um procedimento de R$ 900, pagou R$ 680 no Pix, vai pagar o restante no próximo mês e precisa de retorno.';$('kind').value='auto';$('message').focus();}
 $('example').onclick=setSample;
@@ -134,7 +131,7 @@ async function showCard(op,original){
 }
 const chatTurn=createConversationUI({api,status,openClient,message:$('message'),cards:$('cards')});
 $('prepare').onclick=async()=>{
- const b=$('prepare');if(busy)return;b.disabled=true;
+ if(busy || hearing.blocksSubmit)return;busy=true;hearing.refresh();
  try{const message=$('message').value.trim(),kind=$('kind').value;if(!message&&!items.length)throw Error('Escreva um pedido ou selecione um anexo.');
   if(!items.length && kind==='auto' && await chatTurn(message))return;
   const inputs=items.length?[...items]:[{file:null,text:'',source:await textSource(message)}];let total=0;
@@ -148,7 +145,7 @@ $('prepare').onclick=async()=>{
   if(!proposed.length)throw Error('Escolha o tipo de operação no menu Preparar.');const env=await api('intake',{propostas:proposed});
   for(const op of env.entidades){await showCard(op,inputs.find(i=>i.source.sha256_arquivo===op.origem_captura.sha256_arquivo)?.file);total++;}
   status(total+' cartão(ões) para conferir.');$('cards').scrollIntoView({block:'start'});
- }catch(e){status(e.message);}finally{b.disabled=false;}
+ }catch(e){status(e.message);}finally{busy=false;hearing.refresh();}
 };
 $('history').onclick=async()=>{try{const ul=$('log').querySelector('ul');ul.replaceChildren();const events=await api('history');for(const e of events)ul.append(node('li',(types[e.kind]?.label||e.kind)+' · '+e.event+' · '+new Date(e.at).toLocaleTimeString('pt-BR')));if(!events.length)ul.append(node('li','Nenhuma operação registrada.'));$('log').hidden=false;$('log').scrollIntoView();}catch(e){status(e.message);}};
 try{

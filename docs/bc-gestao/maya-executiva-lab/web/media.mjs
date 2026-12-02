@@ -1,3 +1,5 @@
+import {transcribeFile} from './voice-session.mjs';
+export {pcm16,recorderMime} from './voice-session.mjs';
 import {identify,MAX_BYTES} from './media-format.mjs';
 import {loadPhoto,corners,rectify,surface} from './scan.mjs';
 const modules=new Map();
@@ -15,27 +17,6 @@ async function ocr(canvas){
  const worker=await withDeadline(Tesseract.createWorker('por',1,{workerPath:local('ocr-worker.js'),workerBlobURL:false,corePath:local('tesseract-core-lstm.js'),langPath:local(''),cacheMethod:'none',gzip:true}),45000);
  try{const {data}=await withDeadline(worker.recognize(canvas),60000);return {text:data.text.trim().slice(0,16000),confidence:data.confidence/100};}finally{await worker.terminate();}
 }
-export async function pcm16(file){
- const ctx=new OfflineAudioContext(1,1,16000),decoded=await ctx.decodeAudioData(await file.arrayBuffer());
- if(decoded.duration>60||decoded.duration<=0)throw Error('Use um áudio de até 60 segundos.');
- const render=new OfflineAudioContext(1,Math.ceil(decoded.duration*16000),16000),source=render.createBufferSource();
- source.buffer=decoded;source.connect(render.destination);source.start();return (await render.startRendering()).getChannelData(0);
-}
-async function recognize(audio){
- await script('/assets/vosk.js');
- const model=new Vosk.Model(new URL('/assets/voz-pt.tar.gz',location.origin).href,-1);
- try{
-  await withDeadline(new Promise((ok,fail)=>{model.on('load',m=>m.result?ok():fail(Error('Modelo de voz indisponível.')));model.on('error',()=>fail(Error('Modelo de voz indisponível.')));}),75000);
-  const rec=new model.KaldiRecognizer(16000),parts=[];
-  try{return await withDeadline(new Promise((resolve,reject)=>{
-   let finishing=false;
-   const reply=m=>{if(m.event==='result'&&m.result?.text)parts.push(m.result.text);if(finishing){resolve(parts.join(' ').trim());return;}finishing=true;rec.retrieveFinalResult();};
-   rec.on('result',reply);rec.on('partialresult',reply);rec.on('error',()=>reject(Error('Áudio ilegível.')));
-   rec.acceptWaveformFloat(audio,16000);
-  }),60000);}finally{rec.remove();}
- }finally{model.terminate();}
-}
-export function recorderMime(){return ['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm'].find(m=>globalThis.MediaRecorder?.isTypeSupported(m))||'';}
 export async function readMedia(file,{voice=false,status=()=>{}}={}){
  if(!file.size||file.size>MAX_BYTES)throw Error('Selecione um arquivo de até 8 MB.');
  const bytes=new Uint8Array(await file.arrayBuffer()),mime=identify(bytes,file.type),checksum=await hash(bytes);
@@ -44,7 +25,7 @@ export async function readMedia(file,{voice=false,status=()=>{}}={}){
  if(mime.startsWith('audio/')){
   Object.assign(source,{modalidade:'audio',motor_utilizado:'transcricao_manual'});
   if(!voice){result.warning='Áudio disponível para ouvir. O modelo local de voz está ausente. Digite a transcrição.';return result;}
-  try{result.text=await recognize(await pcm16(file));source.motor_utilizado='vosk_wasm_local';if(!result.text)result.warning='Fala não reconhecida. Confira manualmente.';}catch{result.warning='A voz local ficou indisponível. Ouça e transcreva no aparelho.';}
+  try{result.text=await transcribeFile(file);source.motor_utilizado='whisper_wasm_local';if(!result.text)result.warning='Fala não reconhecida. Confira manualmente.';}catch{result.warning='A voz local ficou indisponível. Ouça e transcreva no aparelho.';}
   return result;
  }
  if(mime.startsWith('image/')){

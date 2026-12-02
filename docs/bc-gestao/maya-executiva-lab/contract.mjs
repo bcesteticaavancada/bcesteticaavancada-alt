@@ -27,7 +27,7 @@ export const types={
   documento:define('Pasta privada da cliente',{cliente_id:uuid,titulo:text(),categoria:choice(categories),data:date},['cliente_id','titulo','categoria']),
   vinculo_documental:define('Vínculo ao atendimento',{cliente_id:uuid,documento_id:uuid,atendimento_id:uuid},['cliente_id','documento_id','atendimento_id'])
 };
-export const engines={texto:['parser_texto_local'],audio:['vosk_wasm_local','transcricao_manual'],fotografia:['tesseract_wasm_local','conferencia_manual'],pdf_texto_nativo:['pdfjs_nativo_local'],pdf_digitalizado:['pdfjs_tesseract_local','conferencia_manual']};
+export const engines={texto:['parser_texto_local'],audio:['vosk_wasm_local','whisper_wasm_local','transcricao_manual'],fotografia:['tesseract_wasm_local','conferencia_manual'],pdf_texto_nativo:['pdfjs_nativo_local'],pdf_digitalizado:['pdfjs_tesseract_local','conferencia_manual']};
 const mime=choice(['text/plain','image/png','image/jpeg','image/webp','application/pdf','audio/webm','audio/ogg','audio/mp4','audio/mpeg','audio/wav','audio/aac']);
 export const sourceSchema=object({modalidade:choice(Object.keys(engines)),mime_type:mime,sha256_arquivo:key,motor_utilizado:choice([...new Set(Object.values(engines).flat())]),processado_100_local:{const:true},confianca_global:{type:['number','null'],minimum:0,maximum:1}});
 const evidenceSchema=object({campo:text(40),trecho:text(160),pagina:{type:['integer','null'],minimum:1,maximum:20}});
