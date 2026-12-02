@@ -59,3 +59,11 @@ jobs:
           node docs/bc-gestao/maya-executiva-lab/test/bridge-browser.mjs
           node docs/bc-gestao/maya-executiva-lab/test/browser.mjs chromium
           node docs/bc-gestao/maya-executiva-lab/test/browser.mjs webkit
+      - name: Audição local com voz fictícia, correção e descarte
+        if: github.event.repository.private == false
+        run: |
+          lab=docs/bc-gestao/maya-executiva-lab
+          bash -n "$lab/ouvir.sh"
+          python3 "$lab/voice-assets/prepare.py" --model base
+          node "$lab/test/voice-ui.mjs" chromium "$lab/test/voice-samples/consulta.wav"
+          node "$lab/test/voice-ui.mjs" webkit "$lab/test/voice-samples/consulta.wav"
