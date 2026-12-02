@@ -8,6 +8,7 @@ on:
       - 'supabase/**'
       - 'scripts/prepare-supabase-ci-migrations.py'
       - 'scripts/test-agenda-concurrency.py'
+      - 'scripts/test-maya-cadastro-concurrency.py'
       - 'scripts/test-finance-concurrency.py'
       - 'scripts/test-finance-simple-concurrency.py'
       - 'scripts/test-treatment-product-concurrency.py'
@@ -19,6 +20,7 @@ on:
       - 'supabase/**'
       - 'scripts/prepare-supabase-ci-migrations.py'
       - 'scripts/test-agenda-concurrency.py'
+      - 'scripts/test-maya-cadastro-concurrency.py'
       - 'scripts/test-finance-concurrency.py'
       - 'scripts/test-finance-simple-concurrency.py'
       - 'scripts/test-treatment-product-concurrency.py'
@@ -75,6 +77,10 @@ jobs:
       - name: Concurrent manual clinical products and lots
         if: ${{ !cancelled() && steps.replay.outcome == 'success' }}
         run: python3 scripts/test-treatment-product-concurrency.py
+
+      - name: Cadastro da Maya com confirmações simultâneas
+        if: ${{ !cancelled() && steps.replay.outcome == 'success' }}
+        run: python3 scripts/test-maya-cadastro-concurrency.py
 
       - name: Stop ephemeral Supabase
         if: always()

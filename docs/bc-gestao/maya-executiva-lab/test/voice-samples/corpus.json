@@ -1,0 +1,50 @@
+[
+  {
+    "id": "cadastro",
+    "fala": "Maya, cadastra a cliente Maria Exemplo.",
+    "itens": {
+      "nome": "\\bmaria exemplo\\b"
+    }
+  },
+  {
+    "id": "pix",
+    "fala": "Maya, a cliente Ana Exemplo pagou seiscentos e oitenta reais por Pix.",
+    "itens": {
+      "nome": "\\bana exemplo\\b",
+      "valor": "\\b(680|seiscentos e oitenta)\\b",
+      "meio": "\\bpix\\b"
+    }
+  },
+  {
+    "id": "correcao",
+    "fala": "Não, Maya, corrige o valor. Foram setecentos reais.",
+    "itens": {
+      "correcao": "\\bnao\\b.*\\bcorrig\\w*",
+      "valor": "\\b(700|setecentos)\\b"
+    }
+  },
+  {
+    "id": "agenda",
+    "fala": "Preciso agendar a Maria Exemplo para quinta-feira às duas da tarde.",
+    "itens": {
+      "nome": "\\bmaria exemplo\\b",
+      "dia": "\\bquinta(?: feira)?\\b",
+      "horario": "\\b(duas|2)(?: horas)? da tarde\\b"
+    }
+  },
+  {
+    "id": "consulta",
+    "fala": "Maya, quanto falta receber?",
+    "itens": {
+      "consulta": "\\bquanto falta receber\\b"
+    }
+  },
+  {
+    "id": "sessoes",
+    "fala": "Ela fez quatro sessões de limpeza de pele e pagou no dia quinze de outubro.",
+    "itens": {
+      "sessoes": "\\b(4|quatro) sessoes\\b",
+      "data": "\\b(15|quinze) (de )?outubro\\b|\\b15 10\\b"
+    }
+  }
+]

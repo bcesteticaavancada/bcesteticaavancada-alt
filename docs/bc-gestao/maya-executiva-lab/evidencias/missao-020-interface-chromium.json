@@ -1,0 +1,101 @@
+{
+  "engine": "chromium",
+  "profile": "Pixel 7",
+  "platform": "linux",
+  "architecture": "x64",
+  "physical": false,
+  "playwright": "1.62.1",
+  "fixtureSha256": "7851ef915e804c0c1657236b54a1af4e7c02c3edd17ce3926a3b724a50c08511",
+  "checks": {
+    "initial-state": {
+      "status": "PASS",
+      "text": "Pronta para ouvir."
+    },
+    "permission-denied-injected": {
+      "status": "PASS",
+      "message": "Microfone indisponível. Você pode tentar novamente ou digitar."
+    },
+    "getUserMedia-browser-test-device": {
+      "status": "PASS",
+      "source": "synthetic device supplied by browser",
+      "mime": "audio/webm;codecs=opus",
+      "bytes": 13499
+    },
+    "permission-cancel-before-stream-resolves-injected": {
+      "status": "PASS"
+    },
+    "track-interrupted-event-injected": {
+      "status": "PASS"
+    },
+    "native-recording-PCM-and-edit-in-conversation": {
+      "status": "PASS",
+      "source": "Web Audio test oscillator",
+      "recognition": "stub",
+      "mime": "audio/webm;codecs=opus",
+      "bytes": 19211,
+      "pcmFrames16kHz": 21120
+    },
+    "audio/webm;codecs=opus": {
+      "status": "PASS",
+      "source": "Web Audio test oscillator",
+      "recognition": "stub",
+      "mime": "audio/webm;codecs=opus",
+      "bytes": 18245,
+      "pcmFrames16kHz": 20160
+    },
+    "audio/mp4": {
+      "status": "PASS",
+      "source": "Web Audio test oscillator",
+      "recognition": "stub",
+      "mime": "audio/mp4;codecs=opus",
+      "bytes": 18932,
+      "pcmFrames16kHz": 18880
+    },
+    "attachment-correct-or-discard": {
+      "status": "PASS"
+    },
+    "cancel-processing-and-terminate-worker-injected": {
+      "status": "PASS"
+    },
+    "worker-construction-fault-injected": {
+      "status": "PASS",
+      "source": "Worker constructor exception"
+    },
+    "worker-oom-fault-injected": {
+      "status": "PASS",
+      "source": "same worker failure signal delivered for an allocation error; physical OOM not forced"
+    },
+    "actual-recorder-to-local-Whisper-to-edit": {
+      "status": "PASS",
+      "source": "synthetic speech supplied to a native MediaStream track",
+      "recognition": "actual WASM Worker",
+      "mime": "audio/webm;codecs=opus",
+      "bytes": 26939,
+      "backend": "wasm",
+      "workerTerminated": true,
+      "transcript": "Maia, quanto falta receber?"
+    },
+    "no-voice-writes-and-no-external-network": {
+      "status": "PASS",
+      "afterSessionStart": {
+        "externalRequests": 0,
+        "nonReadRequests": 0,
+        "sqliteChanges": 0,
+        "localReads": 15
+      },
+      "uncaughtPageErrors": []
+    }
+  },
+  "browserVersion": "158.0.8127.0",
+  "testDevicePermission": "granted",
+  "capabilities": {
+    "nativeMedia": true,
+    "mediaRecorderTypes": {
+      "audio/webm;codecs=opus": true,
+      "audio/mp4;codecs=mp4a.40.2": false,
+      "audio/mp4": true
+    },
+    "secure": true,
+    "webGpu": true
+  }
+}

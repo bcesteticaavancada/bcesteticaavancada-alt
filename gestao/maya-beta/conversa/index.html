@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#493328">
+  <title>Maya · BC Gestão</title>
+  <link rel="stylesheet" href="./maya.css">
+</head>
+<body>
+  <header class="top"><div class="bar">
+    <div class="brand">BC Gestão <span aria-hidden="true">•</span> <strong>Maya</strong></div>
+    <button class="exit" id="exit" type="button" hidden>Sair</button>
+  </div></header>
+  <main id="viewport">
+    <div class="thread">
+      <p id="scope" class="scope" hidden></p>
+      <p id="gate" role="status">Abrindo a Maya…</p>
+      <section id="chat" aria-label="Conversa com a Maya" hidden>
+        <div class="hello"><img src="./maya-avatar.svg" alt="" width="62" height="68"><div><p class="author">Maya</p><h1>O que você quer fazer?</h1></div></div>
+        <button type="button" class="example" id="example" hidden>Experimentar com Zé Maria</button>
+        <div id="turns"></div>
+        <div id="active"></div>
+      </section>
+    </div>
+  </main>
+  <footer id="footer" hidden><form id="composer" class="compose">
+    <label class="sr" for="message">Seu pedido para a Maya</label>
+    <textarea id="message" rows="1" maxlength="400" enterkeyhint="send" placeholder="Digite aqui…"></textarea>
+    <button class="primary" type="submit" id="send">Enviar</button>
+  </form></footer>
+  <div id="notice" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+  <script type="module" src="./boot.js"></script>
+</body>
+</html>

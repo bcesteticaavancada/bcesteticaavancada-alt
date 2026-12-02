@@ -1,0 +1,272 @@
+{
+  "engine": "chromium",
+  "profile": "Pixel 7",
+  "platform": "linux",
+  "architecture": "x64",
+  "playwright": "1.62.1",
+  "physical": false,
+  "syntheticAudio": {
+    "engine": "Piper 1.3.0",
+    "runtime": "1.32.0",
+    "voice": "pt_BR-faber-medium",
+    "revision": "4ddc3e5fe132918785d98c0c8c7d6ca295c0034c",
+    "modelSha256": "858555e3a064209c57088fe6bd70c4c3dc54d03eaa00c45d5ecaf43a33f95aa7",
+    "seed": 2020,
+    "Hz": 22050,
+    "samples": [
+      {
+        "id": "cadastro",
+        "file": "cadastro.wav",
+        "seconds": 2.287,
+        "sha256": "6fbe31f4004630d1116e06f12d604da8daf29d2fbd381cb25d6ace14090342f8"
+      },
+      {
+        "id": "pix",
+        "file": "pix.wav",
+        "seconds": 4.087,
+        "sha256": "c21047b89e2f68b2654b8fa58145e440b74e116f81833bfcd2590ada20a800cd"
+      },
+      {
+        "id": "correcao",
+        "file": "correcao.wav",
+        "seconds": 3.355,
+        "sha256": "c38ec767e50b8ec0438abc4260f43574d7ebee08f78a890683f7751bae7cca44"
+      },
+      {
+        "id": "agenda",
+        "file": "agenda.wav",
+        "seconds": 3.367,
+        "sha256": "ac975f606f98e254aa3efa9f826e352b508c9e37774478e6c1c87685e40cb10e"
+      },
+      {
+        "id": "consulta",
+        "file": "consulta.wav",
+        "seconds": 1.695,
+        "sha256": "7851ef915e804c0c1657236b54a1af4e7c02c3edd17ce3926a3b724a50c08511"
+      },
+      {
+        "id": "sessoes",
+        "file": "sessoes.wav",
+        "seconds": 3.959,
+        "sha256": "8f49edc7af2afe6eb718f09c6d7fac1798bc65f2f339506e401c7a3f7422ec8b"
+      }
+    ]
+  },
+  "models": [
+    {
+      "model": "tiny",
+      "cold": {
+        "elapsedMs": 3367,
+        "assetMs": 1257,
+        "initializationMs": 2089,
+        "fetchedBytes": 66150803,
+        "cachedBytes": 0,
+        "backend": "wasm"
+      },
+      "warm": {
+        "elapsedMs": 1836,
+        "assetMs": 230,
+        "initializationMs": 1568,
+        "fetchedBytes": 0,
+        "cachedBytes": 66150803,
+        "backend": "wasm"
+      },
+      "phrases": [
+        {
+          "id": "cadastro",
+          "reference": "Maya, cadastra a cliente Maria Exemplo.",
+          "text": "mas cada trapei a gente, marilhe exemplo.",
+          "inferenceMs": 2738,
+          "checks": {
+            "nome": false
+          }
+        },
+        {
+          "id": "pix",
+          "reference": "Maya, a cliente Ana Exemplo pagou seiscentos e oitenta reais por Pix.",
+          "text": "Maya, apriente, an exemplo para Google 608 e 80 reais por pídeis.",
+          "inferenceMs": 2083,
+          "checks": {
+            "nome": false,
+            "valor": false,
+            "meio": false
+          }
+        },
+        {
+          "id": "correcao",
+          "reference": "Não, Maya, corrige o valor. Foram setecentos reais.",
+          "text": "Não, mas a corrigi-o valor para uns 700 reais.",
+          "inferenceMs": 1982,
+          "checks": {
+            "correcao": true,
+            "valor": true
+          }
+        },
+        {
+          "id": "agenda",
+          "reference": "Preciso agendar a Maria Exemplo para quinta-feira às duas da tarde.",
+          "text": "Preciso ajudar a maria exemplos para quem está feitas duas da tarde.",
+          "inferenceMs": 1965,
+          "checks": {
+            "nome": false,
+            "dia": false,
+            "horario": true
+          }
+        },
+        {
+          "id": "consulta",
+          "reference": "Maya, quanto falta receber?",
+          "text": "Mas, quando falta receber...",
+          "inferenceMs": 1948,
+          "checks": {
+            "consulta": false
+          }
+        },
+        {
+          "id": "sessoes",
+          "reference": "Ela fez quatro sessões de limpeza de pele e pagou no dia quinze de outubro.",
+          "text": "Ela fez quatro seus seus limpeisas de pele e pagou no dia 15 de outubro.",
+          "inferenceMs": 1924,
+          "checks": {
+            "sessoes": false,
+            "data": true
+          }
+        }
+      ],
+      "net": {
+        "external": [],
+        "inference": [],
+        "decoderRequests": [],
+        "serverRequests": {
+          "cold": 15,
+          "warm": 5
+        }
+      },
+      "cspErrors": [],
+      "cacheBytesVerifiedOnReopen": 66150803,
+      "memory": {
+        "metric": "PSS KiB browser + descendants on Linux, sample 500 ms",
+        "baselineKiB": 176140,
+        "peakKiB": 1320966,
+        "samples": 37
+      },
+      "quality": {
+        "criterion": "Todos os elementos críticos das seis frases preservados",
+        "passedTerms": 4,
+        "expectedTerms": 12,
+        "passedPhrases": 1,
+        "phrases": 6,
+        "status": "FAIL"
+      }
+    },
+    {
+      "model": "base",
+      "cold": {
+        "elapsedMs": 2865,
+        "assetMs": 1002,
+        "initializationMs": 1850,
+        "fetchedBytes": 102206577,
+        "cachedBytes": 0,
+        "backend": "wasm"
+      },
+      "warm": {
+        "elapsedMs": 3061,
+        "assetMs": 406,
+        "initializationMs": 2594,
+        "fetchedBytes": 0,
+        "cachedBytes": 102206577,
+        "backend": "wasm"
+      },
+      "phrases": [
+        {
+          "id": "cadastro",
+          "reference": "Maya, cadastra a cliente Maria Exemplo.",
+          "text": "Maia, cadastro, afilhante, marilha, exemplo.",
+          "inferenceMs": 5216,
+          "checks": {
+            "nome": false
+          }
+        },
+        {
+          "id": "pix",
+          "reference": "Maya, a cliente Ana Exemplo pagou seiscentos e oitenta reais por Pix.",
+          "text": "Maya apreente, em exemplo, pagou 680 reais por pix.",
+          "inferenceMs": 4889,
+          "checks": {
+            "nome": false,
+            "valor": true,
+            "meio": true
+          }
+        },
+        {
+          "id": "correcao",
+          "reference": "Não, Maya, corrige o valor. Foram setecentos reais.",
+          "text": "Não, maia, corriga o valor por uns 700 reais.",
+          "inferenceMs": 4821,
+          "checks": {
+            "correcao": true,
+            "valor": true
+          }
+        },
+        {
+          "id": "agenda",
+          "reference": "Preciso agendar a Maria Exemplo para quinta-feira às duas da tarde.",
+          "text": "Preciso agendar a Maria Exemplo para quinta-feiras duas da tarde.",
+          "inferenceMs": 4431,
+          "checks": {
+            "nome": true,
+            "dia": true,
+            "horario": true
+          }
+        },
+        {
+          "id": "consulta",
+          "reference": "Maya, quanto falta receber?",
+          "text": "Maia, quanto falta receber?",
+          "inferenceMs": 4015,
+          "checks": {
+            "consulta": true
+          }
+        },
+        {
+          "id": "sessoes",
+          "reference": "Ela fez quatro sessões de limpeza de pele e pagou no dia quinze de outubro.",
+          "text": "Ela fez quatro sessões de limpeza de pele e pagou-mo de 15 de outubro.",
+          "inferenceMs": 4664,
+          "checks": {
+            "sessoes": true,
+            "data": true
+          }
+        }
+      ],
+      "net": {
+        "external": [],
+        "inference": [],
+        "decoderRequests": [],
+        "serverRequests": {
+          "cold": 15,
+          "warm": 5
+        }
+      },
+      "cspErrors": [],
+      "cacheBytesVerifiedOnReopen": 102206577,
+      "memory": {
+        "metric": "PSS KiB browser + descendants on Linux, sample 500 ms",
+        "baselineKiB": 176171,
+        "peakKiB": 2148697,
+        "samples": 69
+      },
+      "quality": {
+        "criterion": "Todos os elementos críticos das seis frases preservados",
+        "passedTerms": 10,
+        "expectedTerms": 12,
+        "passedPhrases": 4,
+        "phrases": 6,
+        "status": "FAIL"
+      }
+    }
+  ],
+  "browserVersion": "158.0.8127.0",
+  "workerCSP": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+  "pageCSP": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob:; img-src 'self' blob: data:; media-src blob:; style-src 'self'; font-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+}

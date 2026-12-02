@@ -1,0 +1,49 @@
+{
+  "missao": "BC-PONTE-016",
+  "ambiente": "homologacao_sintetica",
+  "data_local": "2026-12-01",
+  "node": "v24.22.3",
+  "base_original": "1cc1bec55136556b1e5751359b3feeb6f28bbe1b",
+  "workflow_anterior": 46665669886,
+  "falha_anterior": "instalacao_apt_dos_navegadores",
+  "testes_node": {
+    "tests": 71,
+    "pass": 71,
+    "fail": 0,
+    "skipped": 0
+  },
+  "originais_ponte": 9,
+  "navegador": {
+    "motor": "Chromium",
+    "viewport": [
+      390,
+      844
+    ],
+    "conexoes_externas": 0,
+    "cadastro_corrigido": true,
+    "recebimento_confirmado_centavos": 68000,
+    "saldo_a_receber_centavos": 22000,
+    "data_efetiva": "2026-10-15"
+  },
+  "api_real": {
+    "openai": "BLOCKED",
+    "autenticacao": "chave_ausente_no_ambiente_acessivel",
+    "modelos": null,
+    "saldo": null,
+    "geracoes": 0,
+    "gemini": "geracao_nao_repetida",
+    "ultimo_diagnostico_documental": "GET modelos OK; generateContent 503"
+  },
+  "aceite": {
+    "openai_isolada_simulada": "PASS",
+    "local_offline": "PASS",
+    "falhas_isoladas": "PASS",
+    "autorizacao": "PASS",
+    "segredos": "PASS",
+    "orcamento": "PASS",
+    "regressao": "PASS",
+    "testes": "PASS",
+    "central_documental": "PASS",
+    "openai_real": "BLOCKED"
+  }
+}

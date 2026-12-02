@@ -405,6 +405,18 @@ export async function initClientesPanel({
   const staff = await listStaffDirectory({ client });
   staffMap = new Map(staff.map((item) => [item.user_id, item.display_name]));
   await refreshClients();
+  const destination = root.defaultView?.location;
+  if (destination?.hash === '#clientes') {
+    const id = new URLSearchParams(destination.search).get('ficha');
+    if (id && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) {
+      try {
+        await openClient(id);
+        editor.scrollIntoView?.({block:'start'});
+      } catch {
+        editor.textContent = 'Esta ficha não está disponível para sua conta.';
+      }
+    }
+  }
 
   return {
     refreshClients,
