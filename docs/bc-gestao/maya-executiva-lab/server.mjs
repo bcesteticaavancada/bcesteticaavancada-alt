@@ -1,8 +1,9 @@
 import http from 'node:http';
 import {randomBytes,randomUUID} from 'node:crypto';
-import {readFile,access,open} from 'node:fs/promises';
+import {readFile,open} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {createBridge} from './bridge-orchestrator.mjs';
+import {voiceCsp,voiceResources} from './voice-resources.mjs';
 import {createConversation} from './conversation.mjs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {join,dirname,extname} from 'node:path';
@@ -11,8 +12,10 @@ import {MAX_BYTES} from './media-format.mjs';
 import {activeCentralProfile,canReadCash} from '../../../supabase/functions/bc-central/handler.mjs';
 import {createLocalCash} from './central-local.mjs';
 const root=dirname(fileURLToPath(import.meta.url));
+const hearing=voiceResources(root);
 const choices=new Map(Object.entries({
  '/':'web/index.html','/style.css':'web/style.css','/app.mjs':'web/app.mjs','/scan.mjs':'web/scan.mjs','/media.mjs':'web/media.mjs',
+ '/voice-worker.mjs':'web/voice-worker.mjs','/voice-session.mjs':'web/voice-session.mjs','/voice-controls.mjs':'web/voice-controls.mjs',
  '/conversation-ui.mjs':'web/conversation-ui.mjs','/contract.mjs':'contract.mjs','/extract.mjs':'extract.mjs','/media-format.mjs':'media-format.mjs',
  '/maya-finance-preview/engine.mjs':'../maya-finance-preview/engine.mjs','/envelope-v1.schema.json':'envelope-v1.schema.json'
 }));
@@ -77,9 +80,10 @@ export async function startLab({port=0,store,clock=wallClock,previewOrigin,bridg
    if(req.headersDistinct.host?.length!==1||!allowedHosts.has(req.headers.host)||
       (req.headers.origin!==undefined&&req.headers.origin!==origin))throw fault(403,'Origem indisponível.');
    const path=new URL(req.url,origin).pathname;
+   if(req.method==='GET'&&path.startsWith('/assets/voice/')){await hearing.serve(path,res,headers);return;}
    if(req.method==='GET'&&choices.has(path)){
     let bytes;try{bytes=await readFile(join(root,choices.get(path)));}catch{throw fault(404,'Recurso local indisponível.');}
-    res.writeHead(200,{...headers,'Content-Type':mime[extname(choices.get(path))]||'application/octet-stream'});res.end(bytes);return;
+    res.writeHead(200,{...headers,...(path==='/voice-worker.mjs'?{'Content-Security-Policy':voiceCsp}:{}),'Content-Type':mime[extname(choices.get(path))]||'application/octet-stream'});res.end(bytes);return;
    }
    if(req.method!=='POST'||!path.startsWith('/api/'))throw fault(404,'Recurso indisponível.');
    if(req.headers.origin!==origin)throw fault(403,'Origem indisponível.');
@@ -140,7 +144,7 @@ export async function startLab({port=0,store,clock=wallClock,previewOrigin,bridg
     if(response.status===403)store.event(p,{id:key,tipo:'caixa'},'negada_rbac');
     return json(await response.json(),response.status);
    }
-   if(path==='/api/features'){keys();const exists=async n=>access(join(root,'.assets',n)).then(()=>true,()=>false);return json({voice:await exists('vosk.js')&&await exists('voz-pt.tar.gz')});}
+   if(path==='/api/features'){keys();return json({voice:await hearing.available()});}
    throw fault(404,'Recurso indisponível.');
   }catch(err){json({error:err.status||!err.code?String(err.message).slice(0,220):'A operação não foi concluída.'},err.status||400);}
  });
