@@ -13,17 +13,76 @@ const server=createServer(async(req,res)=>{
     const file=path.resolve(base,`.${route.endsWith('/')?route+'index.html':route}`);
     if(!file.startsWith(base+path.sep)){res.writeHead(403).end();return;}
     let body=await readFile(file);
-    if(['/gestao/criacao/','/gestao/admin/'].includes(route))body=body.toString().replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+    if(!req.headers['x-bc-internal-test'] && ['/gestao/criacao/','/gestao/admin/'].includes(route))body=body.toString().replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
     res.setHeader('Content-Type',types[path.extname(file)]||'application/octet-stream');res.end(body);
   }catch{res.writeHead(404).end();}
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const url=`http://127.0.0.1:${server.address().port}`;
 await mkdir('test-results/creation',{recursive:true});
+// Exercise the real route guards, buttons and panel scripts in a local browser.
+// The only session in this context is synthetic. Never use a hosted API.
+async function checkAdminNavigation(browser,engine) {
+  const page=await browser.newPage({viewport:{width:360,height:800},extraHTTPHeaders:{'x-bc-internal-test':'navigation'},reducedMotion:'reduce'});
+  page.setDefaultTimeout(12000);
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.route('**/*',route=>{
+    const dest=new URL(route.request().url());
+    if(dest.origin===url) return route.continue();
+    if(dest.hostname==='cdn.jsdelivr.net' && dest.pathname.includes('supabase-js')){
+      return route.fulfill({status:200,contentType:'application/javascript',body:'/* SDK emulado localmente */'});
+    }
+    return route.abort();
+  });
+  await page.addInitScript(()=>{
+    const demo={user_id:'fixture-only',display_name:'Perfil de teste',role:'admin',active:true,pode_acessar_criacao:true};
+    const client={
+      auth:{getSession:async()=>{
+        const app=document.querySelector('#gestaoApp');
+        window.firstDisplay??=getComputedStyle(app).display;
+        return {data:{session:{user:{id:demo.user_id}}}};
+      },onAuthStateChange:()=>({}),signOut:async()=>({})},
+      from(table){
+        const query=new Proxy({}, {get(_target,key){
+          if(key==='then')return resolve=>resolve({data:[],error:null});
+          if(key==='maybeSingle'||key==='single')return async()=>({data:table==='staff_profiles'?{...demo}:null,error:null});
+          return ()=>query;
+        }});
+        return query;
+      },
+      rpc:async name=>({data:name==='bc_creation_list'?{rows:[],total:0,has_more:false}:[],error:null}),
+      functions:{invoke:async()=>({data:[],error:null})}
+    };
+    window.supabase={createClient:()=>client};
+  });
+  try{
+    await page.goto(url+'/gestao/admin/',{waitUntil:'domcontentloaded'});
+    await page.locator('#gestaoApp:not([hidden])').waitFor();
+    assert.equal(await page.evaluate(()=>window.firstDisplay),'none','Dashboard must be hidden until authorized');
+    assert.equal(await page.locator('#profileName').textContent(),'Perfil de teste');
+    await page.locator('#menuToggle').click();
+    await page.locator('#openCreation').click();
+    await page.waitForURL(url+'/gestao/criacao/');
+    await page.locator('#creationStatus').filter({hasText:'0 registros'}).waitFor();
+    assert.equal(new URL(page.url()).pathname,'/gestao/criacao/');
+    assert.equal(await page.evaluate(()=>window.firstDisplay),'none','Workspace must be hidden until authorized');
+    await page.locator('#menuToggle').click();
+    await page.locator('#openAdmin').click();
+    await page.waitForURL(url+'/gestao/admin/');
+    await page.locator('#gestaoApp:not([hidden])').waitFor();
+    assert.equal(await page.evaluate(()=>window.firstDisplay),'none','Dashboard must be hidden until authorized');
+    assert.equal(new URL(page.url()).pathname,'/gestao/admin/');
+    assert.equal(await page.locator('#profileName').textContent(),'Perfil de teste');
+    assert.deepEqual(errors,[],engine+' dual-access navigation');
+    console.log('PASS '+engine+' mobile: administrator -> creation -> administrator');
+  }finally{await page.close();}
+}
 try{
   for(const [engine,type] of Object.entries({chromium,webkit})){
     const browser=await type.launch();
     try{
+      await checkAdminNavigation(browser,engine);
       for(const [device,width,height] of [['phone',320,740],['tablet',768,1024]]){
         const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
         const errors=[],externalSignatureRequests=[];page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(/https?:\/\/[^/]*(?:gov\.br|iti\.br)/.test(request.url()))externalSignatureRequests.push(request.url());});

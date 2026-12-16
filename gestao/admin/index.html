@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <link rel="stylesheet" href="../assets/gestao.css">
   <link rel="stylesheet" href="../assets/finance.css">
-  <link rel="stylesheet" href="../assets/navigation.css">
+  <link rel="stylesheet" href="../assets/navigation.css?v=20261216">
   <link rel="manifest" href="../../manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="../../assets/app/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,8 +20,8 @@
     <aside id="gestaoMenu" class="bcg-menu-drawer" aria-hidden="true">
       <a class="bcg-menu-brand" href="../" aria-label="BC Gestão"><span class="bcg-brand-mark">BC</span><span>BC Gestão</span></a>
       <p class="bcg-eyebrow">NAVEGAÇÃO</p>
-<nav class="bcg-menu-nav" aria-label="Navegação da gestão"><a data-nav data-area-target="agenda" aria-current="page" href="#agenda">Agenda</a><a data-nav data-area-target="lembretes" href="#lembretes">Lembretes <span class="bcg-chip" data-return-reminder-badge hidden></span></a><a data-nav data-area-target="clientes" href="#clientes">Clientes</a><a data-nav data-area-target="financeiro" href="#financeiro">Financeiro</a><details data-menu-settings><summary>Configurações</summary><a data-nav data-area-target="disponibilidade" href="#disponibilidade">Disponibilidade e bloqueios</a><a data-nav data-area-target="procedimentos" href="#procedimentos">Procedimentos</a><a data-nav data-area-target="catalogos" href="#catalogos">Produtos, lotes e equipamentos</a><a data-nav data-area-target="equipe" href="#equipe">Equipe</a><a data-nav data-area-target="pre-anamneses" href="#pre-anamneses">Pré-anamneses recebidas</a><a data-nav data-area-target="auditoria" href="#auditoria">Auditoria</a><a href="../../instalar/">Instalar app</a></details><a href="../maya-beta/" data-maya-beta-link>Maya · ajuda interna</a></nav>
-      <div class="bcg-menu-note">Mel administra todas as agendas, o financeiro e também pode atender como profissional.</div>
+<nav class="bcg-menu-nav" aria-label="Navegação da gestão"><a data-nav data-area-target="agenda" aria-current="page" href="#agenda">Agenda</a><a data-nav data-area-target="lembretes" href="#lembretes">Lembretes <span class="bcg-chip" data-return-reminder-badge hidden></span></a><a data-nav data-area-target="clientes" href="#clientes">Clientes</a><a data-nav data-area-target="financeiro" href="#financeiro">Financeiro</a><details data-menu-settings><summary>Configurações</summary><a data-nav data-area-target="disponibilidade" href="#disponibilidade">Disponibilidade e bloqueios</a><a data-nav data-area-target="procedimentos" href="#procedimentos">Procedimentos</a><a data-nav data-area-target="catalogos" href="#catalogos">Produtos, lotes e equipamentos</a><a data-nav data-area-target="equipe" href="#equipe">Equipe</a><a data-nav data-area-target="pre-anamneses" href="#pre-anamneses">Pré-anamneses recebidas</a><a data-nav data-area-target="auditoria" href="#auditoria">Auditoria</a><a href="../../instalar/">Instalar app</a></details><a href="../criacao/" id="openCreation" hidden>Painel de Criação</a><a href="../maya-beta/" data-maya-beta-link>Maya · ajuda interna</a></nav>
+      <div class="bcg-menu-note">Administração de agendas, equipe e financeiro.</div>
     </aside>
     <button id="menuBackdrop" class="bcg-menu-backdrop" type="button" aria-label="Fechar menu" hidden></button>
 
@@ -29,7 +29,7 @@
       <header class="bcg-topbar">
         <div class="bcg-topbar-main">
           <button id="menuToggle" class="bcg-menu-toggle" type="button" aria-controls="gestaoMenu" aria-expanded="false" aria-label="Abrir menu"><span></span><span></span><span></span></button>
-          <div class="bcg-topbar-copy"><p class="bcg-eyebrow">BC ESTÉTICA AVANÇADA</p><h1>BC Gestão</h1><p class="bcg-welcome">Bem-vinda, <strong>Administradora</strong> <strong id="profileName">Mel</strong>. Sinta-se em casa.</p></div>
+          <div class="bcg-topbar-copy"><p class="bcg-eyebrow">BC ESTÉTICA AVANÇADA</p><h1>BC Gestão</h1><p class="bcg-welcome">Olá, <strong id="profileName"></strong>. <span id="adminRole">Administração</span></p></div>
         </div>
         <a href="../maya-beta/" class="bcg-small-button" data-maya-entry>Ajuda da Maya</a><button id="logoutBtn" class="bcg-button" type="button">Sair</button>
       </header>
@@ -107,13 +107,22 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module">
-import {requireRole,signOut,installSessionGuard} from '../js/auth.js';
+import {requireRole,signOut,installSessionGuard,canOpenCreation} from '../js/auth.js?v=20261216';
 import {createBcGestaoClient} from '../js/supabase-client.js';
 import {startStaffDashboard as startDashboard} from '../js/dashboard-boot.js';
 import '../js/shell.js';
 const client=createBcGestaoClient(globalThis.supabase?.createClient),app=document.getElementById('gestaoApp'),status=document.getElementById('authStatus');
 const profile=await requireRole('admin',client);
-if(profile){document.getElementById('profileName').textContent=profile.display_name||'Profissional';const guard=installSessionGuard({client,profile,app});status.hidden=true;app.hidden=false;startDashboard({client,profile,root:document,authorize:guard.authorize});}
+if(profile){
+  document.getElementById('profileName').textContent=profile.display_name||'Equipe BC';
+  if(canOpenCreation(profile)){
+    document.getElementById('openCreation').hidden=false;
+    document.getElementById('adminRole').textContent='Administração, Gestão e Criação';
+  }
+  const guard=installSessionGuard({client,profile,app});
+  status.hidden=true;app.hidden=false;
+  startDashboard({client,profile,root:document,authorize:guard.authorize});
+}
 document.getElementById('logoutBtn').addEventListener('click',async event=>{event.currentTarget.disabled=true;try{await signOut(client);}finally{window.location.replace('../login/');}});
 </script>
 </body>
