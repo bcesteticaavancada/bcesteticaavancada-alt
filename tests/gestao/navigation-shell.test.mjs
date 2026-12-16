@@ -30,8 +30,10 @@ test('colaboradora usa o mesmo menu por areas', () => {
 
 test('cabecalho usa BC Gestao e mensagem de boas-vindas dinamica por papel', () => {
   assert.match(admin, /<h1>BC Gestão<\/h1>/);
-  assert.match(admin, /Bem-vinda,\s*<strong[^>]*>Administradora<\/strong>\s*<strong id="profileName">/);
-  assert.match(admin, /Sinta-se em casa\./);
+  assert.match(admin, /Olá,\s*<strong id="profileName"><\/strong>/);
+  assert.match(admin, /id="adminRole">Administração/);
+  assert.match(admin, /profile\.display_name/);
+  assert.doesNotMatch(admin, /id="profileName">Mel/);
   assert.match(colaborador, /<h1>BC Gestão<\/h1>/);
   assert.match(colaborador, /Bem-vinda,\s*<strong[^>]*>Colaboradora<\/strong>\s*<strong id="profileName">/);
   assert.match(colaborador, /Sinta-se em casa\./);
