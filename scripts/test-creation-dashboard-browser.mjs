@@ -38,7 +38,11 @@ async function checkAdminNavigation(browser,engine) {
   await page.addInitScript(()=>{
     const demo={user_id:'fixture-only',display_name:'Perfil de teste',role:'admin',active:true,pode_acessar_criacao:true};
     const client={
-      auth:{getSession:async()=>({data:{session:{user:{id:demo.user_id}}}}),onAuthStateChange:()=>({}),signOut:async()=>({})},
+      auth:{getSession:async()=>{
+        const app=document.querySelector('#gestaoApp');
+        window.firstDisplay??=getComputedStyle(app).display;
+        return {data:{session:{user:{id:demo.user_id}}}};
+      },onAuthStateChange:()=>({}),signOut:async()=>({})},
       from(table){
         const query=new Proxy({}, {get(_target,key){
           if(key==='then')return resolve=>resolve({data:[],error:null});
@@ -54,15 +58,20 @@ async function checkAdminNavigation(browser,engine) {
   });
   try{
     await page.goto(url+'/gestao/admin/',{waitUntil:'domcontentloaded'});
-    await page.locator('#gestaoApp').waitFor();
+    await page.locator('#gestaoApp:not([hidden])').waitFor();
+    assert.equal(await page.evaluate(()=>window.firstDisplay),'none','Dashboard must be hidden until authorized');
     assert.equal(await page.locator('#profileName').textContent(),'Perfil de teste');
     await page.locator('#menuToggle').click();
     await page.locator('#openCreation').click();
+    await page.waitForURL(url+'/gestao/criacao/');
     await page.locator('#creationStatus').filter({hasText:'0 registros'}).waitFor();
     assert.equal(new URL(page.url()).pathname,'/gestao/criacao/');
+    assert.equal(await page.evaluate(()=>window.firstDisplay),'none','Workspace must be hidden until authorized');
     await page.locator('#menuToggle').click();
     await page.locator('#openAdmin').click();
-    await page.locator('#gestaoApp').waitFor();
+    await page.waitForURL(url+'/gestao/admin/');
+    await page.locator('#gestaoApp:not([hidden])').waitFor();
+    assert.equal(await page.evaluate(()=>window.firstDisplay),'none','Dashboard must be hidden until authorized');
     assert.equal(new URL(page.url()).pathname,'/gestao/admin/');
     assert.equal(await page.locator('#profileName').textContent(),'Perfil de teste');
     assert.deepEqual(errors,[],engine+' dual-access navigation');
