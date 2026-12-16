@@ -41,11 +41,21 @@ test('cinematic video component is responsive, identifiable on mobile and respec
   assert.match(editorialCss, /\.cinematic-video/);
   assert.match(editorialCss, /\.cinematic-video\s+video/);
   assert.match(editorialCss, /prefers-reduced-motion/);
-  assert.match(procedimentos, /<video[^>]*controls[^>]*preload="metadata"/i);
-  assert.match(ambiente, /<video[^>]*controls[^>]*preload="metadata"/i);
-  assert.match(procedimentos, /data-bc-cinematic/);
-  assert.match(procedimentos, /IntersectionObserver/);
-  assert.match(ambiente, /data-bc-cinematic/);
+  for (const html of [procedimentos, ambiente]) {
+    const videos = html.match(/<video\b[^>]*>/gi) || [];
+    assert.equal(videos.length, html === procedimentos ? 4 : 1);
+    for (const tag of videos) {
+      assert.match(tag, /\bcontrols\b/);
+      assert.match(tag, /\bplaysinline\b/);
+      assert.match(tag, /data-bc-cinematic/);
+      assert.match(tag, /preload="none"/);
+      assert.match(tag, /poster="[^"]+"/);
+      assert.doesNotMatch(tag, /\b(?:autoplay|loop)\b/i);
+    }
+    assert.match(html, /IntersectionObserver/);
+    assert.match(html, /entry\.target\.pause\(\)/);
+    assert.doesNotMatch(html, /\.play\s*\(/);
+  }
 });
 
 test('public video copy speaks to the client, not to the site-production process', () => {

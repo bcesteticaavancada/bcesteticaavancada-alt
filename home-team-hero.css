@@ -186,11 +186,36 @@
   background:linear-gradient(110deg,#b97d30 0%,#edc779 45%,#c88f3c 100%);
   box-shadow:0 14px 38px rgba(190,133,55,.2),inset 0 1px rgba(255,255,255,.45);
 }
-.hero-actions .btn.light{
+.hero-actions .hero-intake{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  gap:8px;
+  padding:0 4px;
   color:#fff8ee;
-  border-color:rgba(228,192,126,.58);
-  background:rgba(10,7,5,.24);
-  backdrop-filter:blur(8px);
+  font-size:14px;
+  font-weight:600;
+  text-decoration:underline;
+  text-underline-offset:4px;
+}
+.home-hero .hero-actions .btn.gold{
+  font-size:clamp(12px,1vw,14px);
+  letter-spacing:.055em;
+  white-space:normal;
+  text-align:center;
+}
+.home-hero .hero-treatment-link{
+  max-width:100%;
+  font-size:12px;
+  letter-spacing:.06em;
+  min-height:44px;
+  color:#fff8ee;
+}
+.home-hero .hero-actions a:focus-visible,
+.home-hero .hero-treatment-link:focus-visible{
+  outline:3px solid #ffdf9b;
+  outline-offset:4px;
 }
 .hero-treatment-link{
   position:relative;
