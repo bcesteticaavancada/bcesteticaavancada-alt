@@ -31,7 +31,7 @@ try {
     const browser = await browserType.launch();
     try {
       for (const [pagePath, device, width, height] of [
-        ['/agenda/', 'phone', 390, 844], ['/agenda/', 'small-phone', 320, 740], ['/agenda/', 'tablet', 768, 1024], ['/agenda/', 'tablet-landscape', 1024, 768], ['/agenda/', 'desktop', 1440, 1000],
+        ['/agenda/', 'phone', 390, 844], ['/agenda/', 'small-phone', 320, 740], ['/agenda/', 'phone-360', 360, 780], ['/agenda/', 'tablet', 768, 1024], ['/agenda/', 'tablet-landscape', 1024, 768], ['/agenda/', 'desktop-1366', 1366, 900], ['/agenda/', 'desktop', 1440, 1000],
         ['/', 'home-phone', 320, 740], ['/', 'home-tablet', 768, 1024], ['/', 'home-desktop', 1440, 1000],
         ['/agendamento/', 'booking-phone', 320, 740], ['/agendamento/', 'booking-tablet', 768, 1024], ['/agendamento/', 'booking-desktop', 1440, 1000],
       ]) {
@@ -59,6 +59,12 @@ try {
         });
         await page.goto(`${url}${pagePath}`, { waitUntil: 'domcontentloaded' });
         await page.locator('.agenda-calendar__day.is-available').first().waitFor();
+        if (pagePath === '/agenda/' && width <= 390) {
+          const stepLabels = await page.locator('.agenda-flow__label').allTextContents();
+          assert.deepEqual(stepLabels, ['Data', 'Opções', 'Confirmar'], `${engine}/${device}: booking steps remain clear`);
+          const labelSizes = await page.locator('.agenda-flow__label').evaluateAll(nodes => nodes.map(node => Number.parseFloat(getComputedStyle(node).fontSize)));
+          assert.ok(labelSizes.every(size => size >= 11), `${engine}/${device}: step labels stay readable at ${width}px`);
+        }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${engine}/${device}: page overflows`);
         await page.screenshot({ path: `test-results/agenda/${engine}-${device}-calendar.png`, fullPage: true });
         await page.getByRole('button', { name: 'Próximo mês', exact: true }).click();
