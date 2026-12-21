@@ -91,7 +91,7 @@ body.agenda-dialog-open{overflow:hidden}
 /* Etapas rápidas inspiradas na leitura simples dos fluxos de agendamento. */
 .agenda-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:1080px;margin:0 auto 18px;padding:0;list-style:none}
 .agenda-flow li{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:48px;padding:8px 6px;border:1px solid var(--agenda-line);border-radius:13px;background:#fff}
-.agenda-flow__number{display:grid;place-items:center;flex:0 0 23px;width:23px;height:23px;border-radius:50%;background:#f4eddf;color:#745c38;font-size:.59rem;font-weight:700}
-.agenda-flow__label{min-width:0;color:var(--agenda-ink);font-size:.59rem;font-weight:600;line-height:1.25}
+.agenda-flow__number{display:grid;place-items:center;flex:0 0 23px;width:23px;height:23px;border-radius:50%;background:#f4eddf;color:#745c38;font-size:.65rem;font-weight:700}
+.agenda-flow__label{min-width:0;color:var(--agenda-ink);font-size:.72rem;font-weight:600;line-height:1.25}
 @media(min-width:600px){.agenda-flow{gap:12px;margin-bottom:24px}.agenda-flow li{justify-content:flex-start;min-height:62px;padding:12px 16px;gap:10px;border-radius:16px}.agenda-flow__number{flex-basis:30px;width:30px;height:30px;font-size:.7rem}.agenda-flow__label{font-size:.78rem}}
 @media(min-width:1100px){.agenda-flow{margin-bottom:26px}.agenda-flow li{min-height:68px;padding-inline:18px}}
