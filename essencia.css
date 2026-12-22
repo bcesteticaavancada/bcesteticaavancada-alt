@@ -162,7 +162,7 @@ body[data-essencia] :is(a,button,summary,input,select,textarea):focus-visible{
 }
 [data-essencia] .agenda-hero :is(h1,h2),[data-essencia] .agenda-calendar-intro h2,
 [data-essencia] .agenda-booking-header h2,[data-essencia] .agenda-booking-placeholder h2,
-[data-essencia] .agendamento-hero h2{font-family:var(--serif);font-weight:400;letter-spacing:-.03em}
+[data-essencia] .agendamento-hero h1{font-family:var(--serif);font-weight:400;letter-spacing:-.03em}
 [data-essencia] .agenda-hero :is(h1,h2){font-size:clamp(2.7rem,5.3vw,5rem);line-height:1.05}
 [data-essencia] .agenda-hero > p:last-child{font-size:1rem;max-width:57ch}
 [data-essencia] :is(.agenda-calendar-card,.agenda-booking-panel,.agenda-booking-placeholder){box-shadow:0 10px 35px #42331e08}
@@ -185,3 +185,9 @@ body[data-essencia] :is(a,button,summary,input,select,textarea):focus-visible{
 [data-essencia]:has(.agenda-booking-panel[open]) .whatsapp-float{display:none}
 [data-essencia] .agenda-month-toolbar h3{text-transform:none}
 [data-essencia] .agenda-month-toolbar h3::first-letter{text-transform:uppercase}
+
+/* A ficha mantém seu próprio endereço e uma saída direta para a agenda. */
+.page-booking > .shell,#preAnamneseForm,.bc-booking-link{scroll-margin-top:110px}
+.bc-booking-link{display:flex;gap:0 1rem;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center;padding:14px 0;color:var(--bc-ink)}
+.bc-booking-link a{display:inline-flex;align-items:center;gap:.55em;min-height:48px;color:var(--bc-copper);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+[data-essencia] .agendamento-hero h1{font-size:clamp(2.35rem,8vw,5rem);line-height:1.08;overflow-wrap:anywhere}

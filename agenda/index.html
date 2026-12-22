@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#171717">
-  <meta name="description" content="Escolha uma data disponível, veja os atendimentos e confirme seu horário na BC Estética Avançada.">
+  <meta name="description" content="Veja a duração dos atendimentos e os dias disponíveis. Confirme seu horário na BC Estética Avançada com nome e WhatsApp.">
   <title>Agenda | BC Estética Avançada</title>
   <link rel="stylesheet" href="../styles.css">
-  <link rel="stylesheet" href="./agenda.css?v=20261222-foco">
+  <link rel="stylesheet" href="./agenda.css?v=20261222-fluxo">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/app/apple-touch-icon.png">
   <link rel="canonical" href="https://www.bcesteticaavancada.com.br/agenda/">
@@ -15,7 +15,7 @@
   <meta property="og:locale" content="pt_BR">
   <meta property="og:url" content="https://www.bcesteticaavancada.com.br/agenda/">
   <meta property="og:title" content="Agenda | BC Estética Avançada">
-  <meta property="og:description" content="Escolha procedimento, profissional, data e horário disponível para agendar na BC Estética Avançada.">
+  <meta property="og:description" content="Consulte os dias e horários disponíveis por atendimento na BC Estética Avançada.">
   <meta property="og:image" content="https://www.bcesteticaavancada.com.br/assets/03-recepcao-bc-estetica.jpg">
   <link rel="stylesheet" href="../essencia.css?v=20261222">
 </head>
@@ -46,20 +46,28 @@
   <section class="agenda-hero">
     <p class="agenda-eyebrow">BC Estética Avançada · Agenda online</p>
     <h1>Um momento só <em>seu.</em></h1>
-    <p>Escolha uma data disponível. Depois, selecione procedimento, profissional e horário; seus dados aparecem somente no passo final.</p>
+    <p>Escolha o atendimento para ver os dias com horários livres. Se preferir, comece pelo calendário.</p>
   </section>
 
   <ol class="agenda-flow" aria-label="Etapas para reservar um horário">
-    <li><span class="agenda-flow__number" aria-hidden="true">01</span><span class="agenda-flow__label">Data</span></li>
-    <li><span class="agenda-flow__number" aria-hidden="true">02</span><span class="agenda-flow__label">Opções</span></li>
+    <li><span class="agenda-flow__number" aria-hidden="true">01</span><span class="agenda-flow__label">Serviço</span></li>
+    <li><span class="agenda-flow__number" aria-hidden="true">02</span><span class="agenda-flow__label">Horário</span></li>
     <li><span class="agenda-flow__number" aria-hidden="true">03</span><span class="agenda-flow__label">Confirmar</span></li>
   </ol>
 
   <section class="agenda-workspace" aria-labelledby="agendaTitle">
     <article class="agenda-calendar-card">
       <div class="agenda-calendar-intro">
-        <div><p class="agenda-step-label">01 / Escolha o dia</p><h2 id="agendaTitle">Seu próximo cuidado</h2></div>
+        <div><p class="agenda-step-label">Agenda da BC</p><h2 id="agendaTitle">Escolha o dia</h2></div>
         <span class="agenda-live-badge"><i aria-hidden="true"></i> Horários em tempo real</span>
+      </div>
+      <div class="agenda-field agenda-service-filter">
+        <label for="agendaFilter">Atendimento</label>
+        <select id="agendaFilter" data-service-filter aria-controls="agendaCalendar" disabled>
+          <option value="">Todos os atendimentos</option>
+        </select>
+        <p data-filter-status role="status" hidden></p>
+        <button type="button" class="agenda-text-button" data-filter-retry hidden>Recarregar atendimentos</button>
       </div>
       <div class="agenda-month-toolbar" role="navigation" aria-label="Navegação dos meses">
         <button type="button" class="agenda-month-arrow" data-month-prev aria-label="Mês anterior" aria-controls="agendaCalendar">‹</button>
@@ -83,20 +91,20 @@
     <aside class="agenda-booking-placeholder" data-booking-placeholder>
       <span class="agenda-placeholder-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="7" y="10" width="34" height="31" rx="6" stroke="currentColor" stroke-width="1.5"/><path d="M7 20h34M16 6v8m16-8v8M17 29l5 5 10-11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <p class="agenda-step-label">Seu tempo de cuidado</p>
-      <h2>Comece pelo<br><em>melhor dia.</em></h2>
-      <p>Escolha uma data no calendário. Depois, veja os procedimentos, as profissionais e os horários disponíveis para você.</p>
-      <div class="agenda-placeholder-steps"><span>Dia</span><i>→</i><span>Atendimento</span><i>→</i><span>Confirmação</span></div>
-      <small>Seus dados são pedidos apenas para confirmar a reserva.</small>
+      <h2>Encontre o seu<br><em>horário.</em></h2>
+      <p>Escolha um dia em destaque para ver os horários. Você pode indicar uma profissional ou deixar a escolha em aberto.</p>
+      <div class="agenda-placeholder-steps"><span>Serviço</span><i>→</i><span>Horário</span><i>→</i><span>Confirmação</span></div>
+      <small>Para confirmar, basta informar nome e WhatsApp.</small>
     </aside>
 
     <dialog class="agenda-booking-panel" data-booking-panel aria-labelledby="bookingTitle">
       <div class="agenda-booking-header">
-        <div><p class="agenda-step-label">02 / Seu atendimento</p><h2 id="bookingTitle" data-selected-date></h2></div>
+        <div><p class="agenda-step-label">02 / Escolha o horário</p><h2 id="bookingTitle" data-selected-date></h2></div>
         <button type="button" class="agenda-close" data-booking-close aria-label="Fechar opções de agendamento">×</button>
       </div>
       <form data-booking-form class="agenda-form" novalidate>
         <div class="agenda-field">
-          <label for="agendaProcedure">Procedimento <span data-duration></span></label>
+          <label for="agendaProcedure">Procedimento</label>
           <select id="agendaProcedure" data-procedure disabled><option value="">Carregando procedimentos...</option></select>
         </div>
         <div class="agenda-field">
@@ -108,14 +116,15 @@
           <div data-slots class="agenda-slots"><p class="agenda-empty">Escolha o procedimento para consultar os horários deste dia.</p></div>
           <button type="button" class="agenda-text-button" data-details-retry hidden>Tentar novamente</button>
         </section>
-        <div class="agenda-contact-grid">
+        <p data-booking-summary class="agenda-choice" hidden></p>
+        <div class="agenda-contact-grid" hidden>
           <div class="agenda-field"><label for="agendaName">Seu nome</label><input id="agendaName" name="name" autocomplete="name" maxlength="120" required placeholder="Como podemos chamar você?"></div>
           <div class="agenda-field"><label for="agendaPhone">WhatsApp</label><input id="agendaPhone" name="phone" autocomplete="tel" inputmode="tel" maxlength="20" required placeholder="(31) 99999-9999"></div>
         </div>
         <div class="agenda-honeypot" aria-hidden="true"><label for="agendaWebsite">Website</label><input id="agendaWebsite" name="website" tabindex="-1" autocomplete="off"></div>
-        <p class="agenda-privacy">Usamos seu nome e WhatsApp para identificar a reserva e permitir o contato da clínica. O cadastro clínico é feito separadamente.</p>
+        <p class="agenda-privacy" hidden>Usamos seu nome e WhatsApp para identificar a reserva e permitir o contato da clínica. O cadastro clínico é feito separadamente.</p>
         <p data-status class="agenda-status" role="status" aria-live="polite"></p>
-        <div class="agenda-confirm-bar"><p data-booking-summary hidden></p><button data-submit class="agenda-submit" type="submit" disabled>Confirmar agendamento <span aria-hidden="true">↗</span></button></div>
+        <div class="agenda-confirm-bar" hidden><button data-submit class="agenda-submit" type="submit" disabled>Confirmar agendamento <span aria-hidden="true">↗</span></button></div>
       </form>
       <section data-booking-success class="agenda-success" hidden tabindex="-1">
         <span class="agenda-success__icon" aria-hidden="true">✓</span>
@@ -126,14 +135,15 @@
           <div><dt>Data</dt><dd data-success-date></dd></div><div><dt>Horário</dt><dd data-success-time></dd></div>
         </dl>
         <a data-success-whatsapp class="agenda-success__whatsapp" href="https://wa.me/5531995184110" target="_blank" rel="noopener">Ver confirmação no WhatsApp</a>
-        <p class="agenda-success__note">A reserva está confirmada mesmo se o WhatsApp não abrir. Use o botão acima quando quiser.</p>
+        <a class="agenda-intake-link" data-intake-link>Preencher pré-anamnese</a>
+        <p class="agenda-success__note">Seu horário já está confirmado. A ficha de pré-anamnese é separada da reserva.</p>
       </section>
     </dialog>
   </section>
   <aside class="agenda-help"><p>Precisa cancelar ou remarcar? <a href="https://wa.me/5531995184110" target="_blank" rel="noopener">Fale com a BC pelo WhatsApp</a>.</p><span>Mostramos apenas disponibilidade. Dados de outros clientes nunca aparecem aqui.</span></aside>
 </main>
 
-<script type="module" src="./js/main.js?v=20261222-foco"></script>
+<script type="module" src="./js/main.js?v=20261222-fluxo"></script>
 <script src="../script.js?v=20261222-essencia"></script>
 </body>
 </html>

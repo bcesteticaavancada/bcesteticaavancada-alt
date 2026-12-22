@@ -172,3 +172,88 @@ test('HTTP 500 preserves uncertain selection for recovery instead of polling it 
  f.find('[data-booking-form]').dispatchEvent(new f.window.Event('submit',{bubbles:true,cancelable:true}));await settled();
  assert.equal(f.app.state.uncertain,true);f.api.getSlots=async()=>({slots:[]});await f.app.refreshAvailability();assert.equal(f.app.state.selectedSlot,'18:00');f.app.stop();
 });
+
+test('filter uses the union of eligible calendars, including on refresh and month change', async () => {
+  const days = { a: ['20', '21'], m: ['21', '23'] };
+  const f = fixture({
+    async getMonth({ month, procedureId, professionalId }) {
+      assert.equal(procedureId, 'p1');
+      return { month, days: days[professionalId].map(day => ({ date: month + '-' + day, available: true })) };
+    },
+  });
+  await f.app.ready;
+  assert.match(f.find('[data-service-filter]').textContent, /Pele · 60 min/);
+  await f.change('[data-service-filter]', 'p1');
+  const enabledDays = () => [...f.document.querySelectorAll('[data-date]:not([disabled])')].map(b => b.dataset.date);
+  assert.deepEqual(enabledDays(), ['2026-10-20', '2026-10-21', '2026-10-23']);
+  days.a = [];
+  await f.app.refreshAvailability();
+  assert.deepEqual(enabledDays(), ['2026-10-21', '2026-10-23']);
+  await f.click('[data-month-next]');
+  assert.deepEqual(enabledDays(), ['2026-11-21', '2026-11-23']);
+  await f.click('[data-date="2026-11-23"]');
+  assert.equal(f.find('[data-procedure]').value, 'p1');
+  assert.equal(f.find('[data-procedure]').disabled, true);
+  assert.ok(f.find('[data-slot="09:00"]'));
+  assert.equal(f.calls.some(([action]) => action === 'book'), false);
+  await f.click('[data-booking-close]');
+  await f.change('[data-service-filter]', '');
+  assert.deepEqual(enabledDays(), ['2026-11-20', '2026-11-21']);
+  assert.equal(f.app.state.selectedDate, null);
+  f.app.stop();
+});
+
+test('a delayed or malformed service calendar never replaces a newer selection or looks like no availability', async () => {
+  const old = deferred();
+  let valid = false;
+  const f = fixture({
+    async getMonth({ month, procedureId }) {
+      if (procedureId === 'p1') return old.promise;
+      return { month, days: valid ? [{ date: month + '-25', available: true }] : [{}] };
+    },
+  });
+  await f.app.ready;
+  await f.change('[data-service-filter]', 'p1');
+  await f.change('[data-service-filter]', 'p2');
+  assert.equal(f.find('[data-calendar-retry]').hidden, false);
+  assert.match(f.find('[data-calendar-status]').textContent, /conferir as datas/);
+  valid = true;
+  await f.click('[data-calendar-retry]');
+  old.resolve({ month: '2026-10', days: [{ date: '2026-10-20', available: true }] });
+  await settled();
+  assert.equal(f.find('[data-date="2026-10-20"]').disabled, true);
+  assert.equal(f.find('[data-date="2026-10-25"]').disabled, false);
+  assert.equal(f.app.state.filterProcedure, 'p2');
+  f.app.stop();
+});
+
+test('no preference combines times and discloses the assigned professional without silently reassigning', async () => {
+  let available = true;
+  const f = fixture({
+    async getSlots({ professionalId }) {
+      return { slots: professionalId === 'm' ? ['14:00', '13:00'] : available ? ['13:00', '09:00'] : ['09:00'] };
+    },
+  });
+  await f.selectDate();
+  await f.change('[data-procedure]', 'p1');
+  assert.match(f.find('[data-professional]').textContent, /Sem preferência/);
+  assert.deepEqual([...f.document.querySelectorAll('[data-slot]')].map(b => b.dataset.slot), ['09:00', '13:00', '14:00']);
+  assert.equal(f.find('.agenda-contact-grid').hidden, true);
+  assert.equal(f.find('.agenda-confirm-bar').hidden, true);
+  await f.click('[data-slot="13:00"]');
+  assert.match(f.find('[data-booking-summary]').textContent, /Pele.*60 min.*Alice.*13:00/);
+  assert.equal(f.find('.agenda-contact-grid').hidden, false);
+  available = false;
+  await f.app.refreshAvailability();
+  assert.equal(f.find('[data-submit]').disabled, true);
+  assert.equal(f.app.state.selectedProfessional, null);
+  assert.match(f.find('[data-status]').textContent, /indisponível/);
+  await f.click('[data-slot="13:00"]');
+  assert.equal(f.app.state.selectedProfessional, 'm');
+  assert.match(f.find('[data-booking-summary]').textContent, /Mel/);
+  await f.change('[data-professional]', 'a');
+  assert.equal(f.find('[data-slot="13:00"]'), null);
+  assert.equal(f.find('[data-submit]').disabled, true);
+  assert.equal(f.calls.some(([action]) => action === 'book'), false);
+  f.app.stop();
+});
