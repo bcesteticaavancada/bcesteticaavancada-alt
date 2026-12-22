@@ -22,7 +22,7 @@ try{
   for(const [engine,browserType] of Object.entries({chromium,webkit})){
     const browser=await browserType.launch();
     try{
-      for(const [device,width,height] of [['phone',360,780],['tablet',768,1024]]){
+      for(const [device,width,height] of [['phone',360,780],['tablet',768,1024],['compact',320,740],['desktop',1366,900]]){
         const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
         const errors=[];page.on('pageerror',error=>errors.push(error.message));
         // A navegação não depende do backend: resposta fictícia e sem tráfego para o projeto real.
@@ -32,6 +32,32 @@ try{
           body:JSON.stringify({days:[],slots:[],procedures:[],professionals:[]})
         }));
         await page.goto(root+'/',{waitUntil:'domcontentloaded'});
+        await page.evaluate(()=>document.fonts.ready);
+        const opening = await page.evaluate(()=>{
+          const image=document.querySelector('.essencia-arc img');
+          const action=document.querySelector('.essencia-main');
+          const rect=action.getBoundingClientRect();
+          return {
+            art:image.complete&&image.naturalWidth>0,
+            agenda:new URL(action.href).pathname,
+            reachable:rect.height>=44 && rect.right<=innerWidth+1 && rect.left>=0,
+            navigation:getComputedStyle(document.querySelector('.bc-quick-nav')).display,
+            overlap:document.querySelector('.essencia-intro').getBoundingClientRect().bottom > image.getBoundingClientRect().top,
+          };
+        });
+        assert.equal(opening.art,true);
+        assert.equal(opening.agenda,'/agenda/');
+        assert.equal(opening.reachable,true);
+        assert.equal(opening.navigation==='none',width<=900);
+        if(width<=760)assert.equal(opening.overlap,false);
+        await page.locator('#menuToggle').focus();
+        await page.keyboard.press('Enter');
+        assert.equal(await page.evaluate(()=>document.activeElement.id),'drawerClose');
+        await page.keyboard.press('Escape');
+        assert.equal(await page.evaluate(()=>document.activeElement.id),'menuToggle');
+        assert.ok(await page.locator('#siteDrawer').evaluate(node=>node.inert));
+        const formLink=page.locator('.drawer-nav > a').filter({hasText:'Pré-anamnese'});
+        assert.equal(await formLink.evaluate(a=>a.hash),'#preAnamneseForm');
         await page.locator('#menuToggle').click();
         assert.equal(await page.locator('.drawer-nav > .bc-drawer-group').count(),2);
         const booking=page.locator('.drawer-nav > a[data-bc-agendar-link]');

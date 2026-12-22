@@ -17,19 +17,26 @@
   <meta property="og:title" content="Agenda | BC Estética Avançada">
   <meta property="og:description" content="Escolha procedimento, profissional, data e horário disponível para agendar na BC Estética Avançada.">
   <meta property="og:image" content="https://www.bcesteticaavancada.com.br/assets/03-recepcao-bc-estetica.jpg">
+  <link rel="stylesheet" href="../essencia.css?v=20261222">
 </head>
-<body class="agenda-page">
+<body class="agenda-page" data-essencia="agenda">
 <header class="site-header" id="siteHeader">
-  <div class="header-inner">
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="siteDrawer"><span></span><span></span><span></span></button>
-    <a class="brand" href="../" aria-label="BC Estética Avançada — início"><img src="../assets/logo-oficial/bc-logo-estetica-avancada-flutuante.webp" alt="BC Estética Avançada"></a>
-    <a class="header-cta" href="./" aria-current="page">Agendar</a>
-  </div>
-</header>
+    <div class="header-inner">
+      <a class="brand" href="../" aria-label="BC Estética Avançada — início">
+        <picture>
+          <source type="image/svg+xml" srcset="../assets/essencia/assinatura.svg">
+          <img src="../assets/logo-oficial/bc-logo-estetica-avancada-flutuante.webp" alt="BC Estética Avançada" width="462" height="104">
+        </picture>
+      </a>
+      <nav class="bc-quick-nav" aria-label="Navegação principal"><a href="../protocolos/">Tratamentos</a><a href="../clinica/">A BC</a><a href="../contato/">Contato</a></nav>
+      <a class="header-cta" href="./" aria-current="page">Agendar<span> agora</span></a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="siteDrawer"><span></span><span></span><span></span></button>
+    </div>
+  </header>
 <div class="menu-overlay" id="menuOverlay" aria-hidden="true"></div>
-<aside class="site-drawer" id="siteDrawer" aria-hidden="true">
+<aside class="site-drawer" id="siteDrawer" aria-hidden="true" inert>
   <div class="drawer-head"><span>BC</span><button class="drawer-close" id="drawerClose" type="button" aria-label="Fechar menu">×</button></div>
-  <nav class="drawer-nav" aria-label="Navegação principal">
+  <nav class="drawer-nav" aria-label="Todas as páginas">
     <a href="../">Início</a><a href="../clinica/">A Clínica</a><a href="../equipe/">Nossa Equipe</a><a href="../mel/">Mel</a><a href="../procedimentos/">Vídeos</a><a href="../resultados/">Resultados</a><a href="../protocolos/">Protocolos</a><a href="../ambiente/">Ambiente</a><a href="../valores/">Valores</a><a href="../agendamento/">Pré-anamnese</a><a href="../contato/">Contato</a>
   </nav>
   <a class="drawer-whatsapp" href="https://wa.me/5531995184110" target="_blank" rel="noopener">Falar com a BC pelo WhatsApp</a>
@@ -121,6 +128,6 @@
 </main>
 
 <script type="module" src="./js/main.js?v=20261018-recovery"></script>
-<script src="../script.js"></script>
+<script src="../script.js?v=20261222-essencia"></script>
 </body>
 </html>

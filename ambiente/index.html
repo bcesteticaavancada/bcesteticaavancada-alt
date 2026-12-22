@@ -10,14 +10,24 @@
   <meta property="og:title" content="Ambiente | BC Estética Avançada">
   <meta property="og:description" content="Conheça os ambientes reais da BC Estética Avançada em Belo Horizonte.">
   <meta property="og:image" content="https://www.bcesteticaavancada.com.br/assets/03-recepcao-bc-estetica.jpg">
+  <link rel="stylesheet" href="../essencia.css?v=20261222">
 </head>
-<body>
-<header class="site-header"><div class="header-inner">
-<button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="siteDrawer"><span></span><span></span><span></span></button>
-<a class="brand" href="../" aria-label="BC Estética Avançada — início"><img src="../assets/logo-oficial/bc-logo-estetica-avancada-flutuante.webp" alt="BC Estética Avançada"></a>
-<a class="header-cta" href="../agendamento/">Agendar</a></div></header>
+<body data-essencia="ambiente">
+<header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="../" aria-label="BC Estética Avançada — início">
+        <picture>
+          <source type="image/svg+xml" srcset="../assets/essencia/assinatura.svg">
+          <img src="../assets/logo-oficial/bc-logo-estetica-avancada-flutuante.webp" alt="BC Estética Avançada" width="462" height="104">
+        </picture>
+      </a>
+      <nav class="bc-quick-nav" aria-label="Navegação principal"><a href="../protocolos/">Tratamentos</a><a href="../clinica/">A BC</a><a href="../contato/">Contato</a></nav>
+      <a class="header-cta" href="../agenda/">Agendar<span> agora</span></a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="siteDrawer"><span></span><span></span><span></span></button>
+    </div>
+  </header>
 <div class="menu-overlay" id="menuOverlay" aria-hidden="true"></div>
-<aside class="site-drawer" id="siteDrawer" aria-hidden="true"><div class="drawer-head"><span>BC</span><button class="drawer-close" id="drawerClose" type="button" aria-label="Fechar menu">×</button></div><nav class="drawer-nav" aria-label="Navegação principal"><a href="../">Início</a><a href="../clinica/">A Clínica</a><a href="../equipe/">Nossa Equipe</a><a href="../mel/">Mel</a><a href="../procedimentos/">Vídeos</a><a href="../resultados/">Resultados</a><a href="../protocolos/">Protocolos</a><a href="../ambiente/">Ambiente</a><a href="../valores/">Valores</a><a href="../agendamento/">Agendamento</a><a href="../contato/">Contato</a></nav><a class="drawer-whatsapp" href="https://wa.me/5531995184110" target="_blank" rel="noopener">Falar com a BC pelo WhatsApp</a></aside>
+<aside class="site-drawer" id="siteDrawer" aria-hidden="true" inert><div class="drawer-head"><span>BC</span><button class="drawer-close" id="drawerClose" type="button" aria-label="Fechar menu">×</button></div><nav class="drawer-nav" aria-label="Todas as páginas"><a href="../">Início</a><a href="../clinica/">A Clínica</a><a href="../equipe/">Nossa Equipe</a><a href="../mel/">Mel</a><a href="../procedimentos/">Vídeos</a><a href="../resultados/">Resultados</a><a href="../protocolos/">Protocolos</a><a href="../ambiente/">Ambiente</a><a href="../valores/">Valores</a><a href="../agendamento/">Agendamento</a><a href="../contato/">Contato</a></nav><a class="drawer-whatsapp" href="https://wa.me/5531995184110" target="_blank" rel="noopener">Falar com a BC pelo WhatsApp</a></aside>
 
 <main class="page-main">
 <section class="page-hero"><div class="page-hero-media"><img src="../assets/04-sala-massagem.jpg" alt="Sala de massagem da BC Estética Avançada"></div><div class="page-hero-shade"></div><div class="page-hero-content"><div class="eyebrow">BC ESTÉTICA AVANÇADA • AMBIENTE</div><h1>O cuidado começa antes do <em>procedimento.</em></h1><p>Uma leitura visual dos espaços reais da BC — recepção, atendimento, bem-estar e procedimentos.</p></div></section>
@@ -32,10 +42,10 @@
 
 <section class="editorial-section warm"><div class="editorial-quote"><blockquote>“Luxo, para a BC, é ser bem recebido, bem orientado e cuidado com atenção aos detalhes.”</blockquote><cite>BC Estética Avançada</cite></div></section>
 
-<section class="editorial-section dark"><div class="bc-cta-band"><div><h2>Quer conhecer a BC de perto?</h2><p>A clínica está em Nova Suissa, Belo Horizonte. Agende sua avaliação e conheça o espaço presencialmente.</p></div><a class="btn gold" href="../agendamento/">Agendar avaliação</a></div></section>
+<section class="editorial-section dark"><div class="bc-cta-band"><div><h2>Quer conhecer a BC de perto?</h2><p>A clínica está em Nova Suissa, Belo Horizonte. Agende sua avaliação e conheça o espaço presencialmente.</p></div><a class="btn gold" href="../agenda/">Agendar avaliação</a></div></section>
 </main>
 
 <footer class="footer"><span>BC Estética Avançada</span><span>Menos achismo. Mais ciência.</span></footer>
 <a class="whatsapp-float" href="https://wa.me/5531995184110" target="_blank" rel="noopener" aria-label="Falar com a BC Estética pelo WhatsApp">WhatsApp</a>
-<script src="../script.js"></script><script>(function(){var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;var videos=document.querySelectorAll('[data-bc-cinematic]');if(reduceMotion){videos.forEach(function(v){v.pause();});}else if('IntersectionObserver' in window){var observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){var v=entry.target;if(entry.isIntersecting&&entry.intersectionRatio>=.45){var p=v.play();if(p&&p.catch)p.catch(function(){});}else{v.pause();}});},{threshold:[0,.45,1]});videos.forEach(function(v){observer.observe(v);});}else{videos.forEach(function(v){var p=v.play();if(p&&p.catch)p.catch(function(){});});}if(window.BCMenuReady)return;var t=document.getElementById("menuToggle"),d=document.getElementById("siteDrawer"),o=document.getElementById("menuOverlay"),c=document.getElementById("drawerClose");if(!t||!d||!o)return;function m(open){t.classList.toggle("is-open",open);d.classList.toggle("is-open",open);o.classList.toggle("is-open",open);t.setAttribute("aria-expanded",open?"true":"false");t.setAttribute("aria-label",open?"Fechar menu":"Abrir menu");d.setAttribute("aria-hidden",open?"false":"true");o.setAttribute("aria-hidden",open?"false":"true");document.body.classList.toggle("menu-open",open);}t.addEventListener("click",function(){m(!d.classList.contains("is-open"));});if(c)c.addEventListener("click",function(){m(false);});o.addEventListener("click",function(){m(false);});d.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){m(false);});});document.addEventListener("keydown",function(e){if(e.key==="Escape")m(false);});})();</script>
+<script src="../script.js?v=20261222-essencia"></script><script>(function(){var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;var videos=document.querySelectorAll('[data-bc-cinematic]');if(reduceMotion){videos.forEach(function(v){v.pause();});}else if('IntersectionObserver' in window){var observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){var v=entry.target;if(entry.isIntersecting&&entry.intersectionRatio>=.45){var p=v.play();if(p&&p.catch)p.catch(function(){});}else{v.pause();}});},{threshold:[0,.45,1]});videos.forEach(function(v){observer.observe(v);});}else{videos.forEach(function(v){var p=v.play();if(p&&p.catch)p.catch(function(){});});}if(window.BCMenuReady)return;var t=document.getElementById("menuToggle"),d=document.getElementById("siteDrawer"),o=document.getElementById("menuOverlay"),c=document.getElementById("drawerClose");if(!t||!d||!o)return;function m(open){t.classList.toggle("is-open",open);d.classList.toggle("is-open",open);o.classList.toggle("is-open",open);t.setAttribute("aria-expanded",open?"true":"false");t.setAttribute("aria-label",open?"Fechar menu":"Abrir menu");d.setAttribute("aria-hidden",open?"false":"true");o.setAttribute("aria-hidden",open?"false":"true");document.body.classList.toggle("menu-open",open);}t.addEventListener("click",function(){m(!d.classList.contains("is-open"));});if(c)c.addEventListener("click",function(){m(false);});o.addEventListener("click",function(){m(false);});d.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){m(false);});});document.addEventListener("keydown",function(e){if(e.key==="Escape")m(false);});})();</script>
 </body></html>

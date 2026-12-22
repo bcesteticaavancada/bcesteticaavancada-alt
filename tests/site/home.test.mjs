@@ -62,7 +62,7 @@ test('home follows the approved glamorous editorial structure without becoming c
   assert.doesNotMatch(main, /data-video-src=/i);
 });
 
-test('treatment cards lazy-load real media and harmonization uses coherent facial imagery', async () => {
+test('treatment cards load illustrations lazily and target the right protocol', async () => {
   const [html, heroCss] = await Promise.all([homeHtml(), readFile(heroCssUrl, 'utf8')]);
   const images = html.match(/<img\b[^>]*class=["'][^"']*home-treatment-media[^"']*["'][^>]*>/gi) || [];
   assert.equal(images.length, 3, 'the three treatment cards must use real img elements');
@@ -71,7 +71,15 @@ test('treatment cards lazy-load real media and harmonization uses coherent facia
     assert.match(image, /\bdecoding=["']async["']/i);
     assert.match(image, /\balt=["']["']/i);
   }
-  assert.match(html, /home-treatment-card--facial[\s\S]*?<img\b[^>]*src=["']assets\/procedimentos\/facial\/bc-combo-colageno\.webp["']/i);
+  for (const [i, name] of ['flor', 'folha', 'ambar'].entries()) {
+    assert.ok(images[i].includes('assets/essencia/' + name + '.webp'));
+    assert.ok(images[i].includes('width="512" height="1024"'));
+  }
+  const protocols = await readFile(new URL('../../protocolos/index.html', import.meta.url), 'utf8');
+  for (const id of ['harmonizacao-facial', 'hidratacao-qualidade', 'corpo']) {
+    assert.ok(html.includes('href="protocolos/#' + id + '"'));
+    assert.ok(protocols.includes('id="' + id + '"'));
+  }
   assert.doesNotMatch(heroCss, /home-treatment-card--(?:facial|skin|body)\s*\{[^}]*background-image/is);
 });
 
@@ -91,12 +99,12 @@ test('home LocalBusiness schema matches official clinic data', async () => {
   ]);
 });
 
-test('home keeps the official logo, decorative team hero and conversion actions', async () => {
+test('home pairs the Essência signature and orchid with the BC team and booking links', async () => {
   const html = await homeHtml();
   assert.match(html, /assets\/logo-oficial\/bc-logo-estetica-avancada-flutuante\.webp/);
-  assert.match(html, /class=["'][^"']*hero-team-wrap[^"']*["'][^>]*aria-hidden=["']true["']/i);
-  assert.match(html, /class=["'][^"']*hero-team-image[^"']*["'][^>]*src=["']assets\/bc-estetica-equipe-hero-luxo-dourado\.webp["'][^>]*alt=["']["']/i);
-  assert.match(html, /id=["']bc-home-hero-v2["']/i);
+  assert.ok(html.includes('srcset="assets/essencia/assinatura.svg"'));
+  assert.ok(html.includes('src="assets/essencia/essencia.webp"'));
+  assert.match(html, /class="essencia-story"[\s\S]*?bc-estetica-equipe-hero-luxo-dourado\.webp" alt="Equipe da BC Estética Avançada"/);
   assert.match(html, /href=["']agenda\/["'][^>]*>Agende sua avaliação/i);
   assert.match(html, /href=["']agendamento\/#preAnamneseForm["'][^>]*>Faça sua pré-anamnese/i);
   assert.match(html, /href=["']procedimentos\/["']/i);
@@ -106,7 +114,7 @@ test('home keeps the official logo, decorative team hero and conversion actions'
 test('booking CTAs use agenda while explicit pre-anamnese links stay clinical', async () => {
   const html = await homeHtml();
   assert.match(html, /class=["']header-cta["'][^>]*href=["']agenda\/["'][^>]*>Agendar/i);
-  assert.match(html, /href=["']agenda\/["'][^>]*>Agendar agora/i);
+  assert.match(html, /href=["']agenda\/["'][^>]*><svg\b[^>]*aria-hidden="true"[\s\S]*?<\/svg>Agendar agora/i);
   assert.match(html, /href=["']agendamento\/#preAnamneseForm["'][^>]*>Faça sua pré-anamnese/i);
   assert.match(html, /<nav[\s\S]*?href=["']agendamento\/["'][^>]*>Agendamento<\/a>/i);
 });
@@ -145,11 +153,11 @@ test('home preserves menu, WhatsApp, official address and GPS', async () => {
   assert.match(html, /Nova Suissa, Belo Horizonte/i);
   assert.match(html, /href=["']https:\/\/share\.google\/eh2hDmG6O5gNHK10i["']/i);
   assert.match(css, /overflow-x:\s*hidden/i);
-  assert.match(heroCss, /\.hero-team-wrap\s*\{[^}]*pointer-events:\s*none/is);
-  assert.match(heroCss, /@media\s*\(max-width:\s*700px\)/i);
+  assert.match(heroCss, /\.essencia-arc img\s*\{[^}]*object-fit:cover/is);
+  assert.match(heroCss, /@media\s*\(max-width:\s*760px\)/i);
   assert.match(heroCss, /\.site-header\s*\{[^}]*z-index:\s*220/is);
   assert.match(heroCss, /\.whatsapp-float\s*\{[^}]*z-index:\s*210/is);
-  assert.match(html, /<script\s+src=["']script\.js["']><\/script>/i);
+  assert.match(html, /<script\s+src=["']script\.js\?v=20261222-essencia["']><\/script>/i);
   assert.match(html, /<script\s+type=["']module["']\s+src=["']agenda\/js\/main\.js\?v=[^"']+["']><\/script>/i);
   assert.ok(script.includes('window.BCMenuReady=true'));
 });
@@ -163,20 +171,15 @@ test('home embeds the rich footer map while preserving the home footer guard', a
   assert.match(script, /footer\[data-bc-footer=["']home["']\]/i);
 });
 
-test('mobile home keeps the four premium differentiators in one row', async () => {
-  const heroCss = await readFile(heroCssUrl, 'utf8');
-  const mobile = heroCss.match(/@media\(max-width:700px\)\{([\s\S]*?)@media\(max-width:420px\)/i)?.[1] || '';
-  assert.match(mobile, /\.home-signature-grid\s*\{\s*grid-template-columns:repeat\(4,1fr\)/i);
+test('mobile keeps the four differentiators readable in two columns', async () => {
+  const [css, html] = await Promise.all([readFile(heroCssUrl, 'utf8'), homeHtml()]);
+  assert.equal((html.match(/class="home-signature-item"/g) || []).length, 4);
+  assert.match(css, /@media\(max-width:760px\)[\s\S]*?\.home-signature-grid\s*\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
 
-test('mobile hero integrates the team into the luminous scene instead of placing it below the copy', async () => {
-  const [html, heroCss] = await Promise.all([homeHtml(), readFile(heroCssUrl, 'utf8')]);
-  assert.match(html, /class=["'][^"']*hero-scene-backdrop[^"']*["'][^>]*aria-hidden=["']true["']/i);
-  assert.match(heroCss, /\.hero-scene-backdrop\s*\{[^}]*position:\s*absolute/is);
-  assert.match(heroCss, /\.hero-scene-backdrop::before\s*\{[^}]*linear-gradient/is);
-
-  const mobile = heroCss.match(/@media\(max-width:700px\)\{([\s\S]*?)@media\(max-width:420px\)/i)?.[1] || '';
-  assert.match(mobile, /\.hero-team-wrap\s*\{[^}]*top:\s*clamp\(/is);
-  assert.match(mobile, /\.hero-team-wrap\s*\{[^}]*bottom:\s*auto/is);
-  assert.match(mobile, /\.hero-actions\s*\{[^}]*width:\s*min\(/is);
+test('the opening image has reserved space and the team photo loads below treatments', async () => {
+  const html = await homeHtml();
+  assert.match(html, /<img src="assets\/essencia\/essencia.webp"[^>]*width="1536" height="1024" fetchpriority="high"/);
+  assert.ok(html.indexOf('id="tratamentos"') < html.indexOf('class="essencia-story"'));
+  assert.match(html, /class="essencia-story"[\s\S]*?<img[^>]+loading="lazy"/);
 });

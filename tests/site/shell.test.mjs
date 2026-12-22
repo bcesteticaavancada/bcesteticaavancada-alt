@@ -48,13 +48,13 @@ test('all public section drawers keep the same static shell and shared script', 
   for (const page of sectionPages) {
     const nav = block(page, '<nav class="drawer-nav"', '</nav>');
     assert.equal((nav.match(/<a\b/g) || []).length, 11);
-    assert.match(page, /<script\s+src="\.\.\/script\.js"><\/script>/);
+    assert.match(page, /<script\s+src="\.\.\/script\.js\?v=20261222-essencia"><\/script>/);
   }
 });
 
-test('home remains presentation-only with one logo and Mel background', () => {
+test('home keeps the official fallback logo and the new opening illustration', () => {
   assert.equal((home.match(/bc-logo-estetica-avancada-flutuante\.webp/g) || []).length, 1);
-  assert.match(styles, /\.home-hero\s*\{[\s\S]*?assets\/01-mel-perfil\.jpg/);
+  assert.match(home, /class="essencia-arc"[\s\S]*?assets\/essencia\/essencia\.webp/);
   assert.doesNotMatch(home, /procedure-grid-bc|result-grid|alice-profile|team-profile/);
 });
 
