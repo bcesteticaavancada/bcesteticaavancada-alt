@@ -95,3 +95,21 @@ body.agenda-dialog-open{overflow:hidden}
 .agenda-flow__label{min-width:0;color:var(--agenda-ink);font-size:.72rem;font-weight:600;line-height:1.25}
 @media(min-width:600px){.agenda-flow{gap:12px;margin-bottom:24px}.agenda-flow li{justify-content:flex-start;min-height:62px;padding:12px 16px;gap:10px;border-radius:16px}.agenda-flow__number{flex-basis:30px;width:30px;height:30px;font-size:.7rem}.agenda-flow__label{font-size:.78rem}}
 @media(min-width:1100px){.agenda-flow{margin-bottom:26px}.agenda-flow li{min-height:68px;padding-inline:18px}}
+
+/* Com o texto ampliado, usar a largura disponível em relação ao tamanho da fonte. */
+.agenda-flow{container:agenda-steps / inline-size}
+.agenda-flow__label,.agenda-month-toolbar h3{overflow-wrap:anywhere}
+.agenda-flow__number{min-width:2em;min-height:2em}
+@container agenda-steps (max-width:22rem){
+  .agenda-flow li{flex-direction:column}
+}
+@container agenda-steps (max-width:14rem){
+  .agenda-flow li{grid-column:1/-1;flex-direction:row;justify-content:flex-start;padding-inline:12px}
+}
+.agenda-calendar-card{container:agenda-month / inline-size}
+@container agenda-month (max-width:14rem){
+  .agenda-month-toolbar{grid-template-columns:44px minmax(0,1fr) 44px}
+  .agenda-month-toolbar [data-month-today]{grid-column:1/-1}
+  .agenda-calendar__weekdays{gap:0;font-size:min(.62rem,5.8cqi)}
+  .agenda-calendar__day{padding-inline:0}
+}

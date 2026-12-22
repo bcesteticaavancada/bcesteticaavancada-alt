@@ -49,6 +49,43 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
     renderPublicCalendar({ root: calendarRoot, month: state.month, days: state.days, selectedDate: state.selectedDate, today, busy: state.loadingMonth || state.submitting, onSelect: selectDate });
     syncControls();
   }
+  function updateCalendarStatus() {
+    const available = state.days.some(day => day.available === true && day.date >= today);
+    const text = available ? 'Escolha um dia disponível para ver os horários.' : 'Nenhum horário disponível neste mês. Consulte outro mês.';
+    const status = find('[data-calendar-status]');
+    if (status.textContent !== text) status.textContent = text;
+  }
+  function focusCalendarDate(date) {
+    const buttons = Array.from(calendarRoot.querySelectorAll('[data-date]:not([disabled])'));
+    const current = buttons.find(button => button.dataset.date === date);
+    if (current) {
+      current.focus({ preventScroll: true });
+      return;
+    }
+    // Mover apenas o foco. A escolha de um novo dia continua sendo da pessoa.
+    const alternative = buttons.find(button => button.dataset.date > date) || buttons.at(-1);
+    if (alternative) {
+      find('[data-calendar-status]').textContent = `Não há mais horários em ${formatDate(date)}. Escolha outro dia.`;
+      alternative.focus();
+    } else {
+      updateCalendarStatus();
+      const next = find('[data-month-next]');
+      (next.disabled ? find('[data-month-prev]') : next).focus();
+    }
+  }
+  function refreshCalendarDays(days) {
+    const unchanged = days.length === state.days.length && days.every((day, i) =>
+      day.date === state.days[i].date && day.available === state.days[i].available);
+    const retry = find('[data-calendar-retry]');
+    if (unchanged && retry.hidden) return;
+    // Ler o foco depois da consulta, pois ele pode ter mudado enquanto a rede respondia.
+    const focusedDate = calendarRoot.contains(root.activeElement) && root.activeElement?.dataset?.date;
+    state.days = days;
+    retry.hidden = true;
+    updateCalendarStatus();
+    renderCalendar();
+    if (focusedDate) focusCalendarDate(focusedDate);
+  }
   function closePanel() {
     if (panel.open) panel.close();
     root.body?.classList.remove('agenda-dialog-open');
@@ -58,7 +95,7 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
     if (panel.open) return;
     root.body?.classList.remove('agenda-dialog-open');
     find('[data-booking-placeholder]').hidden = false;
-    if (state.selectedDate) find(`[data-date="${state.selectedDate}"]`)?.focus();
+    if (state.selectedDate?.startsWith(`${state.month}-`)) focusCalendarDate(state.selectedDate);
   });
   panel.addEventListener('cancel', event => { if (state.submitting) event.preventDefault(); });
   find('[data-booking-close]').addEventListener('click', () => { if (!state.submitting) closePanel(); });
@@ -131,8 +168,7 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
       if (generation !== monthGeneration) return;
       if (response?.month !== month || !Array.isArray(response.days)) throw new Error('Não foi possível carregar o calendário.');
       state.days = response.days.filter(day => typeof day.date === 'string' && day.date.startsWith(`${month}-`));
-      const available = state.days.some(day => day.available === true && day.date >= today);
-      find('[data-calendar-status]').textContent = available ? 'Toque em um dia disponível para escolher seu atendimento.' : 'Nenhum horário disponível neste mês. Consulte o próximo mês.';
+      updateCalendarStatus();
     } catch (error) {
       if (generation !== monthGeneration) return;
       find('[data-calendar-status]').textContent = message(error);
@@ -264,9 +300,13 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
     const procedureId=state.selectedProcedure,professionalId=state.selectedProfessional,date=state.selectedDate;
     refreshInFlight=(async()=>{
       const response=await api.getOverview({month});
-      if(monthVersion===monthGeneration && !state.submitting && Array.isArray(response?.days)){state.days=response.days;renderCalendar();}
+      if (monthVersion !== monthGeneration || state.submitting || state.uncertain) return;
+      if (response?.month === month && Array.isArray(response.days)) {
+        refreshCalendarDays(response.days.filter(day => typeof day?.date === 'string' && day.date.startsWith(`${month}-`)));
+      }
       if(!procedureId || !professionalId || !date || form.hidden || slotsRoot.contains(root.activeElement))return;
       const result=await api.getSlots({procedureId,professionalId,date});
+      if(form.hidden || slotsRoot.contains(root.activeElement))return;
       if(detailsVersion!==detailsGeneration || state.selectedProcedure!==procedureId || state.selectedProfessional!==professionalId || state.selectedDate!==date || state.submitting || state.uncertain)return;
       const slots=Array.isArray(result?.slots)?result.slots.filter(time=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)):[];
       slotMap.set(professionalId,slots);const prior=state.selectedSlot;renderSlots(slots,true);
