@@ -31,7 +31,7 @@ try {
     const browser = await browserType.launch();
     try {
       for (const [pagePath, device, width, height] of [
-        ['/agenda/', 'phone', 390, 844], ['/agenda/', 'small-phone', 320, 740], ['/agenda/', 'tablet', 768, 1024], ['/agenda/', 'tablet-landscape', 1024, 768], ['/agenda/', 'desktop', 1440, 1000],
+        ['/agenda/', 'phone', 390, 844], ['/agenda/', 'small-phone', 320, 740], ['/agenda/', 'phone-360', 360, 780], ['/agenda/', 'tablet', 768, 1024], ['/agenda/', 'tablet-landscape', 1024, 768], ['/agenda/', 'desktop-1366', 1366, 900], ['/agenda/', 'desktop', 1440, 1000],
         ['/', 'home-phone', 320, 740], ['/', 'home-tablet', 768, 1024], ['/', 'home-desktop', 1440, 1000],
         ['/agendamento/', 'booking-phone', 320, 740], ['/agendamento/', 'booking-tablet', 768, 1024], ['/agendamento/', 'booking-desktop', 1440, 1000],
       ]) {
@@ -42,6 +42,7 @@ try {
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
         let bookingCount = 0;
+        let openDays = ['20', '21', '22', '23'];
         await page.route('**/functions/v1/public-agenda', async route => {
           const body = route.request().postDataJSON();
           const month = body.month || clinicToday().slice(0, 7);
@@ -49,7 +50,9 @@ try {
           const date = month === clinicToday().slice(0, 7) ? clinicToday() : `${month}-20`;
           const responses = {
             catalog: { procedures: [{ id: 'p1', name: 'Limpeza de pele', durationMinutes: 90 }] },
-            overview: { month, days: [{ date, available: true }] },
+            overview: { month, days: month === clinicToday().slice(0, 7)
+              ? [{ date, available: true }]
+              : openDays.map(day => ({ date: `${month}-${day}`, available: true })) },
             professionals: { professionals: [{ id: 'alice', name: 'Alice' }] },
             slots: { slots: ['09:00', '13:00', '17:30'] },
             book: { booking: { id: 'fictitious-test', date: body.date, time: body.time, procedureName: 'Limpeza de pele', professionalName: 'Alice' } },
@@ -59,9 +62,41 @@ try {
         });
         await page.goto(`${url}${pagePath}`, { waitUntil: 'domcontentloaded' });
         await page.locator('.agenda-calendar__day.is-available').first().waitFor();
+        if (pagePath === '/agenda/' && width <= 390) {
+          const stepLabels = await page.locator('.agenda-flow__label').allTextContents();
+          assert.deepEqual(stepLabels, ['Data', 'Opções', 'Confirmar'], `${engine}/${device}: booking steps remain clear`);
+          const labelSizes = await page.locator('.agenda-flow__label').evaluateAll(nodes => nodes.map(node => Number.parseFloat(getComputedStyle(node).fontSize)));
+          assert.ok(labelSizes.every(size => size >= 11), `${engine}/${device}: step labels stay readable at ${width}px`);
+        }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${engine}/${device}: page overflows`);
         await page.screenshot({ path: `test-results/agenda/${engine}-${device}-calendar.png`, fullPage: true });
         await page.getByRole('button', { name: 'Próximo mês', exact: true }).click();
+        const checkFocus = ['small-phone', 'phone', 'desktop'].includes(device);
+        const refresh = async days => {
+          openDays = days;
+          await page.evaluate(() => window.dispatchEvent(new Event('online')));
+          await page.waitForFunction(count => document.querySelectorAll('[data-date]:enabled').length === count, days.length);
+        };
+        const focused = selector => page.locator(selector).evaluate(node => node === document.activeElement);
+        if (checkFocus) {
+          await page.locator('[data-date$="-21"]:enabled').focus();
+          await refresh(['20', '21', '22']);
+          assert.ok(await focused('[data-date$="-21"]'), 'a refresh keeps the focused date');
+          await refresh(['20', '22']);
+          assert.ok(await focused('[data-date$="-22"]'), 'next free date receives focus only');
+          assert.match(await page.locator('[data-calendar-status]').innerText(), /21\//);
+          assert.equal(await page.locator('[data-date][aria-pressed=true]').count(), 0);
+          await refresh(['20']);
+          assert.ok(await focused('[data-date$="-20"]'), 'last earlier date remains reachable');
+          await refresh([]);
+          assert.ok(await focused('[data-month-next]'), 'empty month returns to navigation');
+          await refresh(['20', '21']);
+          const zoom = await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+          const fits = await page.locator('.agenda-flow li, .agenda-month-toolbar h3, .agenda-calendar__weekdays span')
+            .evaluateAll(nodes => nodes.every(n => n.scrollWidth <= n.clientWidth + 1));
+          assert.ok(fits, `${engine}/${device}: steps and calendar fit at 200% text size`);
+          await zoom.evaluate(node => node.remove());
+        }
         await page.locator('.agenda-calendar__day.is-available').first().click();
         const panel = page.locator('[data-booking-panel]');
         assert.equal(await panel.isVisible(), true);
@@ -78,6 +113,12 @@ try {
         await page.locator('[data-procedure]').selectOption('p1');
         await page.locator('[data-slot="17:30"]').click();
         await page.locator('[name="name"]').fill('Cliente Fictícia');
+        if (checkFocus) {
+          await refresh(['20']);
+          assert.ok(await focused('[name="name"]'), 'refresh does not interrupt typing');
+          assert.equal(await page.locator('[name="name"]').inputValue(), 'Cliente Fictícia');
+          assert.equal(bookingCount, 0);
+        }
         await page.locator('[name="phone"]').fill('(31) 99999-0000');
         await page.locator('[data-submit]').scrollIntoViewIfNeeded();
         await page.screenshot({ path: `test-results/agenda/${engine}-${device}-booking.png`, fullPage: true });
