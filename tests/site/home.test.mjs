@@ -44,20 +44,20 @@ test('home follows the approved glamorous editorial structure without becoming c
   const html = await homeHtml();
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || '';
   assert.equal((html.match(/<h1\b/gi) || []).length, 1);
-  assert.equal((main.match(/class=["'][^"']*home-(?:hero|signature|treatments|closing)["']/gi) || []).length, 4);
+  assert.equal((main.match(/class=["'][^"']*home-(?:hero|signature|treatments)["']/gi) || []).length, 3);
   assert.match(main, /id=["']inicio["']/i);
   assert.match(main, /id=["']diferenciais["']/i);
   assert.match(main, /id=["']tratamentos["']/i);
   assert.match(main, /id=["']cta-final["']/i);
-  assert.match(main, /Atendimento personalizado/i);
-  assert.match(main, /Resultados naturais/i);
-  assert.match(main, /Tecnologia avançada/i);
-  assert.match(main, /Segurança em primeiro lugar/i);
+  assert.match(main, /href="contato\/"><strong>Como chegar/);
+  assert.match(main, /href="agenda\/"><strong>Horários de atendimento/);
+  assert.match(main, /data-campaign-banner href="diamond\/"/);
+  assert.doesNotMatch(main, /bc-1-ano-diamond-capa\.png|home-signature-icon/);
   assert.equal((main.match(/class=["'][^"']*home-treatment-card[^"']*["']/gi) || []).length, 3);
   assert.match(main, /Harmonização facial/i);
   assert.match(main, /Qualidade da pele/i);
   assert.match(main, /Tratamentos corporais/i);
-  assert.match(main, /Sua melhor versão começa aqui/i);
+  assert.match(main, /Escolha seu <em>horário/i);
   assert.doesNotMatch(main, /<video\b/i);
   assert.doesNotMatch(main, /data-video-src=/i);
 });
@@ -99,13 +99,12 @@ test('home LocalBusiness schema matches official clinic data', async () => {
   ]);
 });
 
-test('home pairs the Essência signature and orchid with the BC team and booking links', async () => {
+test('home pairs the Essência signature with the BC team and booking links', async () => {
   const html = await homeHtml();
   assert.match(html, /assets\/logo-oficial\/bc-logo-estetica-avancada-flutuante\.webp/);
   assert.ok(html.includes('srcset="assets/essencia/assinatura.svg"'));
-  assert.ok(html.includes('src="assets/essencia/essencia.webp"'));
-  assert.match(html, /class="essencia-story"[\s\S]*?bc-estetica-equipe-hero-luxo-dourado\.webp" alt="Equipe da BC Estética Avançada"/);
-  assert.match(html, /href=["']agenda\/["'][^>]*>Agende sua avaliação/i);
+  assert.match(html, /class="essencia-arc"[\s\S]*?bc-estetica-equipe-hero-luxo-dourado\.webp" alt="Equipe da BC Estética Avançada"/);
+  assert.match(html, /class="essencia-arc"[\s\S]*?href="equipe\/">Conheça a equipe/);
   assert.match(html, /href=["']agendamento\/#preAnamneseForm["'][^>]*>Faça sua pré-anamnese/i);
   assert.match(html, /href=["']procedimentos\/["']/i);
   assert.match(html, /home-team-hero\.css/i);
@@ -153,7 +152,7 @@ test('home preserves menu, WhatsApp, official address and GPS', async () => {
   assert.match(html, /Nova Suissa, Belo Horizonte/i);
   assert.match(html, /href=["']https:\/\/share\.google\/eh2hDmG6O5gNHK10i["']/i);
   assert.match(css, /overflow-x:\s*hidden/i);
-  assert.match(heroCss, /\.essencia-arc img\s*\{[^}]*object-fit:cover/is);
+  assert.match(heroCss, /\.essencia-arc img\s*\{[^}]*object-fit:contain/is);
   assert.match(heroCss, /@media\s*\(max-width:\s*760px\)/i);
   assert.match(heroCss, /\.site-header\s*\{[^}]*z-index:\s*220/is);
   assert.match(heroCss, /\.whatsapp-float\s*\{[^}]*z-index:\s*210/is);
@@ -171,15 +170,15 @@ test('home embeds the rich footer map while preserving the home footer guard', a
   assert.match(script, /footer\[data-bc-footer=["']home["']\]/i);
 });
 
-test('mobile keeps the four differentiators readable in two columns', async () => {
+test('mobile stacks the address, opening hours and campaign link', async () => {
   const [css, html] = await Promise.all([readFile(heroCssUrl, 'utf8'), homeHtml()]);
-  assert.equal((html.match(/class="home-signature-item"/g) || []).length, 4);
-  assert.match(css, /@media\(max-width:760px\)[\s\S]*?\.home-signature-grid\s*\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.equal((html.match(/class="home-signature-item"/g) || []).length, 3);
+  assert.match(css, /@media\(max-width:760px\)[\s\S]*?\.home-signature-grid\s*\{grid-template-columns:minmax\(0,1fr\)/);
 });
 
-test('the opening image has reserved space and the team photo loads below treatments', async () => {
+test('the team image reserves space and rooms load below treatments', async () => {
   const html = await homeHtml();
-  assert.match(html, /<img src="assets\/essencia\/essencia.webp"[^>]*width="1536" height="1024" fetchpriority="high"/);
+  assert.match(html, /<img src="assets\/bc-estetica-equipe-hero-luxo-dourado\.webp"[^>]*width="1229" height="1536" fetchpriority="high"/);
   assert.ok(html.indexOf('id="tratamentos"') < html.indexOf('class="essencia-story"'));
   assert.match(html, /class="essencia-story"[\s\S]*?<img[^>]+loading="lazy"/);
 });

@@ -52,9 +52,9 @@ test('all public section drawers keep the same static shell and shared script', 
   }
 });
 
-test('home keeps the official fallback logo and the new opening illustration', () => {
+test('home keeps the official fallback logo and the team photo', () => {
   assert.equal((home.match(/bc-logo-estetica-avancada-flutuante\.webp/g) || []).length, 1);
-  assert.match(home, /class="essencia-arc"[\s\S]*?assets\/essencia\/essencia\.webp/);
+  assert.match(home, /class="essencia-arc"[\s\S]*?assets\/bc-estetica-equipe-hero-luxo-dourado\.webp/);
   assert.doesNotMatch(home, /procedure-grid-bc|result-grid|alice-profile|team-profile/);
 });
 

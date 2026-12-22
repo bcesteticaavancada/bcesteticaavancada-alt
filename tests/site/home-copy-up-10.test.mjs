@@ -9,6 +9,8 @@ test('a abertura não desloca o texto em relação à altura da tela', () => {
   assert.doesNotMatch(html, /bc-home-hero-v2/);
   assert.doesNotMatch(read('script.js'), /translateY\(-?\d+vh\)/);
   assert.equal((hero.match(/href="agenda\/"/g) || []).length, 1);
-  assert.match(hero, /href="agendamento\/#preAnamneseForm"/);
-  assert.match(hero, /<h1[^>]*>Sua beleza tem/);
+  assert.match(hero, /href="#a-bc"/);
+  assert.doesNotMatch(hero, /preAnamneseForm/);
+  assert.match(html, /href="agendamento\/#preAnamneseForm"/);
+  assert.match(hero, /<h1[^>]*>Sua beleza\.<br><em>Sua essência\./);
 });

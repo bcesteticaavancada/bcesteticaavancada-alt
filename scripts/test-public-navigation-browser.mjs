@@ -5,7 +5,7 @@ import path from 'node:path';
 import { chromium, webkit } from 'playwright';
 
 const base=process.cwd();
-const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.json':'application/json','.webp':'image/webp'};
+const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg'};
 const server=createServer(async(req,res)=>{
   try{
     const route=new URL(req.url,'http://localhost').pathname;
@@ -33,6 +33,7 @@ try{
         }));
         await page.goto(root+'/',{waitUntil:'domcontentloaded'});
         await page.evaluate(()=>document.fonts.ready);
+        await page.locator('.essencia-arc img').evaluate(image => image.decode());
         const opening = await page.evaluate(()=>{
           const image=document.querySelector('.essencia-arc img');
           const action=document.querySelector('.essencia-main');
@@ -50,6 +51,20 @@ try{
         assert.equal(opening.reachable,true);
         assert.equal(opening.navigation==='none',width<=900);
         if(width<=760)assert.equal(opening.overlap,false);
+        await page.locator('.essencia-secondary').click();
+        for (const room of ['recepcao', 'atendimento', 'procedimentos', 'massagem']) {
+          const radio = page.locator('.space-choice input[value="' + room + '"]');
+          await radio.check();
+          const photo = page.locator('#foto-' + room + ' img');
+          await photo.scrollIntoViewIfNeeded();
+          await photo.evaluate(image => image.decode());
+          assert.equal(await page.locator('.space-display figure:visible').count(), 1);
+          assert.ok(await photo.isVisible());
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        }
+        await page.locator('.space-choice input:checked').focus();
+        await page.keyboard.press('ArrowLeft');
+        assert.ok(await page.locator('#foto-procedimentos').isVisible());
         await page.locator('#menuToggle').focus();
         await page.keyboard.press('Enter');
         assert.equal(await page.evaluate(()=>document.activeElement.id),'drawerClose');
@@ -71,6 +86,16 @@ try{
         assert.equal(await page.locator('.bc-drawer-group').first().getAttribute('open'),'');
         await page.screenshot({path:'test-results/public-navigation/'+engine+'-'+device+'.png',fullPage:true});
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),engine+'/'+device+' horizontal overflow');
+        await page.goto(root+'/equipe/', {waitUntil:'domcontentloaded'});
+        const people = page.locator('.guide-person');
+        assert.equal(await people.count(), 4);
+        for (const person of await people.all()) {
+          await person.locator('summary').click();
+          assert.ok(await person.locator('.meta-list').isVisible());
+          await person.locator('img').evaluate(image => image.decode());
+          await person.locator('summary').click();
+        }
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
         assert.deepEqual(errors,[],engine+'/'+device+' page errors');
         await page.close();
         console.log('PASS public navigation '+engine+'/'+device);

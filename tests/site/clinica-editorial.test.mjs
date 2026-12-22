@@ -31,15 +31,14 @@ test('A Clinica preserves official identity and location facts', () => {
   assert.match(html, /Menos achismo\. Mais ciência\./);
 });
 
-test('A Clinica keeps the reception and the four approved room images', () => {
-  for (const image of [
-    '03-recepcao-bc-estetica.jpg',
-    'sala-de-estetica-facial.webp',
-    'sala-de-estetica-avancada.webp',
-    'sala-de-massagem.webp',
-    'tres-salas.webp',
-  ]) {
-    assert.match(html, new RegExp(image.replace('.', '\\.')));
+test('a recepção e as três salas usam fotos independentes com legenda HTML', () => {
+  assert.equal((html.match(/03-recepcao-bc-estetica\.jpg"[^>]*width=/g) || []).length, 1);
+  assert.doesNotMatch(html, /tres-salas\.webp|sala-de-.*\.webp/);
+  for (const room of ['atendimento', 'procedimentos', 'massagem']) {
+    const figure = html.split('id="sala-' + room + '"')[1]?.split('</figure>')[0];
+    assert.ok(figure?.includes('sala-' + room + '.jpg'));
+    assert.ok(figure.includes('<figcaption>Sala de ' + room + '</figcaption>'));
+    assert.match(figure, /width="\d+" height="\d+" loading="lazy" decoding="async"/);
   }
 });
 
