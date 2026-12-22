@@ -45,7 +45,15 @@ export async function initAdminAgenda({client,profile,root=document}){
     try {const rows=collaboratorSelect.value?await listEligibleProcedures({client,professionalUserId:collaboratorSelect.value}):[];
       if(version!==eligibilityVersion)return [];procedures=rows;procedureSelect.innerHTML=renderNamedOptions(procedures,selected,'Selecione o procedimento');return procedures;
     } finally {if(version===eligibilityVersion)procedureSelect.disabled=false;}}
-  async function refreshCollaborators(){const priorFilter=professionalFilter.value;staff=await listStaffDirectory({client});collaboratorSelect.innerHTML=renderProfessionalOptions(staff);professionalFilter.innerHTML=renderProfessionalOptions(staff,{includeAll:true,selected:priorFilter});return staff;}
+  let manualAgenda;
+  async function refreshCollaborators(){
+    staff=await listStaffDirectory({client});
+    const priorFilter=professionalFilter.value;
+    collaboratorSelect.innerHTML=renderProfessionalOptions(staff);
+    professionalFilter.innerHTML=renderProfessionalOptions(staff,{includeAll:true,selected:priorFilter});
+    manualAgenda?.updateStaff(staff);
+    return staff;
+  }
   function staffMap(){return new Map(staff.map((item)=>[item.user_id,item.display_name]));}
   function staffDirectory(){return staff.map((item)=>({...item}));}
   function renderCurrentAgenda(){agendaList.querySelectorAll('[data-agenda-receipt-host]').forEach(host=>host.__bcReceiptPanel?.destroy());const filtered=filterAdminAppointments(allAppointments,professionalFilter.value);agendaList.innerHTML=renderAdminAppointments(filtered,staffMap());setMessage(agendaStatus,`${filtered.length} atendimento(s) nesta visão.`,'success');return filtered;}
@@ -59,7 +67,8 @@ export async function initAdminAgenda({client,profile,root=document}){
     }catch(error){setMessage(el('adminAppointmentEditStatus'),error?.message||'Não foi possível vincular.','error');}
     finally{button.disabled=false;}
   });
-  agendaDate.value=agendaDate.value||clinicDateValue();await Promise.all([refreshClients(),refreshProcedures(),refreshCollaborators()]);initManualAgendaForm({root,client,profile,canChooseProfessional:true,staffRows:staff,agendaDate,professionalFilter,onSaved:async({date,professionalUserId})=>{agendaDate.value=date;if(originFilter?.value==='site')originFilter.value='all';if(professionalFilter.value&&professionalFilter.value!==professionalUserId)professionalFilter.value=professionalUserId;await refreshAgenda();}});await refreshAgenda();agendaDate.addEventListener('change',refreshAgenda);originFilter?.addEventListener('change',refreshAgenda);professionalFilter.addEventListener('change',renderCurrentAgenda);collaboratorSelect.addEventListener('change',()=>refreshProcedures().catch(error=>setMessage(el('appointmentFormStatus'),error.message,'error')));
+  agendaDate.value=agendaDate.value||clinicDateValue();await Promise.all([refreshClients(),refreshProcedures(),refreshCollaborators()]);
+  manualAgenda=initManualAgendaForm({root,client,profile,canChooseProfessional:true,staffRows:staff,agendaDate,professionalFilter,onSaved:async({date,professionalUserId})=>{agendaDate.value=date;if(originFilter?.value==='site')originFilter.value='all';if(professionalFilter.value&&professionalFilter.value!==professionalUserId)professionalFilter.value=professionalUserId;await refreshAgenda();}});await refreshAgenda();agendaDate.addEventListener('change',refreshAgenda);originFilter?.addEventListener('change',refreshAgenda);professionalFilter.addEventListener('change',renderCurrentAgenda);collaboratorSelect.addEventListener('change',()=>refreshProcedures().catch(error=>setMessage(el('appointmentFormStatus'),error.message,'error')));
   appointmentForm.addEventListener('submit',async(event)=>{event.preventDefault();const start=el('appointmentStart').value;const end=el('appointmentEnd').value;try{await withSubmitState(appointmentForm,el('appointmentFormStatus'),()=>createAppointment({client,clienteId:clientSelect.value,colaboradoraUserId:collaboratorSelect.value,procedimentoId:procedureSelect.value,inicioIso:clinicLocalDateTimeToIso(start),fimIso:end?clinicLocalDateTimeToIso(end):null,observacao:el('appointmentNote').value}));appointmentForm.reset();await refreshProcedures();await refreshAgenda();}catch{}});
   const clearManualEnd=()=>{if(editForm.dataset.manual==='true')editEnd.value='';};editStart.addEventListener('change',clearManualEnd);editProcedure.addEventListener('change',clearManualEnd);
   editForm.addEventListener('submit',async(event)=>{event.preventDefault();try{await withSubmitState(editForm,el('adminAppointmentEditStatus'),()=>{const payload={client,appointmentId:editForm.dataset.appointmentId,procedimentoId:editProcedure.value,inicioIso:clinicLocalDateTimeToIso(editStart.value),fimIso:editEnd.value?clinicLocalDateTimeToIso(editEnd.value):null,observacao:editNote.value};return editForm.dataset.manual==='true'?updateManualAppointment({...payload,name:manualName.value,clienteId:manualClient.value}):updateAppointment(payload);});editForm.hidden=true;await refreshAgenda();}catch{}});el('adminAppointmentEditCancel')?.addEventListener('click',()=>{editVersion++;editForm.hidden=true;});
@@ -74,5 +83,9 @@ export async function initAdminAgenda({client,profile,root=document}){
     }});
     if(!agendaList.contains(host))runtime.destroy();delete details.dataset.loading;
   },true);
-  return {openEdit,refreshAgenda,refreshClients,refreshProcedures,refreshCollaborators,getStaffMap:staffMap,getStaffDirectory:staffDirectory,showMyAgenda:()=>{professionalFilter.value=profile.user_id;return renderCurrentAgenda();}};
+  return {openEdit,refreshAgenda,refreshClients,refreshProcedures,refreshCollaborators,getStaffMap:staffMap,getStaffDirectory:staffDirectory,showMyAgenda:()=>{
+    professionalFilter.value=profile.user_id;
+    manualAgenda?.syncProfessional();
+    return renderCurrentAgenda();
+  }};
 }

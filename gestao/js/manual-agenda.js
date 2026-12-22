@@ -10,19 +10,37 @@ export function initManualAgendaForm({root,client,profile,canChooseProfessional,
   const status=el('manualAppointmentStatus'), submit=form.querySelector('[type="submit"]');
   const setStatus=(message,kind='')=>{status.textContent=message;status.dataset.kind=kind;};
   const matching=id=>staffRows.some(row=>String(row.user_id)===String(id));
+  function syncProfessional(){
+    if(!canChooseProfessional)return;
+    const selected=professionalFilter?.value;
+    professional.value=matching(selected)?selected:matching(profile.user_id)?profile.user_id:staffRows.length===1?staffRows[0].user_id:'';
+  }
+  function updateStaff(rows){
+    if(!canChooseProfessional)return;
+    const prior=professional.value;
+    staffRows=rows;
+    professional.replaceChildren();
+    const placeholder=root.createElement('option');
+    placeholder.value='';
+    placeholder.textContent='Selecione a profissional';
+    professional.append(placeholder);
+    for(const row of staffRows){
+      const option=root.createElement('option');
+      option.value=row.user_id;
+      option.textContent=row.display_name||'Profissional';
+      professional.append(option);
+    }
+    if(matching(prior))professional.value=prior;
+    else if(prior && (name.value || time.value)){
+      professional.value='';
+      setStatus('A equipe mudou. Confira a profissional antes de salvar.','error');
+    }else syncProfessional();
+  }
   if(canChooseProfessional){
     professionalField.hidden=false;
     professional.required=true;
-    professional.replaceChildren();
-    const placeholder=root.createElement('option');placeholder.value='';placeholder.textContent='Selecione a profissional';
-    professional.append(placeholder);
-    for(const row of staffRows){
-      const option=root.createElement('option');option.value=row.user_id;option.textContent=row.display_name||'Profissional';
-      professional.append(option);
-    }
-    const selected=professionalFilter?.value;
-    professional.value=matching(selected)?selected:matching(profile.user_id)?profile.user_id:staffRows.length===1?staffRows[0].user_id:'';
-    professionalFilter?.addEventListener('change',()=>{if(matching(professionalFilter.value))professional.value=professionalFilter.value;});
+    updateStaff(staffRows);
+    professionalFilter?.addEventListener('change',syncProfessional);
   }
   date.value=agendaDate.value;
   agendaDate.addEventListener('change',()=>{date.value=agendaDate.value;});
@@ -48,4 +66,5 @@ export function initManualAgendaForm({root,client,profile,canChooseProfessional,
     catch{setStatus('Agendamento salvo. Atualize a lista para visualizar.','success');}
     finally{submit.disabled=false;}
   });
+  return {syncProfessional,updateStaff};
 }
