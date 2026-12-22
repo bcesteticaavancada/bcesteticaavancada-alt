@@ -120,7 +120,7 @@
 .space-choices{margin:0 0 16px;border:0;padding:0;min-width:0}
 .space-choices legend{font-size:1rem;line-height:1.55;color:var(--muted);padding:16px 0 24px}
 .space-choice{
-  display:grid;align-items:center;position:relative;grid-template-columns:32px minmax(0,1fr) 24px;
+  display:grid;align-items:center;position:relative;grid-template-columns:1.4em minmax(0,1fr) 1.1em;overflow-wrap:anywhere;
   gap:6px;min-height:58px;padding:10px 0;border-top:1px solid #cfbfaa;
   font:400 clamp(1.45rem,2.1vw,2rem)/1.12 var(--serif);letter-spacing:-.03em;cursor:pointer;
 }
@@ -131,12 +131,12 @@
 .space-display{max-width:500px;width:100%;justify-self:center}
 .space-display figure{margin:0}
 .space-display img{display:block;width:100%;aspect-ratio:4/5;height:auto;object-fit:cover;border-radius:25% 3px 3px 3px}
+#foto-recepcao img{object-position:50% 4%}
 .space-display figcaption{font-size:1rem;padding:10px 0 24px}
 @supports selector(:has(input:checked)){
   .space-choice input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
   .space-choice>span:first-of-type{display:block;color:var(--bc-copper);font:400 .82rem var(--sans);letter-spacing:0}
   .space-choice:has(:checked){color:var(--bc-copper);font-style:italic}
-  #foto-recepcao img{object-position:50% 22%}
   .space-choice:has(:checked) .space-marker{display:block;font-size:1.4rem;font-style:normal}
   .space-display figure,.space-display figcaption{display:none}
   .essencia-story:has([value="recepcao"]:checked) #foto-recepcao,
@@ -184,7 +184,6 @@
   .space-choices legend{padding-bottom:14px}
   .space-display{grid-row:4;width:100%;max-width:480px}
   .space-display img{aspect-ratio:1.13;object-position:50% 42%}
-  #foto-recepcao img{object-position:50% 16%}
   .space-more{justify-self:start;margin-top:6px}
   @supports selector(:has(input:checked)){
     .space-choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}

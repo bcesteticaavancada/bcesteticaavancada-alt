@@ -27,7 +27,7 @@
   object-fit:contain;border-radius:3px 16% 3px 3px;
 }
 [data-essencia]:not([data-essencia=equipe]) .bc-guide .guide-photo{width:min(100%,470px)}
-[data-essencia]:not([data-essencia=equipe]) .bc-guide .guide-photo img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 15%}
+[data-essencia]:not([data-essencia=equipe]) .bc-guide .guide-photo img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 4%}
 .bc-guide .guide-grid{display:grid;align-items:start;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px clamp(18px,2vw,38px)}
 .bc-guide .guide-rooms .guide-grid{margin-top:34px}
 .bc-guide .guide-people .guide-grid{grid-template-columns:repeat(4,minmax(0,1fr))}

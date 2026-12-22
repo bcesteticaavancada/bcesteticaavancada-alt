@@ -46,3 +46,19 @@ test('A Clinica keeps the eleven-item navigation shell', () => {
   const nav = navBlock(html);
   assert.equal((nav.match(/<a\b/g) || []).length, 11);
 });
+
+test('os arquivos locais de cada foto e logo existem nas quatro páginas da visita', () => {
+  for (const path of ['index.html', 'clinica/index.html', 'ambiente/index.html', 'equipe/index.html']) {
+    const url = new URL('../../' + path, import.meta.url);
+    const source = readFileSync(url, 'utf8');
+    const links = [...source.matchAll(/<(?:img|source)\b[^>]*?\b(?:src|srcset)="([^"]+)"/g)];
+    assert.ok(links.length > 1, path);
+    for (const [, list] of links) {
+      for (const part of list.split(',')) {
+        const file = part.trim().split(/\s+/)[0];
+        if (!/\.(?:webp|avif|jpe?g|png|svg)$/i.test(file)) continue;
+        assert.ok(readFileSync(new URL(file, url)).byteLength, path + ' → ' + file);
+      }
+    }
+  }
+});
