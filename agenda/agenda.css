@@ -60,6 +60,8 @@ body.agenda-dialog-open{overflow:hidden}
 .agenda-empty{grid-column:1/-1;margin:0;background:#f8f6f2;padding:15px;border-radius:10px;color:var(--agenda-muted);font-size:.77rem;line-height:1.65}
 .agenda-contact-grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 .agenda-privacy{font-size:.82rem;line-height:1.65;color:var(--agenda-muted);margin:0}
+.agenda-whatsapp-optin{display:flex;gap:10px;align-items:flex-start;font-size:.82rem;line-height:1.65;color:var(--agenda-muted);cursor:pointer}
+.agenda-whatsapp-optin input{flex:0 0 auto;width:18px;height:18px;margin-top:2px;accent-color:#30372e}
 .agenda-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 .agenda-confirm-bar{min-width:0}
 .agenda-submit{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;box-sizing:border-box;min-height:50px;border:0;border-radius:11px;background:#30372e;color:#fff;padding:13px 17px;font-family:inherit;font-size:.95rem;font-weight:500;line-height:1.4;text-decoration:none;cursor:pointer}

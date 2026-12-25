@@ -19,7 +19,7 @@
   <link rel="preload" as="image" href="assets/bc-estetica-equipe-hero-luxo-dourado.webp" type="image/webp">
   <link rel="stylesheet" href="styles.css?v=20261225-menu">
   <link rel="stylesheet" href="home-team-hero.css?v=20261222-salas">
-  <link rel="stylesheet" href="agenda/agenda.css?v=20261222-fluxo">
+  <link rel="stylesheet" href="agenda/agenda.css?v=20261225-optin">
   <link rel="stylesheet" href="agenda/embeds.css?v=20261018-embeds">
   <script type="application/ld+json">
   {
@@ -282,6 +282,7 @@
           <div class="agenda-field"><label for="agendaName">Seu nome</label><input id="agendaName" name="name" autocomplete="name" maxlength="120" required placeholder="Como podemos chamar você?"></div>
           <div class="agenda-field"><label for="agendaPhone">WhatsApp</label><input id="agendaPhone" name="phone" autocomplete="tel" inputmode="tel" maxlength="20" required placeholder="(31) 99999-9999"></div>
         </div>
+        <label class="agenda-whatsapp-optin" hidden><input type="checkbox" name="whatsappOptIn" value="true"> <span>Autorizo a BC Estética Avançada a enviar a confirmação e o lembrete deste agendamento para o meu WhatsApp. É só sobre este horário, sem propaganda — e posso responder <strong>PARAR</strong> a qualquer momento para cancelar os avisos.</span></label>
         <div class="agenda-honeypot" aria-hidden="true"><label for="agendaWebsite">Website</label><input id="agendaWebsite" name="website" tabindex="-1" autocomplete="off"></div>
         <p class="agenda-privacy" hidden>Usamos seu nome e WhatsApp para identificar a reserva e permitir o contato da clínica. O cadastro clínico é feito separadamente.</p>
         <p data-status class="agenda-status" role="status" aria-live="polite"></p>
@@ -353,7 +354,7 @@
   </footer>
 
   <a class="whatsapp-float" href="https://wa.me/5531995184110" target="_blank" rel="noopener" aria-label="Falar com a BC Estética pelo WhatsApp">WhatsApp</a>
-  <script type="module" src="agenda/js/main.js?v=20261222-fluxo"></script>
+  <script type="module" src="agenda/js/main.js?v=20261225-optin"></script>
   <script src="script.js?v=20261225-menu"></script>
 <script>
 (function(){

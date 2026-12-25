@@ -80,6 +80,22 @@ async function rpc(admin: SupabaseAdmin, name: string, args: Record<string, unkn
   return data;
 }
 
+// A migration dos avisos adiciona p_whatsapp_opt_in às RPCs de reserva.
+// Se a função nova ainda não estiver no banco (deploy fora de ordem), a
+// reserva segue sem gravar o aceite em vez de bloquear a cliente.
+async function rpcBook(admin: SupabaseAdmin, name: string, args: Record<string, unknown>): Promise<unknown> {
+  try {
+    return await rpc(admin, name, args);
+  } catch (error) {
+    const code = String((error as RpcError)?.code ?? '');
+    if ((code === 'PGRST202' || code === '42883') && 'p_whatsapp_opt_in' in args) {
+      const { p_whatsapp_opt_in: _ignored, ...legacyArgs } = args;
+      return rpc(admin, name, legacyArgs);
+    }
+    throw error;
+  }
+}
+
 function safeArray(value: unknown): Record<string, unknown>[] {
   return Array.isArray(value)
     ? value.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item))
@@ -236,10 +252,10 @@ async function executeAction(admin: SupabaseAdmin, req: Request, payload: Public
     }
     case 'book': {
       if(payload.requestKey) {
-        const booking=safeObject(await rpc(admin,'bc_public_agenda_book_v2',{
+        const booking=safeObject(await rpcBook(admin,'bc_public_agenda_book_v2',{
           p_request_key:payload.requestKey,p_name:payload.name,p_phone:payload.phone,
           p_professional_user_id:payload.professionalId,p_procedimento_id:payload.procedureId,
-          p_inicio:clinicLocalDateTimeToIso(payload.date,payload.time),p_origin_hash:await buildOriginHash(req),
+          p_inicio:clinicLocalDateTimeToIso(payload.date,payload.time),p_origin_hash:await buildOriginHash(req),p_whatsapp_opt_in:payload.whatsappOptIn,
         }));
         if(typeof booking.error_code==='string')throw {code:booking.error_code,message:String(booking.error||'')};
         if(!booking.appointment_id)throw new Error('missing_booking_confirmation');
@@ -257,13 +273,14 @@ async function executeAction(admin: SupabaseAdmin, req: Request, payload: Public
 
       const originHash = await buildOriginHash(req);
       const startAt = clinicLocalDateTimeToIso(payload.date, payload.time);
-      const booking = safeObject(await rpc(admin, 'bc_public_agenda_book', {
+      const booking = safeObject(await rpcBook(admin, 'bc_public_agenda_book', {
         p_name: payload.name,
         p_phone: payload.phone,
         p_professional_user_id: payload.professionalId,
         p_procedimento_id: payload.procedureId,
         p_inicio: startAt,
         p_origin_hash: originHash,
+        p_whatsapp_opt_in: payload.whatsappOptIn,
       }));
       if (typeof booking.error_code === 'string') {
         throw { code: booking.error_code, message: String(booking.error ?? '') };

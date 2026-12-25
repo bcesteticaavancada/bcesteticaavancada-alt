@@ -90,6 +90,9 @@ export function sanitizePublicAgendaPayload(raw) {
     name: normalizeName(input.name),
     phone: normalizePhone(input.phone),
     website: '',
+    // Aceite opcional dos avisos de WhatsApp: só o booleano true conta e
+    // qualquer outro valor é tratado como não aceito, sem bloquear a reserva.
+    whatsappOptIn: input.whatsappOptIn === true,
     ...(input.requestKey != null ? {requestKey:requiredUuid(input.requestKey,'Tentativa')} : {}),
   };
 }

@@ -1,5 +1,5 @@
 import { BC_WHATSAPP_NUMBER } from '../../assets/js/bc-public-config.js';
-import { createPublicAgendaApi } from './api.js?v=20261018-recovery';
+import { createPublicAgendaApi } from './api.js?v=20261225-optin';
 import { clinicToday, monthLabel, publicMonthBounds, renderPublicCalendar, shiftMonth } from './calendar.js?v=20261018-recovery';
 
 const escapeText = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[char]);
@@ -14,7 +14,7 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
   const view = root.defaultView || globalThis.window;
   const wideViewport = view?.matchMedia?.('(min-width: 1100px)');
   const serviceFilter = find('[data-service-filter]');
-  const confirmationFields = root.querySelectorAll('.agenda-contact-grid, .agenda-privacy, .agenda-confirm-bar');
+  const confirmationFields = root.querySelectorAll('.agenda-contact-grid, .agenda-whatsapp-optin, .agenda-privacy, .agenda-confirm-bar');
   const procedureSelect = find('[data-procedure]');
   const professionalSelect = find('[data-professional]');
   const calendarRoot = find('[data-calendar]');
@@ -348,7 +348,7 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (state.submitting) return;
-    const payload = { procedureId: state.selectedProcedure, professionalId: state.selectedProfessional, date: state.selectedDate, time: state.selectedSlot, name: form.querySelector('[name="name"]').value.trim(), phone: normalizePhone(form.querySelector('[name="phone"]').value), website: form.querySelector('[name="website"]').value };
+    const payload = { procedureId: state.selectedProcedure, professionalId: state.selectedProfessional, date: state.selectedDate, time: state.selectedSlot, name: form.querySelector('[name="name"]').value.trim(), phone: normalizePhone(form.querySelector('[name="phone"]').value), website: form.querySelector('[name="website"]').value, whatsappOptIn: form.querySelector('[name="whatsappOptIn"]')?.checked === true };
     const error = !payload.date ? 'Escolha o dia.' : !payload.procedureId ? 'Escolha o procedimento.' : !payload.time ? 'Escolha o horário.' : !payload.professionalId ? 'Escolha a profissional.' : payload.name.length < 2 ? 'Informe seu nome.' : !/^55\d{10,11}$/.test(payload.phone) ? 'Informe um WhatsApp válido com DDD.' : '';
     if (error) { announce(error, 'error'); return; }
     const names = { procedure: state.procedures.find(item => item.id === payload.procedureId)?.name || '', professional: state.professionals.find(item => item.id === payload.professionalId)?.name || '' };
