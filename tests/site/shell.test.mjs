@@ -48,7 +48,7 @@ test('all public section drawers keep the same static shell and shared script', 
   for (const page of sectionPages) {
     const nav = block(page, '<nav class="drawer-nav"', '</nav>');
     assert.equal((nav.match(/<a\b/g) || []).length, 11);
-    assert.match(page, /<script\s+src="\.\.\/script\.js\?v=20261222-essencia"><\/script>/);
+    assert.match(page, /<script\s+src="\.\.\/script\.js\?v=20261225-menu"><\/script>/);
   }
 });
 

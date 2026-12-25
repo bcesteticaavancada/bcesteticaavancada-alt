@@ -156,7 +156,7 @@ test('home preserves menu, WhatsApp, official address and GPS', async () => {
   assert.match(heroCss, /@media\s*\(max-width:\s*760px\)/i);
   assert.match(heroCss, /\.site-header\s*\{[^}]*z-index:\s*220/is);
   assert.match(heroCss, /\.whatsapp-float\s*\{[^}]*z-index:\s*210/is);
-  assert.match(html, /<script\s+src=["']script\.js\?v=20261222-essencia["']><\/script>/i);
+  assert.match(html, /<script\s+src=["']script\.js\?v=20261225-menu["']><\/script>/i);
   assert.match(html, /<script\s+type=["']module["']\s+src=["']agenda\/js\/main\.js\?v=[^"']+["']><\/script>/i);
   assert.ok(script.includes('window.BCMenuReady=true'));
 });
