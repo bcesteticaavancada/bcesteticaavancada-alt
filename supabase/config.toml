@@ -4,6 +4,21 @@ verify_jwt = false
 [functions.submit-pre-anamnese]
 verify_jwt = false
 
+# OAuth endpoints: each validates its own session/state before use.
+# Start/callback are top-level browser navigations.
+[functions.drive-oauth-start]
+verify_jwt = false
+
+[functions.drive-oauth-callback]
+verify_jwt = false
+
+[functions.drive-oauth-setup]
+verify_jwt = false
+
+# Internal cron worker authenticates the Vault capability before claiming a DB lease.
+[functions.drive-backup]
+verify_jwt = false
+
 # O worker usa segredo privado do agendador validado por RPC service_role.
 [functions.return-reminders]
 verify_jwt = false
