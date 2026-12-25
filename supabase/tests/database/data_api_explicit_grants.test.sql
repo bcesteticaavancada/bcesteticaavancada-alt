@@ -38,7 +38,11 @@ select is((
       'audit_log','cliente_identificacao_fotos','anamnese_template_versions','anamneses_gerais',
       'anamnese_respostas','anamnese_confirmacoes_clinicas','clinical_alerts','clinical_documents',
       'clinical_signatures','procedure_versions','procedure_version_components','procedure_aliases',
-      'procedure_professional_permissions','admin_users','pre_anamneses')
+      'procedure_professional_permissions','admin_users','pre_anamneses',
+      -- Chat interno fase 1 (#103): SELECT de authenticated é intencional e
+      -- limitado por RLS de participante/admin; escrita continua só via RPC.
+      'bc_client_auth_links','bc_chat_conversations','bc_chat_participants',
+      'bc_chat_messages')
     and has_table_privilege('authenticated',c.oid,'SELECT')
 ),0,'RPC-only tables stay closed even where a SELECT policy exists');
 
