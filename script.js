@@ -37,7 +37,8 @@ function ensureBCInstallMenuLink(){
 }
 ensureBCInstallMenuLink();
 
-/* Menu público compacto: mantém os destinos antigos, sem alterar conteúdo ou URLs. */
+/* Menu público enxugado: 6 itens principais agrupados, sem remover páginas ou URLs.
+   Pré-anamnese, login da gestão e instalar app ficam como links secundários discretos. */
 function simplifyPublicDrawer(){
   if(!drawer)return;
   const nav=drawer.querySelector(".drawer-nav");
@@ -57,12 +58,11 @@ function simplifyPublicDrawer(){
     campaigns.textContent="Campanhas";
     campaigns.dataset.bcCampaignsLink="true";
   }
-  const results=bySlug("resultados");
-  const treatments=["protocolos","procedimentos","valores"].map(bySlug).filter(Boolean);
-  const clinic=["equipe","clinica","mel","ambiente"].map(bySlug).filter(Boolean);
-  if(!home||!contact||!results||!treatments.length||!clinic.length)return;
+  const treatments=["protocolos","procedimentos","resultados","valores"].map(bySlug).filter(Boolean);
+  const clinic=["clinica","equipe","mel","ambiente"].map(bySlug).filter(Boolean);
+  if(!home||!contact||!treatments.length||!clinic.length)return;
 
-  const used=new Set([home,contact,campaigns,results,...treatments,...clinic]);
+  const used=new Set([home,contact,campaigns,...treatments,...clinic]);
   const activePath=window.location.pathname.replace(/\/index\.html$/,"").replace(/\/+$/,"");
   const campaignsPath=new URL(campaigns.href).pathname.replace(/\/+$/,"");
   if(activePath===campaignsPath||activePath.startsWith(campaignsPath+"/")){
@@ -99,8 +99,13 @@ function simplifyPublicDrawer(){
   const install=links.find(link=>link.dataset.bcInstallLink==="true");
   const secondary=[pre,login,install,...links.filter(link=>!used.has(link)&&link!==pre&&link!==login&&link!==install)]
     .filter(Boolean);
-  nav.replaceChildren(home,campaigns,group("Tratamentos",treatments),results,group("Equipe e Clínica",clinic),agendar,contact);
-  secondary.forEach(link=>{link.classList.add("bc-drawer-secondary");nav.appendChild(link);});
+  nav.replaceChildren(home,campaigns,group("Tratamentos",treatments),group("A BC",clinic),agendar,contact);
+  if(secondary.length){
+    const row=document.createElement("div");
+    row.className="bc-drawer-secondary-row";
+    secondary.forEach(link=>{link.classList.add("bc-drawer-secondary");row.appendChild(link);});
+    nav.appendChild(row);
+  }
   nav.dataset.bcSimplified="true";
 }
 simplifyPublicDrawer();
