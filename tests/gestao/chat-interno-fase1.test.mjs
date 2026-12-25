@@ -33,7 +33,11 @@ test('tabelas da fase 1 existem sem anexos e com idempotência', () => {
 test('escrita direta é revogada e leitura passa por participante ou admin', () => {
   assert.match(sql, /revoke all on public\.bc_client_auth_links, public\.bc_chat_conversations,\s+public\.bc_chat_participants, public\.bc_chat_messages from public, anon, authenticated/);
   assert.match(sql, /grant select on public\.bc_client_auth_links, public\.bc_chat_conversations,\s+public\.bc_chat_participants, public\.bc_chat_messages to authenticated/);
-  assert.doesNotMatch(sql, /grant (insert|update|delete)[^;]*bc_chat/);
+  // Escrita direta proibida para papéis do browser; o DML explícito do
+  // service_role é o contrato de grants do #105 (tabela nova declara os seus).
+  assert.doesNotMatch(sql, /grant (select, )?(insert|update|delete)\b[^;]*\bon (table )?(public|private)\.[^;]*to (anon|authenticated)/);
+  assert.match(sql, /grant select, insert, update, delete on public\.bc_client_auth_links,[\s\S]*?to service_role/);
+  assert.match(sql, /user_id = \(select auth\.uid\(\)\) or private\.is_bc_admin\(\)/);
   assert.match(sql, /create policy "bc_chat_messages_participant_select"[\s\S]*using \(private\.bc_chat_can_read\(conversation_id\)\)/);
   assert.match(sql, /function private\.bc_chat_can_read[\s\S]*private\.is_bc_admin\(\)[\s\S]*bc_chat_participants p[\s\S]*p\.user_id = auth\.uid\(\)/);
 });

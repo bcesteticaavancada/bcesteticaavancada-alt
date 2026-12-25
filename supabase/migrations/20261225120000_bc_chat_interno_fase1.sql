@@ -29,6 +29,8 @@ create table if not exists public.bc_client_auth_links (
 create unique index if not exists bc_client_auth_links_cliente_ativo_unico
   on public.bc_client_auth_links (cliente_id)
   where status in ('pendente', 'confirmado');
+create index if not exists bc_client_auth_links_confirmed_by_idx
+  on public.bc_client_auth_links (confirmed_by);
 
 create table if not exists public.bc_chat_conversations (
   id uuid primary key default gen_random_uuid(),
@@ -48,6 +50,8 @@ create unique index if not exists bc_chat_conversations_ativa_unica
   where status <> 'encerrada';
 create index if not exists bc_chat_conversations_assigned_idx
   on public.bc_chat_conversations (assigned_staff_user_id, status, last_message_at desc);
+create index if not exists bc_chat_conversations_created_by_idx
+  on public.bc_chat_conversations (created_by);
 
 create table if not exists public.bc_chat_participants (
   conversation_id uuid not null references public.bc_chat_conversations(id) on delete cascade,
@@ -75,6 +79,8 @@ create table if not exists public.bc_chat_messages (
 
 create index if not exists bc_chat_messages_conversation_idx
   on public.bc_chat_messages (conversation_id, created_at);
+create index if not exists bc_chat_messages_deleted_by_idx
+  on public.bc_chat_messages (deleted_by);
 
 -- Fila de push (fase 2 liga o worker; aqui só o desenho consistente com
 -- private.bc_return_push_deliveries). Payload nunca leva conteúdo da mensagem.
@@ -88,6 +94,8 @@ create table if not exists private.bc_chat_push_deliveries (
   sent_at timestamptz,
   unique (message_id, recipient_user_id)
 );
+create index if not exists bc_chat_push_deliveries_recipient_idx
+  on private.bc_chat_push_deliveries (recipient_user_id);
 
 alter table public.bc_client_auth_links enable row level security;
 alter table public.bc_chat_conversations enable row level security;
@@ -100,6 +108,14 @@ revoke all on public.bc_client_auth_links, public.bc_chat_conversations,
 revoke all on private.bc_chat_push_deliveries from public, anon, authenticated;
 grant select on public.bc_client_auth_links, public.bc_chat_conversations,
   public.bc_chat_participants, public.bc_chat_messages to authenticated;
+-- Contrato da migration de grants explícitos (#105): tabela pública nova
+-- declara o DML do service_role na própria criação (BYPASSRLS não concede
+-- privilégio de tabela). A fila privada de push é só do servidor (fase 2).
+grant select, insert, update, delete on public.bc_client_auth_links,
+  public.bc_chat_conversations, public.bc_chat_participants,
+  public.bc_chat_messages to service_role;
+grant select, insert, update, delete on private.bc_chat_push_deliveries
+  to service_role;
 
 -- Helpers de acesso (security definer evita recursão de RLS entre tabelas).
 create or replace function private.bc_chat_linked_cliente_id()
@@ -133,7 +149,7 @@ grant execute on function private.bc_chat_can_read(uuid) to authenticated;
 drop policy if exists "bc_client_auth_links_self_or_admin_select" on public.bc_client_auth_links;
 create policy "bc_client_auth_links_self_or_admin_select"
   on public.bc_client_auth_links for select to authenticated
-  using (user_id = auth.uid() or private.is_bc_admin());
+  using (user_id = (select auth.uid()) or private.is_bc_admin());
 
 drop policy if exists "bc_chat_conversations_participant_select" on public.bc_chat_conversations;
 create policy "bc_chat_conversations_participant_select"
