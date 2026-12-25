@@ -1,2 +1,4 @@
 exclude:
   - docs
+include:
+  - .well-known

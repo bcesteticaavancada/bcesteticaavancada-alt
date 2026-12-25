@@ -2,7 +2,7 @@
   "id": "/",
   "name": "BC Estética Avançada",
   "short_name": "BC Estética",
-  "description": "Procedimentos, contato e acesso ao BC Gestão da BC Estética Avançada.",
+  "description": "Procedimentos, agendamento e contato da BC Estética Avançada.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
@@ -15,8 +15,8 @@
     { "src": "assets/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "BC Gestão", "short_name": "Gestão", "url": "./gestao/login/", "description": "Acesso individual da equipe" },
-    { "name": "Procedimentos", "url": "./procedimentos/" },
-    { "name": "Contato", "url": "./contato/" }
+    { "name": "Agendar", "short_name": "Agendar", "url": "./agenda/", "description": "Agendar um horário na BC" },
+    { "name": "Procedimentos", "short_name": "Procedimentos", "url": "./procedimentos/", "description": "Conhecer os procedimentos da BC" },
+    { "name": "Contato", "short_name": "Contato", "url": "./contato/", "description": "Falar com a BC Estética Avançada" }
   ]
 }
