@@ -1,0 +1,193 @@
+/* BC Essência · recursos locais da identidade visual da clínica. */
+@font-face{font-family:"BC Cormorant";font-weight:400;font-style:normal;font-display:swap;src:url("assets/essencia/cormorant-regular.woff") format("woff")}
+@font-face{font-family:"BC Cormorant";font-weight:400;font-style:italic;font-display:swap;src:url("assets/essencia/cormorant-italic.woff") format("woff")}
+@font-face{font-family:"BC DM Sans";font-weight:400;font-display:swap;src:url("assets/essencia/dm-regular.woff") format("woff")}
+@font-face{font-family:"BC DM Sans";font-weight:700;font-display:swap;src:url("assets/essencia/dm-bold.woff") format("woff")}
+
+body[data-essencia]{
+  --serif:"BC Cormorant",Georgia,serif;
+  --sans:"BC DM Sans",Arial,sans-serif;
+  --bc-ink:#30241f;
+  --bc-copper:#815a38;
+  --bc-base:#faf7f2;
+  --bc-tan:#b49568;
+  --bc-line:#e3d9ca;
+  --bc-paper:#fffdfb;
+  font-family:var(--sans);
+}
+body[data-essencia]:has(.site-header){
+  --ink:var(--bc-ink);
+  --paper:var(--bc-paper);
+  --line:var(--bc-line);
+  --cream:#f2eae0;
+  --dark:var(--bc-ink);
+  --muted:#66594f;
+  background:var(--bc-base);
+}
+body[data-essencia] :is(a,button,summary,input,select,textarea):focus-visible{
+  outline:3px solid #346655;
+  outline-offset:3px;
+  box-shadow:0 0 0 3px white;
+}
+[data-essencia] :is(main,section,article,h1,h2,h3,[id]){scroll-margin-top:105px}
+[data-essencia] .site-header{
+  background:var(--bc-base);
+  border-bottom:1px solid var(--bc-line);
+  box-shadow:none;
+  color:var(--bc-ink);
+  z-index:220;
+}
+[data-essencia] .site-header .header-inner{
+  width:min(87%,1450px);
+  min-height:88px;
+  height:auto;
+  padding-block:12px;
+  grid-template-columns:auto minmax(0,1fr) auto 46px;
+  gap:clamp(8px,1.5vw,24px);
+  transform:none;
+}
+[data-essencia] .site-header .brand{
+  display:block;
+  height:auto;
+  width:clamp(160px,16vw,216px);
+  max-width:100%;
+  justify-self:start;
+}
+.site-header .brand picture,.site-header .brand picture img{display:block;width:100%;height:auto}
+[data-essencia] .bc-quick-nav{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:0 clamp(20px,3vw,52px);
+}
+.bc-quick-nav a{display:flex;align-items:center;min-height:44px;font-size:1rem;text-decoration:none}
+.bc-quick-nav a:is(:hover,[aria-current]){color:var(--bc-copper);text-decoration:underline;text-underline-offset:6px}
+[data-essencia] .site-header .header-cta{
+  justify-self:end;
+  min-height:46px;
+  display:inline-block;
+  padding:13px 23px;
+  border-radius:2rem;
+  background:var(--bc-ink);
+  color:var(--bc-paper);
+  font:400 .95rem/1.35 var(--sans);
+  text-transform:none;
+  letter-spacing:normal;
+  text-align:center;
+}
+[data-essencia] .site-header .header-cta:hover{background:var(--bc-copper)}
+[data-essencia] .site-header .menu-toggle{background:none;border:0;box-shadow:none}
+[data-essencia] .site-header .menu-toggle span{background-color:var(--bc-ink)}
+[data-essencia] .site-drawer{background:var(--bc-ink);z-index:250}
+[data-essencia] .menu-overlay{z-index:240}
+[data-essencia] .drawer-nav a,[data-essencia] .drawer-nav summary{min-height:44px;font-size:1rem}
+[data-essencia] .site-footer-bc{background:var(--bc-ink);color:var(--bc-paper)}
+[data-essencia] .bc-footer-title{font:400 clamp(2.2rem,3.5vw,3.5rem)/1.04 var(--serif)}
+[data-essencia] .bc-footer-action{min-height:44px;font-size:.875rem;letter-spacing:normal;text-transform:none}
+[data-essencia] .whatsapp-float{background:#345749;padding:12px 17px;min-height:44px;font:700 .84rem/1.5 var(--sans)}
+
+@media(max-width:900px){
+  [data-essencia] .site-header .header-inner{width:92%;grid-template-columns:minmax(0,1fr) auto 46px;gap:5px;min-height:74px}
+  [data-essencia] .bc-quick-nav{display:none}
+  [data-essencia] .site-header .brand{width:min(39vw,172px)}
+  [data-essencia] .site-header .header-cta{padding:13px 16px;font-size:.9rem}
+}
+@media(max-width:420px){
+  [data-essencia] .site-header .header-cta span{display:none}
+  [data-essencia] .site-header .header-cta{padding-inline:14px}
+}
+@media(max-width:350px){
+  [data-essencia] .site-header .header-inner{width:94%;gap:2px}
+  [data-essencia] .site-header .header-cta{padding-inline:12px}
+}
+
+/* Conteúdo institucional */
+[data-essencia] .page-main{background:var(--bc-paper)}
+[data-essencia] .page-hero:not(.protocol-hero){
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6%;
+  align-items:center;
+  padding:clamp(42px,5vw,88px) max(6.5%,(100% - 1450px)/2);
+  background:var(--bc-base);
+  color:var(--bc-ink);
+  min-height:0;
+  height:auto;
+}
+[data-essencia] .page-hero:not(.protocol-hero) .page-hero-shade{display:none}
+[data-essencia] .page-hero:not(.protocol-hero) .page-hero-content{grid-area:1/1;margin:0;width:auto;min-width:0;padding:0}
+[data-essencia] .page-hero:not(.protocol-hero) .page-hero-media{
+  grid-area:1/2;
+  position:relative;
+  inset:auto;
+  height:clamp(320px,34vw,530px);
+  min-width:0;
+  border-radius:38% 0 34%;
+  overflow:hidden;
+}
+[data-essencia] .page-hero:not(.protocol-hero) .page-hero-media img{height:100%;width:100%;object-fit:cover;object-position:center 34%}
+[data-essencia] .page-hero:not(.protocol-hero) h1{
+  font:400 clamp(2.75rem,4.7vw,5.1rem)/1.01 var(--serif);
+  letter-spacing:-.045em;
+  text-shadow:none;
+  overflow-wrap:anywhere;
+  margin:18px 0;
+  color:var(--bc-ink);
+}
+[data-essencia] .page-hero:not(.protocol-hero) .eyebrow,
+[data-essencia] .page-hero:not(.protocol-hero) em{color:var(--bc-copper)}
+[data-essencia] .page-hero:not(.protocol-hero) p{color:#594c44;font-size:1.05rem;line-height:1.6}
+[data-essencia] .page-hero:not(.protocol-hero) .eyebrow{font:700 .78rem/1.6 var(--sans);letter-spacing:.13em}
+[data-essencia] .cinematic-copy h2,[data-essencia] .protocol-section-heading h2,
+[data-essencia] .campaign-wrap h1,[data-essencia] .campaign-feature-copy h2,
+[data-essencia] .protocol-hero h1{font-family:var(--serif);font-weight:400;line-height:1.05;letter-spacing:-.035em}
+[data-essencia] .editorial-section .btn.gold,[data-essencia] .page-hero .btn.gold{
+  display:inline-flex;align-items:center;min-height:48px;background:var(--bc-ink);color:var(--bc-paper);
+  border:1px solid var(--bc-tan);font:400 .98rem/1.35 var(--sans);text-transform:none;letter-spacing:normal;
+}
+@media(max-width:760px){
+  [data-essencia] .page-hero:not(.protocol-hero){grid-template-columns:minmax(0,1fr);gap:28px;padding:38px 6%}
+  [data-essencia] .page-hero:not(.protocol-hero) .page-hero-media{grid-area:2/1;height:clamp(245px,73vw,420px)}
+  [data-essencia] .page-hero:not(.protocol-hero) h1{font-size:clamp(2.4rem,10vw,3.7rem)}
+}
+
+/* Agenda, ficha e páginas de acesso rápido */
+[data-essencia] .agenda-public{
+  --agenda-ink:var(--bc-ink);
+  --agenda-gold:var(--bc-copper);
+  --agenda-muted:#67594e;
+  --agenda-line:var(--bc-line);
+  background:var(--bc-base);
+}
+[data-essencia] .agenda-hero :is(h1,h2),[data-essencia] .agenda-calendar-intro h2,
+[data-essencia] .agenda-booking-header h2,[data-essencia] .agenda-booking-placeholder h2,
+[data-essencia] .agendamento-hero h1{font-family:var(--serif);font-weight:400;letter-spacing:-.03em}
+[data-essencia] .agenda-hero :is(h1,h2){font-size:clamp(2.7rem,5.3vw,5rem);line-height:1.05}
+[data-essencia] .agenda-hero > p:last-child{font-size:1rem;max-width:57ch}
+[data-essencia] :is(.agenda-calendar-card,.agenda-booking-panel,.agenda-booking-placeholder){box-shadow:0 10px 35px #42331e08}
+[data-essencia] .agenda-calendar__day.is-available{background:#f4ede2;border-color:#deceb7;color:#503718}
+[data-essencia] .agenda-calendar__day.is-selected,[data-essencia] .agenda-slot.is-selected{background:var(--bc-ink);color:white}
+[data-essencia] .agenda-field :is(input,select){min-height:48px;font-size:1rem}
+[data-essencia] .agenda-flow__label{font-size:.84rem}
+[data-essencia] .agenda-flow li{flex-wrap:wrap}
+[data-essencia="instalar"] :is(h1,h2),[data-essencia="nfc"] :is(h1,h2),[data-essencia="diamond"] :is(h1,h2){font-family:var(--serif);font-weight:400}
+[data-essencia="instalar"]{background:var(--bc-base);color:var(--bc-ink)}
+[data-essencia="instalar"] .app-button{background:var(--bc-ink);color:white;border-radius:2rem}
+[data-essencia="nfc"] .link,[data-essencia="diamond"] .btn{min-height:48px;font-family:var(--sans)}
+@media(prefers-reduced-motion:reduce){
+  html:has([data-essencia]){scroll-behavior:auto}
+  [data-essencia] :is(.site-drawer,.menu-overlay,.menu-toggle span){transition:none}
+}
+
+/* O menu e o rodapé mantêm o contato. Preservar a área de leitura em telas pequenas. */
+@media(max-width:900px){[data-essencia] .whatsapp-float{display:none}}
+[data-essencia]:has(.agenda-booking-panel[open]) .whatsapp-float{display:none}
+[data-essencia] .agenda-month-toolbar h3{text-transform:none}
+[data-essencia] .agenda-month-toolbar h3::first-letter{text-transform:uppercase}
+
+/* A ficha mantém seu próprio endereço e uma saída direta para a agenda. */
+.page-booking > .shell,#preAnamneseForm,.bc-booking-link{scroll-margin-top:110px}
+.bc-booking-link{display:flex;gap:0 1rem;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center;padding:14px 0;color:var(--bc-ink)}
+.bc-booking-link a{display:inline-flex;align-items:center;gap:.55em;min-height:48px;color:var(--bc-copper);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+[data-essencia] .agendamento-hero h1{font-size:clamp(2.35rem,8vw,5rem);line-height:1.08;overflow-wrap:anywhere}

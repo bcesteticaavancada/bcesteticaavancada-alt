@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="BC Estética Avançada em Belo Horizonte — avaliação individualizada, estética avançada, autocuidado e planejamento com técnica, naturalidade e atenção aos detalhes.">
-  <meta name="theme-color" content="#171310">
+  <meta name="description" content="BC Estética Avançada em Belo Horizonte: avaliação individualizada, tratamentos faciais e corporais, técnica e cuidado com naturalidade.">
+  <meta name="theme-color" content="#faf7f2">
   <title>BC Estética Avançada | Beleza, Ciência e Cuidado em BH</title>
   <link rel="canonical" href="https://www.bcesteticaavancada.com.br/">
   <meta property="og:type" content="website">
@@ -17,208 +17,15 @@
   <meta property="og:image:alt" content="BC Estética Avançada — Belo Horizonte">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" as="image" href="assets/bc-estetica-equipe-hero-luxo-dourado.webp" type="image/webp">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="home-team-hero.css">
-  <link rel="stylesheet" href="campanhas/campanhas.css?v=20261106-diamond">
-  <link rel="stylesheet" href="agenda/agenda.css?v=20261018-embeds">
+  <link rel="stylesheet" href="styles.css?v=20261225-menu">
+  <link rel="stylesheet" href="home-team-hero.css?v=20261222-salas">
+  <link rel="stylesheet" href="agenda/agenda.css?v=20261222-fluxo">
   <link rel="stylesheet" href="agenda/embeds.css?v=20261018-embeds">
-  <style id="bc-home-hero-v2">
-    .home-hero{
-      background:#0b0705!important;
-      min-height:calc(100svh - 78px)!important;
-    }
-    .home-hero::after,
-    .hero-scene-backdrop,
-    .hero-team-glow{
-      display:none!important;
-    }
-    .home-hero::before{
-      content:""!important;
-      position:absolute!important;
-      inset:0!important;
-      z-index:3!important;
-      pointer-events:none!important;
-      background:
-        linear-gradient(90deg,rgba(7,4,3,.98) 0%,rgba(7,4,3,.88) 26%,rgba(8,5,4,.56) 44%,rgba(8,5,4,.08) 72%),
-        linear-gradient(180deg,rgba(8,5,4,.18) 0%,rgba(8,5,4,0) 55%,rgba(8,5,4,.28) 100%)!important;
-    }
-    .home-hero .hero-stage{
-      position:relative!important;
-      width:min(1280px,100%)!important;
-      min-height:calc(100svh - 78px)!important;
-      margin:auto!important;
-      display:block!important;
-      overflow:hidden!important;
-      isolation:isolate!important;
-    }
-    .home-hero .hero-team-wrap{
-      position:absolute!important;
-      inset:0!important;
-      z-index:1!important;
-      width:100%!important;
-      min-height:0!important;
-      display:block!important;
-      pointer-events:none!important;
-      overflow:hidden!important;
-    }
-    .home-hero .hero-team-image{
-      position:absolute!important;
-      z-index:1!important;
-      top:-8%!important;
-      right:-2%!important;
-      width:min(72vw,900px)!important;
-      max-width:none!important;
-      height:auto!important;
-      object-fit:contain!important;
-      object-position:center top!important;
-      filter:none!important;
-      transform:none!important;
-    }
-    .home-hero .hero-copy{
-      position:relative!important;
-      z-index:5!important;
-      width:min(46%,545px)!important;
-      max-width:545px!important;
-      margin-left:max(5vw,calc((100vw - 1180px)/2))!important;
-      padding:112px 0 82px!important;
-    }
-    .home-hero .hero-copy h1{
-      max-width:520px!important;
-      font-size:clamp(58px,6.8vw,94px)!important;
-      line-height:.88!important;
-    }
-    .home-hero .hero-copy p{
-      max-width:430px!important;
-      font-size:17px!important;
-      line-height:1.62!important;
-    }
-    .home-hero .hero-actions{
-      position:relative!important;
-      z-index:6!important;
-      max-width:410px!important;
-    }
-    @media(max-width:900px){
-      .home-hero .hero-team-image{
-        top:-1%!important;
-        right:-14%!important;
-        width:min(88vw,760px)!important;
-      }
-      .home-hero .hero-copy{
-        width:52%!important;
-        padding-top:96px!important;
-      }
-    }
-    @media(max-width:700px){
-      .home-hero{
-        min-height:760px!important;
-      }
-      .home-hero::before{
-        background:
-          linear-gradient(90deg,rgba(7,4,3,.93) 0%,rgba(7,4,3,.74) 36%,rgba(7,4,3,.34) 58%,rgba(7,4,3,.04) 82%),
-          linear-gradient(180deg,rgba(7,4,3,.20) 0%,rgba(7,4,3,0) 52%,rgba(7,4,3,.30) 100%)!important;
-      }
-      .home-hero .hero-stage{
-        width:100%!important;
-        min-height:760px!important;
-        display:block!important;
-      }
-      .home-hero .hero-team-wrap{
-        top:0!important;
-        right:0!important;
-        bottom:auto!important;
-        left:0!important;
-        width:100%!important;
-        height:690px!important;
-      }
-      .home-hero .hero-team-image{
-        top:108px!important;
-        right:auto!important;
-        left:50%!important;
-        width:100%!important;
-        height:auto!important;
-        object-fit:contain!important;
-        object-position:center top!important;
-        transform:translateX(-50%)!important;
-      }
-      .home-hero .hero-copy{
-        width:100%!important;
-        max-width:none!important;
-        margin:0!important;
-        padding:74px 22px 28px!important;
-      }
-      .home-hero .hero-copy .eyebrow,
-      .home-hero .hero-copy h1,
-      .home-hero .hero-copy p{
-        transform:translateY(-10vh)!important;
-      }
-      .home-hero .hero-copy::before{
-        margin-bottom:16px!important;
-      }
-      .home-hero .hero-copy .eyebrow{
-        max-width:250px!important;
-        margin-bottom:15px!important;
-        font-size:8px!important;
-        line-height:1.5!important;
-      }
-      .home-hero .hero-copy h1{
-        max-width:310px!important;
-        margin-bottom:16px!important;
-        font-size:clamp(48px,14vw,62px)!important;
-        line-height:.88!important;
-      }
-      .home-hero .hero-copy p{
-        max-width:300px!important;
-        font-size:15px!important;
-        line-height:1.46!important;
-        text-shadow:0 2px 18px rgba(0,0,0,.56)!important;
-      }
-      .home-hero .hero-actions{
-        width:min(88%,340px)!important;
-        max-width:340px!important;
-        margin:22px 0 14px!important;
-        gap:10px!important;
-      }
-      .home-hero .hero-actions .btn{
-        width:100%!important;
-        min-width:0!important;
-        min-height:50px!important;
-      }
-      .home-hero .hero-treatment-link{
-        margin-top:2px!important;
-      }
-    }
-    @media(max-width:420px){
-      .home-hero,
-      .home-hero .hero-stage{
-        min-height:735px!important;
-      }
-      .home-hero .hero-team-wrap{
-        height:660px!important;
-      }
-      .home-hero .hero-team-image{
-        top:104px!important;
-        width:102%!important;
-      }
-      .home-hero .hero-copy{
-        padding:66px 20px 24px!important;
-      }
-      .home-hero .hero-copy h1{
-        max-width:292px!important;
-        font-size:clamp(46px,14vw,58px)!important;
-      }
-      .home-hero .hero-copy p{
-        max-width:280px!important;
-        font-size:14px!important;
-      }
-      .home-hero .hero-actions{
-        width:min(90%,328px)!important;
-      }
-    }
-  </style>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
+    "@id": "https://www.bcesteticaavancada.com.br/#clinica",
     "name": "BC Estética Avançada",
     "legalName": "Beleza & Companhia Estética Avançada",
     "description": "Clínica de estética avançada em Belo Horizonte com avaliação individualizada, planejamento e cuidados estéticos personalizados.",
@@ -251,27 +58,31 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/app/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="BC Estética">
+  <link rel="stylesheet" href="essencia.css?v=20261222">
+  <link rel="stylesheet" href="maya/maya-publica.css?v=20261225-maya">
 </head>
-<body>
+<body data-essencia="inicio">
   <header class="site-header" id="siteHeader">
     <div class="header-inner">
-      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="siteDrawer">
-        <span></span><span></span><span></span>
-      </button>
       <a class="brand" href="./" aria-label="BC Estética Avançada — início">
-        <img src="assets/logo-oficial/bc-logo-estetica-avancada-flutuante.webp" alt="BC Estética Avançada">
+        <picture>
+          <source type="image/svg+xml" srcset="assets/essencia/assinatura.svg">
+          <img src="assets/logo-oficial/bc-logo-estetica-avancada-flutuante.webp" alt="BC Estética Avançada" width="462" height="104">
+        </picture>
       </a>
-      <a class="header-cta" href="agenda/">Agendar</a>
+      <nav class="bc-quick-nav" aria-label="Navegação principal"><a href="protocolos/">Tratamentos</a><a href="clinica/">A BC</a><a href="contato/">Contato</a></nav>
+      <a class="header-cta" href="agenda/">Agendar<span> agora</span></a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="siteDrawer"><span></span><span></span><span></span></button>
     </div>
   </header>
 
   <div class="menu-overlay" id="menuOverlay" aria-hidden="true"></div>
-  <aside class="site-drawer" id="siteDrawer" aria-hidden="true">
+  <aside class="site-drawer" id="siteDrawer" aria-hidden="true" inert>
     <div class="drawer-head">
       <span>BC</span>
       <button class="drawer-close" id="drawerClose" type="button" aria-label="Fechar menu">×</button>
     </div>
-    <nav class="drawer-nav" aria-label="Navegação principal">
+    <nav class="drawer-nav" aria-label="Todas as páginas">
       <a class="active" href="./">Início</a>
       <a href="campanhas/">Campanhas</a>
       <a href="clinica/">A Clínica</a>
@@ -289,137 +100,135 @@
   </aside>
 
   <main class="home-editorial">
-    <section class="home-hero" id="inicio">
-      <div class="hero-stage">
-        <div class="hero-scene-backdrop" aria-hidden="true"></div>
-        <div class="hero-copy">
-          <div class="eyebrow">BEAUTY CENTER • ESTÉTICA AVANÇADA</div>
-          <h1>Beleza com <em>propósito.</em></h1>
-          <p>Ciência e estética para uma beleza real, natural e que acompanha a sua história.</p>
-          <div class="hero-actions">
-            <a class="btn gold" href="agenda/">Agende sua avaliação <span aria-hidden="true">→</span></a>
-            <a class="btn light" href="agendamento/#preAnamneseForm">Faça sua pré-anamnese <span aria-hidden="true">→</span></a>
-          </div>
-          <a class="hero-treatment-link" href="protocolos/">Conheça os tratamentos <span aria-hidden="true">→</span></a>
-        </div>
-
-        <div class="hero-team-wrap" aria-hidden="true">
-          <div class="hero-team-glow"></div>
-          <img
-            class="hero-team-image"
-            src="assets/bc-estetica-equipe-hero-luxo-dourado.webp"
-            alt=""
-            width="1122"
-            height="1402"
-            decoding="async"
-            fetchpriority="high"
-            onerror="this.onerror=null;this.src='assets/bc-estetica-equipe-home-sem-fundo-v3.webp'"
-          >
+    <section class="home-hero" id="inicio" aria-labelledby="essencia-title">
+      <div class="essencia-intro">
+        <p class="essencia-kicker">Nova Suissa <span aria-hidden="true">·</span> Belo Horizonte</p>
+        <h1 id="essencia-title">Sua beleza.<br><em>Sua essência.</em></h1>
+        <p class="essencia-lead">Conheça a equipe, os tratamentos faciais e corporais e os espaços da nossa clínica.</p>
+        <div class="essencia-actions">
+          <a class="essencia-main" href="agenda/"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 4h2m4 0h2m-8 3h2"/></svg>Agendar agora</a>
+          <a class="essencia-secondary" href="#a-bc">Conhecer a BC <span aria-hidden="true">→</span></a>
         </div>
       </div>
-    </section>
-
-    <section class="home-signature" id="diferenciais" aria-label="Diferenciais da BC Estética">
-      <div class="home-signature-grid">
-        <div class="home-signature-item">
-          <span class="home-signature-icon" aria-hidden="true">◇</span>
-          <strong>Atendimento personalizado</strong>
-        </div>
-        <div class="home-signature-item">
-          <span class="home-signature-icon" aria-hidden="true">✦</span>
-          <strong>Resultados naturais</strong>
-        </div>
-        <div class="home-signature-item">
-          <span class="home-signature-icon" aria-hidden="true">◎</span>
-          <strong>Tecnologia avançada</strong>
-        </div>
-        <div class="home-signature-item">
-          <span class="home-signature-icon" aria-hidden="true">✓</span>
-          <strong>Segurança em primeiro lugar</strong>
-        </div>
-      </div>
-    </section>
-
-    <section class="bc-campaign-strip" aria-labelledby="bc-campaign-title">
-      <div class="bc-campaign-strip-inner">
-        <a class="bc-campaign-banner" data-campaign-banner href="diamond/" aria-label="Conhecer a campanha de venda 1 Ano Diamond da BC Estética Avançada">
-          <img src="assets/campanhas/bc-1-ano-diamond-capa.png" alt="Campanha de venda 1 Ano Diamond — sua beleza merece ser celebrada" width="1536" height="864" loading="lazy" decoding="async">
-        </a>
-        <div>
-          <p>Campanha de venda · BC Estética Avançada</p>
-          <h2 id="bc-campaign-title">1 Ano <em>Diamond.</em></h2>
-          <p class="bc-campaign-strip-note">Grupo Diamond exclusivo, limitado a 100 participantes.</p>
-          <a class="bc-campaign-button" href="diamond/">Conhecer a campanha <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
+      <figure class="essencia-arc">
+        <img src="assets/bc-estetica-equipe-hero-luxo-dourado.webp" alt="Equipe da BC Estética Avançada" width="1229" height="1536" fetchpriority="high">
+        <figcaption><a href="equipe/">Conheça a equipe <span aria-hidden="true">→</span></a></figcaption>
+      </figure>
     </section>
 
     <section class="home-treatments" id="tratamentos">
       <div class="home-section-head">
         <div>
-          <span class="home-section-kicker">NOSSOS TRATAMENTOS</span>
-          <h2>Beleza em todas as suas fases.</h2>
+          <span class="home-section-kicker">Tratamentos</span>
+          <h2>Por onde quer <em>começar?</em></h2>
         </div>
         <a href="protocolos/">Ver todos <span aria-hidden="true">→</span></a>
       </div>
 
       <div class="home-treatment-grid">
-        <a class="home-treatment-card home-treatment-card--facial" href="protocolos/" aria-label="Conhecer tratamentos de harmonização facial">
-          <img class="home-treatment-media" src="assets/procedimentos/facial/bc-combo-colageno.webp" alt="" loading="lazy" decoding="async" aria-hidden="true">
-          <span class="home-treatment-number">01</span>
+        <a class="home-treatment-card home-treatment-card--facial" href="protocolos/#harmonizacao-facial" aria-label="Conhecer tratamentos de harmonização facial">
+          <img class="home-treatment-media" src="assets/essencia/flor.webp" width="512" height="1024" alt="" loading="lazy" decoding="async" aria-hidden="true">
           <div class="home-treatment-copy">
             <h3>Harmonização facial</h3>
-            <p>Equilíbrio, naturalidade e sofisticação.</p>
-            <span class="home-treatment-arrow" aria-hidden="true">→</span>
+            <p>Conheça as opções para o rosto.</p>
           </div>
+          <span class="home-treatment-arrow" aria-hidden="true">→</span>
         </a>
 
-        <a class="home-treatment-card home-treatment-card--skin" href="protocolos/" aria-label="Conhecer tratamentos para qualidade da pele">
-          <img class="home-treatment-media" src="assets/procedimentos/facial/bc-peeling-coreano.webp" alt="" loading="lazy" decoding="async" aria-hidden="true">
-          <span class="home-treatment-number">02</span>
+        <a class="home-treatment-card home-treatment-card--skin" href="protocolos/#hidratacao-qualidade" aria-label="Conhecer tratamentos para qualidade da pele">
+          <img class="home-treatment-media" src="assets/essencia/folha.webp" width="512" height="1024" alt="" loading="lazy" decoding="async" aria-hidden="true">
           <div class="home-treatment-copy">
             <h3>Qualidade da pele</h3>
-            <p>Estratégias para uma pele mais saudável e luminosa.</p>
-            <span class="home-treatment-arrow" aria-hidden="true">→</span>
+            <p>Hidratação e cuidados com a pele.</p>
           </div>
+          <span class="home-treatment-arrow" aria-hidden="true">→</span>
         </a>
 
-        <a class="home-treatment-card home-treatment-card--body" href="protocolos/" aria-label="Conhecer tratamentos corporais">
-          <img class="home-treatment-media" src="assets/procedimentos/corporal/bc-programa-corporal-premium.webp" alt="" loading="lazy" decoding="async" aria-hidden="true">
-          <span class="home-treatment-number">03</span>
+        <a class="home-treatment-card home-treatment-card--body" href="protocolos/#corpo" aria-label="Conhecer tratamentos corporais">
+          <img class="home-treatment-media" src="assets/essencia/ambar.webp" width="512" height="1024" alt="" loading="lazy" decoding="async" aria-hidden="true">
           <div class="home-treatment-copy">
             <h3>Tratamentos corporais</h3>
-            <p>Contorno, firmeza e bem-estar com planejamento.</p>
-            <span class="home-treatment-arrow" aria-hidden="true">→</span>
+            <p>Contorno corporal e bem-estar.</p>
           </div>
+          <span class="home-treatment-arrow" aria-hidden="true">→</span>
         </a>
       </div>
     </section>
 
-    <section class="home-closing" id="cta-final">
-      <div class="home-closing-inner">
-        <div class="home-closing-copy">
-          <span class="home-section-kicker">BC ESTÉTICA AVANÇADA</span>
-          <h2>Sua melhor versão começa aqui.</h2>
-          <p>Belo Horizonte • Nova Suissa • Segunda a sábado, 09h às 19h, com intervalo das 12h às 13h</p>
-        </div>
-        <div class="home-closing-actions">
-          <a class="btn gold" href="agenda/">Agendar agora <span aria-hidden="true">→</span></a>
-          <a class="home-whatsapp-link" href="https://wa.me/5531995184110" target="_blank" rel="noopener">WhatsApp</a>
+    <section class="essencia-story" id="a-bc" aria-labelledby="bc-story-title">
+      <div class="space-copy">
+        <span class="home-section-kicker">A clínica</span>
+        <h2 id="bc-story-title">Por dentro <em>da BC.</em></h2>
+        <fieldset class="space-choices">
+          <legend>Escolha um ambiente para ver a foto.</legend>
+          <label class="space-choice">
+            <input type="radio" name="espaco" value="recepcao" aria-controls="foto-recepcao" checked>
+            <span aria-hidden="true">01</span>Recepção<span class="space-marker" aria-hidden="true">→</span>
+          </label>
+          <label class="space-choice">
+            <input type="radio" name="espaco" value="atendimento" aria-controls="foto-atendimento">
+            <span aria-hidden="true">02</span>Atendimento<span class="space-marker" aria-hidden="true">→</span>
+          </label>
+          <label class="space-choice">
+            <input type="radio" name="espaco" value="procedimentos" aria-controls="foto-procedimentos">
+            <span aria-hidden="true">03</span>Procedimentos<span class="space-marker" aria-hidden="true">→</span>
+          </label>
+          <label class="space-choice">
+            <input type="radio" name="espaco" value="massagem" aria-controls="foto-massagem">
+            <span aria-hidden="true">04</span>Massagem<span class="space-marker" aria-hidden="true">→</span>
+          </label>
+        </fieldset>
+        <a class="space-more" href="ambiente/">Ver todos os ambientes <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="space-display">
+          <figure id="foto-recepcao">
+            <img src="assets/03-recepcao-bc-estetica.jpg" width="864" height="1536" alt="Balcão com o monograma BC na parede da recepção" loading="lazy" decoding="async">
+            <figcaption>Recepção</figcaption>
+          </figure>
+          <figure id="foto-atendimento">
+            <img src="assets/06-sala-atendimento.jpg" width="1132" height="1536" alt="Sala de atendimento com maca junto à janela" loading="lazy" decoding="async">
+            <figcaption>Atendimento</figcaption>
+          </figure>
+          <figure id="foto-procedimentos">
+            <img src="assets/05-sala-procedimentos.jpg" width="1183" height="1536" alt="Poltrona branca e luminária da sala de procedimentos" loading="lazy" decoding="async">
+            <figcaption>Procedimentos</figcaption>
+          </figure>
+          <figure id="foto-massagem">
+            <img src="assets/04-sala-massagem.jpg" width="884" height="1536" alt="Maca preparada na sala de massagem" loading="lazy" decoding="async">
+            <figcaption>Massagem</figcaption>
+          </figure>
+      </div>
+    </section>
+
+    <section class="home-signature" id="diferenciais" aria-label="Planeje sua visita">
+      <div class="home-signature-grid">
+        <a class="home-signature-item" href="contato/"><strong>Como chegar</strong><span>Rua Gávea, 358 · Nova Suissa</span></a>
+        <a class="home-signature-item" href="agenda/"><strong>Horários de atendimento</strong><span>Segunda a sábado · 9h às 12h e 13h às 19h</span></a>
+        <div class="bc-campaign-strip">
+          <a class="home-signature-item" data-campaign-banner href="diamond/"><strong>1 Ano Diamond</strong><span>Conhecer a campanha →</span></a>
         </div>
       </div>
     </section>
+
     <section class="agenda-page agenda-public agenda-embed" id="agenda-home" data-public-agenda aria-label="Agenda online da BC Estética">
-      <div class="agenda-hero">
+      <div class="agenda-hero" id="cta-final">
         <p class="agenda-eyebrow">BC Estética Avançada · Agenda online</p>
-        <h2>Agende seu próximo <em>cuidado.</em></h2>
-        <p>Escolha uma data no calendário para consultar procedimentos, profissionais e horários disponíveis.</p>
+        <h2>Escolha seu <em>horário.</em></h2>
+        <p>Escolha o atendimento para ver os dias com horários livres. Se preferir, comece pelo calendário.</p>
       </div>
   <section class="agenda-workspace" aria-labelledby="agendaTitle">
     <article class="agenda-calendar-card">
       <div class="agenda-calendar-intro">
-        <div><p class="agenda-step-label">01 / Escolha o dia</p><h2 id="agendaTitle">Seu próximo cuidado</h2></div>
+        <div><p class="agenda-step-label">Agenda da BC</p><h2 id="agendaTitle">Escolha o dia</h2></div>
         <span class="agenda-live-badge"><i aria-hidden="true"></i> Horários em tempo real</span>
+      </div>
+      <div class="agenda-field agenda-service-filter">
+        <label for="agendaFilter">Atendimento</label>
+        <select id="agendaFilter" data-service-filter aria-controls="agendaCalendar" disabled>
+          <option value="">Todos os atendimentos</option>
+        </select>
+        <p data-filter-status role="status" hidden></p>
+        <button type="button" class="agenda-text-button" data-filter-retry hidden>Recarregar atendimentos</button>
       </div>
       <div class="agenda-month-toolbar" role="navigation" aria-label="Navegação dos meses">
         <button type="button" class="agenda-month-arrow" data-month-prev aria-label="Mês anterior" aria-controls="agendaCalendar">‹</button>
@@ -443,20 +252,20 @@
     <aside class="agenda-booking-placeholder" data-booking-placeholder>
       <span class="agenda-placeholder-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="7" y="10" width="34" height="31" rx="6" stroke="currentColor" stroke-width="1.5"/><path d="M7 20h34M16 6v8m16-8v8M17 29l5 5 10-11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <p class="agenda-step-label">Seu tempo de cuidado</p>
-      <h2>Comece pelo<br><em>melhor dia.</em></h2>
-      <p>Escolha uma data no calendário. Depois, veja os procedimentos, as profissionais e os horários disponíveis para você.</p>
-      <div class="agenda-placeholder-steps"><span>Dia</span><i>→</i><span>Atendimento</span><i>→</i><span>Confirmação</span></div>
-      <small>Seus dados são pedidos apenas para confirmar a reserva.</small>
+      <h2>Encontre o seu<br><em>horário.</em></h2>
+      <p>Escolha um dia em destaque para ver os horários. Você pode indicar uma profissional ou deixar a escolha em aberto.</p>
+      <div class="agenda-placeholder-steps"><span>Serviço</span><i>→</i><span>Horário</span><i>→</i><span>Confirmação</span></div>
+      <small>Para confirmar, basta informar nome e WhatsApp.</small>
     </aside>
 
     <dialog class="agenda-booking-panel" data-booking-panel aria-labelledby="bookingTitle">
       <div class="agenda-booking-header">
-        <div><p class="agenda-step-label">02 / Seu atendimento</p><h2 id="bookingTitle" data-selected-date></h2></div>
+        <div><p class="agenda-step-label">02 / Escolha o horário</p><h2 id="bookingTitle" data-selected-date></h2></div>
         <button type="button" class="agenda-close" data-booking-close aria-label="Fechar opções de agendamento">×</button>
       </div>
       <form data-booking-form class="agenda-form" novalidate>
         <div class="agenda-field">
-          <label for="agendaProcedure">Procedimento <span data-duration></span></label>
+          <label for="agendaProcedure">Procedimento</label>
           <select id="agendaProcedure" data-procedure disabled><option value="">Carregando procedimentos...</option></select>
         </div>
         <div class="agenda-field">
@@ -468,14 +277,15 @@
           <div data-slots class="agenda-slots"><p class="agenda-empty">Escolha o procedimento para consultar os horários deste dia.</p></div>
           <button type="button" class="agenda-text-button" data-details-retry hidden>Tentar novamente</button>
         </section>
-        <div class="agenda-contact-grid">
+        <p data-booking-summary class="agenda-choice" hidden></p>
+        <div class="agenda-contact-grid" hidden>
           <div class="agenda-field"><label for="agendaName">Seu nome</label><input id="agendaName" name="name" autocomplete="name" maxlength="120" required placeholder="Como podemos chamar você?"></div>
           <div class="agenda-field"><label for="agendaPhone">WhatsApp</label><input id="agendaPhone" name="phone" autocomplete="tel" inputmode="tel" maxlength="20" required placeholder="(31) 99999-9999"></div>
         </div>
         <div class="agenda-honeypot" aria-hidden="true"><label for="agendaWebsite">Website</label><input id="agendaWebsite" name="website" tabindex="-1" autocomplete="off"></div>
-        <p class="agenda-privacy">Usamos seu nome e WhatsApp para identificar a reserva e permitir o contato da clínica. O cadastro clínico é feito separadamente.</p>
+        <p class="agenda-privacy" hidden>Usamos seu nome e WhatsApp para identificar a reserva e permitir o contato da clínica. O cadastro clínico é feito separadamente.</p>
         <p data-status class="agenda-status" role="status" aria-live="polite"></p>
-        <div class="agenda-confirm-bar"><p data-booking-summary hidden></p><button data-submit class="agenda-submit" type="submit" disabled>Confirmar agendamento <span aria-hidden="true">↗</span></button></div>
+        <div class="agenda-confirm-bar" hidden><button data-submit class="agenda-submit" type="submit" disabled>Confirmar agendamento <span aria-hidden="true">↗</span></button></div>
       </form>
       <section data-booking-success class="agenda-success" hidden tabindex="-1">
         <span class="agenda-success__icon" aria-hidden="true">✓</span>
@@ -486,7 +296,8 @@
           <div><dt>Data</dt><dd data-success-date></dd></div><div><dt>Horário</dt><dd data-success-time></dd></div>
         </dl>
         <a data-success-whatsapp class="agenda-success__whatsapp" href="https://wa.me/5531995184110" target="_blank" rel="noopener">Ver confirmação no WhatsApp</a>
-        <p class="agenda-success__note">A reserva está confirmada mesmo se o WhatsApp não abrir. Use o botão acima quando quiser.</p>
+        <a class="agenda-intake-link" data-intake-link>Preencher pré-anamnese</a>
+        <p class="agenda-success__note">Seu horário já está confirmado. A ficha de pré-anamnese é separada da reserva.</p>
       </section>
     </dialog>
   </section>
@@ -516,6 +327,8 @@
         <div class="bc-footer-contact">
           <a href="tel:+5531995184110">(31) 99518-4110</a>
           <a href="mailto:bcesteticaav@gmail.com">bcesteticaav@gmail.com</a>
+          <a href="contato/">Canais de contato</a>
+          <a href="nfc/">Cartão digital da BC</a>
         </div>
       </section>
 
@@ -540,8 +353,8 @@
   </footer>
 
   <a class="whatsapp-float" href="https://wa.me/5531995184110" target="_blank" rel="noopener" aria-label="Falar com a BC Estética pelo WhatsApp">WhatsApp</a>
-  <script type="module" src="agenda/js/main.js?v=20261018-recovery"></script>
-  <script src="script.js"></script>
+  <script type="module" src="agenda/js/main.js?v=20261222-fluxo"></script>
+  <script src="script.js?v=20261225-menu"></script>
 <script>
 (function(){
   if(window.BCMenuReady)return;
@@ -564,5 +377,6 @@
   document.addEventListener("keydown",function(e){if(e.key==="Escape")m(false);});
 })();
 </script>
+<script defer src="maya/maya-publica.js?v=20261225-maya"></script>
 </body>
 </html>

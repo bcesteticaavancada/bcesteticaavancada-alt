@@ -1,20 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+const read = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8');
 
-const scriptUrl = new URL('../../script.js', import.meta.url);
-
-test('mobile Home keeps the approved framing and uses the softer luxury image treatment', async () => {
-  const script = await readFile(scriptUrl, 'utf8');
-
-  assert.match(script, /object-position:\s*74%\s+center\s*!important/i);
-  assert.match(
-    script,
-    /filter:\s*brightness\(1\.08\)\s+contrast\(1\.03\)\s+saturate\(1\.02\)\s*!important/i,
-  );
-  assert.match(
-    script,
-    /linear-gradient\(90deg,rgba\(6,4,3,\.32\)\s+0%,rgba\(9,6,4,\.20\)\s+31%,rgba\(10,7,5,\.10\)\s+52%,rgba\(10,7,5,\.02\)\s+80%\)/i,
-  );
-  assert.match(script, /translateY\(15vh\)\s*!important/i);
+test('BC Essência prioriza a foto da equipe e usa fontes locais com as licenças', () => {
+  const html = read('index.html');
+  const css = read('essencia.css');
+  assert.match(html, /rel="preload" as="image" href="assets\/bc-estetica-equipe-hero-luxo-dourado\.webp"/);
+  assert.doesNotMatch(html, /rel="preload" as="image" href="assets\/essencia\/essencia\.webp/);
+  assert.equal((css.match(/font-display:swap/g) || []).length, 4);
+  assert.doesNotMatch(css, /url\(['"]?https?:/);
+  for(const family of ['cormorant-garamond', 'dm-sans']) {
+    assert.match(read('assets/essencia/' + family + '-OFL.txt'), /SIL OPEN FONT LICENSE/i);
+  }
 });

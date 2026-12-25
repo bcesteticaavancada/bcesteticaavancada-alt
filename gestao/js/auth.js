@@ -39,7 +39,7 @@ export async function getCurrentProfile(client = getDefaultClient()) {
   if (!user?.id) return null;
   const { data: profile, error: profileError } = await client
     .from('staff_profiles')
-    .select('user_id,display_name,role,active,pode_gerenciar_agendas,pode_gerenciar_procedimentos')
+    .select('user_id,display_name,role,active,pode_gerenciar_agendas,pode_gerenciar_procedimentos,pode_acessar_criacao')
     .eq('user_id', user.id)
     .maybeSingle();
   if (profileError) throw profileError;
@@ -98,19 +98,29 @@ export async function signOut(client = getDefaultClient()) {
   if (error) throw error;
 }
 
+// This is a workspace check only. The server independently checks the authenticated
+// profile on every creation query. Never change the role on the session object.
+export function canOpenCreation(profile) {
+  return profile?.active === true && (profile.role === 'admin_criacao' ||
+    (profile.role === 'admin' && profile.pode_acessar_criacao === true));
+}
+
 export async function requireRole(role, client = getDefaultClient(), redirect = defaultRedirect) {
   const expectedRole = typeof role === 'string' ? role.trim().toLowerCase() : '';
   let profile = null;
   if (VALID_ROLES.has(expectedRole)) {
     try { profile = await getCurrentProfile(client); } catch { profile = null; }
   }
-  if (!profile || profile.role !== expectedRole) {
+  const allowed = expectedRole === 'admin_criacao'
+    ? canOpenCreation(profile)
+    : profile && profile.role === expectedRole;
+  if (!allowed) {
     try { await client.auth.signOut(); } catch {}
     redirect(loginDestination());
     return null;
   }
   applyRolePresentation(profile);
-  await bootstrapRoleFeatures({ client, profile });
+  if (expectedRole !== 'admin_criacao') await bootstrapRoleFeatures({ client, profile });
   return profile;
 }
 
@@ -124,7 +134,8 @@ export function installSessionGuard({client,profile,app,view=globalThis.window,o
     async authorize(){
       if(stopped)return false;
       const current=await getCurrentProfile(client);
-      if(!current || current.user_id!==profile.user_id || current.role!==profile.role){revoke();return false;}
+      if(!current || current.user_id!==profile.user_id || current.role!==profile.role ||
+        canOpenCreation(current)!==canOpenCreation(profile)){revoke();return false;}
       onProfile?.(current);
       return true;
     },

@@ -1,24 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+const read = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8');
 
-const indexUrl = new URL('../../index.html', import.meta.url);
-
-test('mobile home moves only the hero eyebrow, title and description 10vh upward', async () => {
-  const html = await readFile(indexUrl, 'utf8');
-
-  assert.match(
-    html,
-    /@media\(max-width:700px\)[\s\S]*?\.home-hero \.hero-copy \.eyebrow,[\s\S]*?\.home-hero \.hero-copy h1,[\s\S]*?\.home-hero \.hero-copy p\s*\{[\s\S]*?transform:\s*translateY\(-10vh\)\s*!important;/i,
-  );
-
-  assert.doesNotMatch(
-    html,
-    /\.home-hero \.hero-actions\s*\{[^}]*translateY\(-10vh\)/is,
-  );
-
-  assert.doesNotMatch(
-    html,
-    /\.home-hero \.hero-treatment-link\s*\{[^}]*translateY\(-10vh\)/is,
-  );
+test('a abertura não desloca o texto em relação à altura da tela', () => {
+  const html = read('index.html');
+  const hero = html.match(/<section class="home-hero"[\s\S]*?<\/section>/)[0];
+  assert.doesNotMatch(html, /bc-home-hero-v2/);
+  assert.doesNotMatch(read('script.js'), /translateY\(-?\d+vh\)/);
+  assert.equal((hero.match(/href="agenda\/"/g) || []).length, 1);
+  assert.match(hero, /href="#a-bc"/);
+  assert.doesNotMatch(hero, /preAnamneseForm/);
+  assert.match(html, /href="agendamento\/#preAnamneseForm"/);
+  assert.match(hero, /<h1[^>]*>Sua beleza\.<br><em>Sua essência\./);
 });

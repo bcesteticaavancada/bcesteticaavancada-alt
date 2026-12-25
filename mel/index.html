@@ -7,26 +7,40 @@
   <meta name="theme-color" content="#171310">
   <title>Mel | BC Estética Avançada em Belo Horizonte</title>
   <link rel="canonical" href="https://www.bcesteticaavancada.com.br/mel/">
-  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../styles.css?v=20261225-menu">
   <link rel="stylesheet" href="../editorial.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/app/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="BC Estética">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://www.bcesteticaavancada.com.br/mel/">
+  <meta property="og:title" content="Mel | BC Estética Avançada em Belo Horizonte">
+  <meta property="og:description" content="Conheça Maria Luisa Franco de Assis — Mel, profissional responsável pela BC Estética Avançada e sua visão de estética com planejamento, naturalidade e identidade.">
+  <meta property="og:image" content="https://www.bcesteticaavancada.com.br/assets/03-recepcao-bc-estetica.jpg">
+  <link rel="stylesheet" href="../essencia.css?v=20261222">
+  <link rel="stylesheet" href="../maya/maya-publica.css?v=20261225-maya">
 </head>
-<body>
-<header class="site-header">
-  <div class="header-inner">
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="siteDrawer"><span></span><span></span><span></span></button>
-    <a class="brand" href="../" aria-label="BC Estética Avançada — início"><img src="../assets/logo-oficial/bc-logo-estetica-avancada-flutuante.webp" alt="BC Estética Avançada"></a>
-    <a class="header-cta" href="../agendamento/">Agendar</a>
-  </div>
-</header>
+<body data-essencia="mel">
+<header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="../" aria-label="BC Estética Avançada — início">
+        <picture>
+          <source type="image/svg+xml" srcset="../assets/essencia/assinatura.svg">
+          <img src="../assets/logo-oficial/bc-logo-estetica-avancada-flutuante.webp" alt="BC Estética Avançada" width="462" height="104">
+        </picture>
+      </a>
+      <nav class="bc-quick-nav" aria-label="Navegação principal"><a href="../protocolos/">Tratamentos</a><a href="../clinica/">A BC</a><a href="../contato/">Contato</a></nav>
+      <a class="header-cta" href="../agenda/">Agendar<span> agora</span></a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="siteDrawer"><span></span><span></span><span></span></button>
+    </div>
+  </header>
 
 <div class="menu-overlay" id="menuOverlay" aria-hidden="true"></div>
-<aside class="site-drawer" id="siteDrawer" aria-hidden="true">
+<aside class="site-drawer" id="siteDrawer" aria-hidden="true" inert>
   <div class="drawer-head"><span>BC</span><button class="drawer-close" id="drawerClose" type="button" aria-label="Fechar menu">×</button></div>
-  <nav class="drawer-nav" aria-label="Navegação principal">
+  <nav class="drawer-nav" aria-label="Todas as páginas">
     <a href="../">Início</a><a href="../clinica/">A Clínica</a><a href="../equipe/">Nossa Equipe</a><a href="../mel/">Mel</a><a href="../procedimentos/">Vídeos</a><a href="../resultados/">Resultados</a><a href="../protocolos/">Protocolos</a><a href="../ambiente/">Ambiente</a><a href="../valores/">Valores</a><a href="../agendamento/">Agendamento</a><a href="../contato/">Contato</a>
   </nav>
   <a class="drawer-whatsapp" href="https://wa.me/5531995184110" target="_blank" rel="noopener">Falar com a BC pelo WhatsApp</a>
@@ -112,14 +126,14 @@
         <h2>O próximo passo começa entendendo o que você busca.</h2>
         <p>Agende uma avaliação individualizada e converse sobre objetivos, contexto e possibilidades.</p>
       </div>
-      <a class="btn gold" href="../agendamento/">Agendar avaliação</a>
+      <a class="btn gold" href="../agenda/">Agendar avaliação</a>
     </div>
   </section>
 </main>
 
 <footer class="footer"><span>BC Estética Avançada</span><span>Menos achismo. Mais ciência.</span></footer>
 <a class="whatsapp-float" href="https://wa.me/5531995184110" target="_blank" rel="noopener" aria-label="Falar com a BC Estética pelo WhatsApp">WhatsApp</a>
-<script src="../script.js"></script>
+<script src="../script.js?v=20261225-menu"></script>
 <script>
 (function(){
   if(window.BCMenuReady)return;
@@ -133,5 +147,6 @@
   document.addEventListener("keydown",function(e){if(e.key==="Escape")m(false);});
 })();
 </script>
+<script defer src="../maya/maya-publica.js?v=20261225-maya"></script>
 </body>
 </html>
