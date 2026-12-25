@@ -14,6 +14,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="BC Estética">
   <meta name="theme-color" content="#171310">
+  <link rel="stylesheet" href="../assets/maya-flutuante.css?v=20261225-maya">
 </head>
 <body class="bcg-page bcg-dashboard-page">
   <p id="authStatus" class="bcg-status" role="status" aria-live="polite">Validando acesso administrativo…</p>
@@ -126,5 +127,6 @@ if(profile){
 }
 document.getElementById('logoutBtn').addEventListener('click',async event=>{event.currentTarget.disabled=true;try{await signOut(client);}finally{window.location.replace('../login/');}});
 </script>
+  <script type="module" src="../maya-flutuante.js?v=20261225-maya"></script>
 </body>
 </html>

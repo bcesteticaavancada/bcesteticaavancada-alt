@@ -1,0 +1,5 @@
+/* Maya flutuante na BC Gestão: reaproveita o visual da Maya pública,
+   acima do conteúdo do painel e abaixo do menu lateral e dos overlays clínicos. */
+@import url('../../maya/maya-publica.css?v=20261225-maya');
+.bc-maya-button{z-index:990}
+.bc-maya-panel{z-index:991}

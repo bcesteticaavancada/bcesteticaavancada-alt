@@ -1,0 +1,80 @@
+/* Maya pública: botão flutuante à esquerda, sem brigar com o WhatsApp à direita. */
+.bc-maya-button{
+  position:fixed;left:14px;bottom:14px;z-index:95;
+  display:inline-flex;align-items:center;gap:9px;min-height:48px;
+  padding:8px 16px 8px 8px;border:1px solid rgba(215,182,118,.55);border-radius:999px;
+  background:#211b18;color:#fcfaf8;font:700 .85rem/1.3 Arial,sans-serif;cursor:pointer;
+  box-shadow:0 10px 28px rgba(23,19,16,.28);
+}
+.bc-maya-button:hover{background:#2c231e}
+.bc-maya-button:focus-visible,.bc-maya-panel button:focus-visible,
+.bc-maya-panel a:focus-visible,.bc-maya-panel input:focus-visible{
+  outline:2px solid #d7b676;outline-offset:2px;
+}
+.bc-maya-avatar{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(145deg,#d7b676,#b88a45);color:#211b18;
+  font:700 1rem Georgia,"Times New Roman",serif;
+}
+.bc-maya-panel{
+  position:fixed;left:14px;bottom:74px;z-index:96;
+  width:min(380px,calc(100vw - 28px));max-height:min(620px,calc(100dvh - 96px));
+  display:flex;flex-direction:column;overflow:hidden;
+  background:#fcfaf8;color:#211b18;border:1px solid #d8cec4;border-radius:20px;
+  box-shadow:0 24px 60px rgba(23,19,16,.32);font-family:Arial,sans-serif;
+}
+.bc-maya-panel[hidden]{display:none}
+.bc-maya-head{
+  display:flex;align-items:center;gap:11px;padding:14px 16px;
+  background:#211b18;color:#fcfaf8;
+}
+.bc-maya-head div{display:grid;flex:1;min-width:0}
+.bc-maya-head strong{font:700 1.05rem Georgia,"Times New Roman",serif;letter-spacing:.02em}
+.bc-maya-head small{color:#d7b676;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
+.bc-maya-close{
+  width:44px;height:44px;border:0;border-radius:50%;background:transparent;
+  color:#fcfaf8;font-size:1.5rem;line-height:1;cursor:pointer;
+}
+.bc-maya-messages{
+  display:flex;flex-direction:column;gap:9px;overflow-y:auto;
+  padding:16px;min-height:150px;background:#f7f1e8;
+}
+.bc-maya-bubble{
+  max-width:92%;padding:11px 13px;border-radius:15px;
+  font-size:.9rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.bc-maya-bubble.is-maya{background:#fff;border:1px solid #e4d8c8;align-self:flex-start;border-bottom-left-radius:5px}
+.bc-maya-bubble.is-person{background:#211b18;color:#fcfaf8;align-self:flex-end;border-bottom-right-radius:5px}
+.bc-maya-inline-link{color:#8a6428;font-weight:700;font-size:.88rem;text-decoration:underline}
+.bc-maya-chips{display:flex;flex-wrap:wrap;gap:7px;padding:12px 16px 2px;background:#f7f1e8}
+.bc-maya-chips button{
+  min-height:44px;padding:8px 12px;border:1px solid #cdb894;border-radius:999px;
+  background:#fff;color:#4a3a28;font-size:.8rem;cursor:pointer;text-align:left;
+}
+.bc-maya-chips button:hover{background:#f2e9df}
+.bc-maya-form{display:flex;gap:8px;padding:12px 16px 6px;background:#f7f1e8}
+.bc-maya-form input{
+  flex:1;min-width:0;min-height:48px;padding:11px 13px;
+  border:1px solid #d8cec4;border-radius:13px;background:#fff;color:#211b18;font:inherit;font-size:.9rem;
+}
+.bc-maya-form button{
+  min-height:48px;padding:11px 17px;border:0;border-radius:13px;
+  background:#b88a45;color:#fff;font-weight:700;cursor:pointer;
+}
+.bc-maya-form button:hover{background:#a37a3a}
+.bc-maya-note{margin:0;padding:6px 16px 10px;background:#f7f1e8;color:#756c66;font-size:.72rem;line-height:1.45}
+.bc-maya-actions{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#d8cec4;border-top:1px solid #d8cec4}
+.bc-maya-actions a{
+  display:flex;align-items:center;justify-content:center;min-height:50px;
+  background:#fff;color:#211b18;font-weight:700;font-size:.88rem;
+}
+.bc-maya-actions a:hover{background:#f2e9df}
+.bc-maya-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:560px){
+  .bc-maya-button{left:10px;bottom:10px}
+  .bc-maya-panel{left:10px;bottom:68px;width:calc(100vw - 20px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .bc-maya-button,.bc-maya-panel{transition:none!important;animation:none!important}
+}

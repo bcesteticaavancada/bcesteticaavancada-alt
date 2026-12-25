@@ -199,5 +199,7 @@ button{font:inherit}
 .drawer-nav .bc-drawer-submenu a{padding:10px 4px;font-size:11px}
 .drawer-nav a.bc-drawer-primary-action{color:var(--gold2);font-weight:700}
 .drawer-nav a.bc-drawer-secondary{font-size:11px;letter-spacing:.045em;opacity:.78}
+.drawer-nav .bc-drawer-secondary-row{display:flex;flex-wrap:wrap;gap:4px 18px;padding:14px 4px 2px}
+.drawer-nav .bc-drawer-secondary-row a{padding:6px 0;border-bottom:0;text-transform:none;letter-spacing:.02em}
 .drawer-nav .bc-drawer-group > summary:focus-visible,
 .drawer-nav a:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}

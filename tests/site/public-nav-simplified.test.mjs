@@ -24,14 +24,25 @@ function page(filename) {
   return { document, originalPaths };
 }
 
-test('menu público agrupa destinos sem remover páginas antigas', () => {
-  for (const route of ['index.html', 'agenda/index.html', 'protocolos/index.html', 'equipe/index.html']) {
+test('menu público tem 6 itens principais agrupados sem remover páginas antigas', () => {
+  for (const route of ['index.html', 'agenda/index.html', 'protocolos/index.html', 'equipe/index.html', 'resultados/index.html', 'campanhas/index.html']) {
     const { document, originalPaths } = page(route);
     const nav = document.querySelector('.drawer-nav');
     assert.equal(nav.dataset.bcSimplified, 'true', route);
     assert.equal(nav.querySelectorAll('.bc-drawer-group').length, 2, route);
     const titles = [...nav.querySelectorAll('.bc-drawer-group > summary')].map(el => el.textContent);
-    assert.deepEqual(titles, ['Tratamentos', 'Equipe e Clínica'], route);
+    assert.deepEqual(titles, ['Tratamentos', 'A BC'], route);
+    const mainLabels = [...nav.children]
+      .filter(el => !el.classList.contains('bc-drawer-secondary-row'))
+      .map(el => el.tagName === 'DETAILS' ? el.querySelector('summary').textContent : el.textContent.trim());
+    assert.deepEqual(mainLabels, ['Início', 'Campanhas', 'Tratamentos', 'A BC', 'Agendar', 'Contato'], route);
+    const treatmentPaths = [...nav.querySelectorAll('.bc-drawer-group')[0].querySelectorAll('a')]
+      .map(a => new URL(a.href).pathname);
+    assert.ok(treatmentPaths.some(path => path.endsWith('/resultados/')), 'Resultados fora de Tratamentos em ' + route);
+    const secondaryLabels = [...nav.querySelectorAll('.bc-drawer-secondary-row a')].map(a => a.textContent.trim());
+    assert.ok(secondaryLabels.includes('Pré-anamnese'), route);
+    assert.ok(secondaryLabels.includes('Login BC Gestão'), route);
+    assert.ok(secondaryLabels.includes('Instalar app'), route);
     const newPaths = [...nav.querySelectorAll('a[href]')].map(a => new URL(a.href).pathname);
     for (const original of originalPaths) assert.ok(newPaths.includes(original), original + ' desapareceu em ' + route);
     assert.equal(newPaths.filter(path => path.endsWith('/agenda/')).length, 1, route);
