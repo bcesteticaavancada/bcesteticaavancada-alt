@@ -114,3 +114,30 @@ test('painel mostra log mascarado e escapa conteúdo', async () => {
   assert.match(html, /•••••-5642/);
   assert.doesNotMatch(html, /<b>Mel<\/b>/);
 });
+
+test('reserva pública tem aceite opcional desmarcado e grava o opt-in', () => {
+  for (const page of ['../../index.html', '../../agenda/index.html']) {
+    const html = readFileSync(new URL(page, import.meta.url), 'utf8');
+    const match = html.match(/<input type="checkbox" name="whatsappOptIn"[^>]*>/);
+    assert.ok(match, page);
+    assert.doesNotMatch(match[0], /checked|required/);
+    assert.match(html, /confirmação e o lembrete deste agendamento para o meu WhatsApp/);
+    assert.match(html, /sem propaganda/);
+    assert.match(html, /PARAR/);
+  }
+  const main = readFileSync(new URL('../../agenda/js/main.js', import.meta.url), 'utf8');
+  assert.match(main, /whatsappOptIn: form\.querySelector\('\[name="whatsappOptIn"\]'\)\?\.checked === true/);
+  const api = readFileSync(new URL('../../agenda/js/api.js', import.meta.url), 'utf8');
+  assert.match(api, /whatsappOptIn:whatsappOptIn===true/);
+  // Migration grava o aceite no insert do agendamento, com quando aceitou,
+  // e sem aceite grava false explícito sem bloquear a reserva.
+  assert.match(migration, /p_whatsapp_opt_in boolean default false/);
+  assert.match(migration, /whatsapp_notice_opt_in,whatsapp_notice_opt_in_at/);
+  assert.match(migration, /coalesce\(p_whatsapp_opt_in,false\),\s*case when p_whatsapp_opt_in then now\(\) end/);
+  assert.match(migration, /bc_public_agenda_book_v2[\s\S]*p_whatsapp_opt_in/);
+  const edge = readFileSync(
+    new URL('../../supabase/functions/public-agenda/index.ts', import.meta.url), 'utf8');
+  assert.match(edge, /p_whatsapp_opt_in:payload\.whatsappOptIn/);
+  // Deploy fora de ordem não bloqueia a reserva: tenta sem o argumento novo.
+  assert.match(edge, /PGRST202/);
+});

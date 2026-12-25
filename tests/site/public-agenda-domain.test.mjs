@@ -52,7 +52,7 @@ test('DTO sanitizado mantém somente campos públicos permitidos', () => {
   });
   assert.deepEqual(result, {
     action:'book', procedureId:'11111111-1111-4111-8111-111111111111', professionalId:'22222222-2222-4222-8222-222222222222',
-    date:'2026-10-20', time:'14:30', name:'Ana Teste', phone:'31999990000', website:'',
+    date:'2026-10-20', time:'14:30', name:'Ana Teste', phone:'31999990000', website:'', whatsappOptIn:false,
   });
   for (const forbidden of ['cliente_id','internal_note','reason','observacao_administrativa','created_by']) assert.equal(forbidden in result, false);
 });
@@ -61,4 +61,14 @@ test('ações de leitura são reduzidas ao DTO mínimo de cada contrato', () => 
   assert.deepEqual(sanitizePublicAgendaPayload({ action:'catalog', junk:'x' }), { action:'catalog' });
   assert.deepEqual(sanitizePublicAgendaPayload({ action:'professionals', procedureId:'11111111-1111-4111-8111-111111111111', junk:'x' }), { action:'professionals', procedureId:'11111111-1111-4111-8111-111111111111' });
   assert.deepEqual(sanitizePublicAgendaPayload({ action:'month', procedureId:'11111111-1111-4111-8111-111111111111', professionalId:'22222222-2222-4222-8222-222222222222', month:'2026-10', junk:'x' }), { action:'month', procedureId:'11111111-1111-4111-8111-111111111111', professionalId:'22222222-2222-4222-8222-222222222222', month:'2026-10' });
+});
+
+test('aceite de avisos WhatsApp é opcional e só o true conta', () => {
+  const base = { action:'book', procedureId:'11111111-1111-4111-8111-111111111111', professionalId:'22222222-2222-4222-8222-222222222222',
+    date:'2026-10-20', time:'14:30', name:'Ana Teste', phone:'31999990000', website:'' };
+  assert.equal(sanitizePublicAgendaPayload({ ...base, whatsappOptIn:true }).whatsappOptIn, true);
+  // Sem aceite (ou valor estranho) a reserva segue, só sem avisos.
+  for (const value of [undefined, false, 'true', 1, null]) {
+    assert.equal(sanitizePublicAgendaPayload({ ...base, whatsappOptIn:value }).whatsappOptIn, false);
+  }
 });

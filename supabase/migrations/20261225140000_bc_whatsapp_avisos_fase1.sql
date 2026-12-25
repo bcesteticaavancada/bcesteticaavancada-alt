@@ -634,3 +634,107 @@ revoke all on function private.bc_whatsapp_enqueue_appointment(uuid,text),
   private.bc_whatsapp_client_phone(public.agendamentos),
   private.bc_whatsapp_client_opted_in(public.agendamentos,text)
   from public,anon,authenticated;
+
+-- Aceite na reserva pública: a caixinha opcional da agenda grava o opt-in
+-- no próprio agendamento, já no insert, para o gatilho acima enxergar o
+-- aceite ao enfileirar confirmação e lembrete. Sem aceite, grava false
+-- explícito (nenhum aviso à cliente) e a reserva segue normalmente.
+-- O parâmetro novo tem default false: chamadas antigas continuam válidas.
+drop function if exists public.bc_public_agenda_book(text,text,uuid,uuid,timestamptz,text);
+create or replace function public.bc_public_agenda_book(
+  p_name text,
+  p_phone text,
+  p_professional_user_id uuid,
+  p_procedimento_id uuid,
+  p_inicio timestamptz,
+  p_origin_hash text,
+  p_whatsapp_opt_in boolean default false
+)
+returns jsonb language plpgsql security definer set search_path=''
+as $fn$
+declare
+  v_name text:=nullif(trim(p_name),'');
+  v_phone text:=nullif(trim(p_phone),'');
+  v_phone_normalized text:=regexp_replace(coalesce(p_phone,''),'[^0-9]','','g');
+  v_end timestamptz;
+  v_id uuid;
+  v_attempts integer;
+begin
+  if v_name is null or char_length(v_name)<2 or char_length(v_name)>160 then raise exception 'Nome inválido.' using errcode='22023'; end if;
+  if char_length(v_phone_normalized)<10 or char_length(v_phone_normalized)>13 then raise exception 'WhatsApp inválido.' using errcode='22023'; end if;
+  if p_origin_hash is null or char_length(p_origin_hash)<32 then raise exception 'Origem inválida.' using errcode='22023'; end if;
+
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('bc-public-rate:'||p_origin_hash,42));
+  -- Limite inicial: 10 tentativas de confirmação por 10 minutos por origem hash.
+  select count(*)::integer into v_attempts
+    from private.public_booking_rate_limits r
+   where r.origin_hash=p_origin_hash
+     and r.attempted_at>=now()-interval '10 minutes';
+  if v_attempts>=10 then return jsonb_build_object('error_code','53300','error','rate_limit_exceeded'); end if;
+  insert into private.public_booking_rate_limits(origin_hash) values(p_origin_hash);
+
+  -- O sub-bloco preserva a tentativa quando o slot é recusado.
+  begin
+  v_end:=private.bc_schedule_assert_public_slot(p_professional_user_id,p_procedimento_id,p_inicio);
+  insert into public.agendamentos(
+    cliente_id,colaboradora_user_id,procedimento_id,inicio,fim,status,created_by,origem,booking_channel,
+    public_booking_name,public_booking_phone,public_booking_phone_normalized,
+    whatsapp_notice_opt_in,whatsapp_notice_opt_in_at
+  ) values(
+    null,p_professional_user_id,p_procedimento_id,p_inicio,v_end,'agendado',null,'agenda','site',
+    v_name,v_phone,v_phone_normalized,
+    coalesce(p_whatsapp_opt_in,false),
+    case when p_whatsapp_opt_in then now() end
+  ) returning id into v_id;
+  exception when exclusion_violation or invalid_parameter_value then
+    return jsonb_build_object('error_code',sqlstate,'error',sqlerrm);
+  end;
+  return jsonb_build_object('appointment_id',v_id,'start_at',p_inicio,'end_at',v_end);
+end;$fn$;
+revoke all on function public.bc_public_agenda_book(text,text,uuid,uuid,timestamptz,text,boolean)
+  from public,anon,authenticated;
+grant execute on function public.bc_public_agenda_book(text,text,uuid,uuid,timestamptz,text,boolean)
+  to service_role;
+
+drop function if exists private.bc_public_agenda_book_v2_impl(uuid,text,text,uuid,uuid,timestamptz,text);
+drop function if exists public.bc_public_agenda_book_v2(uuid,text,text,uuid,uuid,timestamptz,text);
+create or replace function private.bc_public_agenda_book_v2_impl(
+  p_request_key uuid,p_name text,p_phone text,p_professional_user_id uuid,p_procedimento_id uuid,p_inicio timestamptz,p_origin_hash text,
+  p_whatsapp_opt_in boolean default false
+) returns jsonb language plpgsql security definer set search_path='' as $fn$
+declare fingerprint text; previous private.public_booking_requests%rowtype; result jsonb; current_booking public.agendamentos%rowtype;
+begin
+  if p_request_key is null then raise exception 'Tentativa inválida.' using errcode='22023'; end if;
+  fingerprint:=encode(extensions.digest(convert_to(jsonb_build_array(
+    regexp_replace(trim(p_name),'\s+',' ','g'),regexp_replace(coalesce(p_phone,''),'[^0-9]','','g'),
+    p_professional_user_id,p_procedimento_id,p_inicio,coalesce(p_whatsapp_opt_in,false))::text,'UTF8'),'sha256'),'hex');
+  perform pg_advisory_xact_lock(hashtextextended('bc-booking-request:'||p_request_key::text,61));
+  select * into previous from private.public_booking_requests where request_key=p_request_key;
+  if found then
+    if previous.payload_hash is distinct from fingerprint then raise exception 'request_key_mismatch' using errcode='23505'; end if;
+    select * into current_booking from public.agendamentos where id=previous.appointment_id;
+    if not found or current_booking.status in ('cancelado','faltou')
+      or current_booking.inicio is distinct from p_inicio
+      or current_booking.fim is distinct from (previous.confirmation->>'end_at')::timestamptz
+      or current_booking.procedimento_id is distinct from p_procedimento_id
+      or current_booking.colaboradora_user_id is distinct from p_professional_user_id then raise exception 'request_booking_changed' using errcode='55000'; end if;
+    return previous.confirmation;
+  end if;
+  result:=public.bc_public_agenda_book(p_name,p_phone,p_professional_user_id,p_procedimento_id,p_inicio,p_origin_hash,coalesce(p_whatsapp_opt_in,false));
+  if result ? 'error_code' then return result; end if;
+  result:=result||jsonb_build_object('professional_id',p_professional_user_id,'procedure_id',p_procedimento_id,'procedure_name',(select nome from public.procedimentos where id=p_procedimento_id),
+    'professional_name',(select display_name from public.staff_profiles where user_id=p_professional_user_id));
+  insert into private.public_booking_requests(request_key,payload_hash,appointment_id,confirmation)
+  values(p_request_key,fingerprint,(result->>'appointment_id')::uuid,result);
+  return result;
+end; $fn$;
+create or replace function public.bc_public_agenda_book_v2(
+  p_request_key uuid,p_name text,p_phone text,p_professional_user_id uuid,p_procedimento_id uuid,p_inicio timestamptz,p_origin_hash text,
+  p_whatsapp_opt_in boolean default false
+) returns jsonb language sql security invoker set search_path='' as $fn$ select private.bc_public_agenda_book_v2_impl($1,$2,$3,$4,$5,$6,$7,$8); $fn$;
+revoke all on function private.bc_public_agenda_book_v2_impl(uuid,text,text,uuid,uuid,timestamptz,text,boolean),
+  public.bc_public_agenda_book_v2(uuid,text,text,uuid,uuid,timestamptz,text,boolean)
+  from public,anon,authenticated;
+grant execute on function private.bc_public_agenda_book_v2_impl(uuid,text,text,uuid,uuid,timestamptz,text,boolean),
+  public.bc_public_agenda_book_v2(uuid,text,text,uuid,uuid,timestamptz,text,boolean)
+  to service_role;

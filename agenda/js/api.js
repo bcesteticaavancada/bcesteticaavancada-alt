@@ -82,8 +82,8 @@ export function createPublicAgendaApi({ endpoint = PUBLIC_AGENDA_FUNCTION_URL, f
     async getSlots({ procedureId, professionalId, date }) {
       return post({ action: 'slots', procedureId, professionalId, date });
     },
-    async book({ procedureId, professionalId, date, time, name, phone, website = '' }) {
-      const payload={action:'book',procedureId,professionalId,date,time,name:name.trim().replace(/\s+/g,' '),phone:String(phone).replace(/\D/g,''),website};
+    async book({ procedureId, professionalId, date, time, name, phone, website = '', whatsappOptIn = false }) {
+      const payload={action:'book',procedureId,professionalId,date,time,name:name.trim().replace(/\s+/g,' '),phone:String(phone).replace(/\D/g,''),website,whatsappOptIn:whatsappOptIn===true};
       const key=await requestKey(payload);lastRequest.pending=true;persist();
       try {const result=await post({...payload,requestKey:key});if(!result?.booking?.id)throw new PublicAgendaError('A confirmação não chegou. Recupere sua tentativa anterior.',0);lastRequest.pending=false;persist();return result;}
       catch(error){if(error.status>0 && error.status<500){lastRequest.pending=false;persist();}throw error;}
