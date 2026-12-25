@@ -55,6 +55,11 @@ test('vínculo só confirma sozinho com e-mail do cadastro e telefone batendo', 
   assert.match(sql, /bc_chat_approve_client_link_impl[\s\S]*somente a administração aprova vínculo/);
 });
 
+test('vínculo revogado não bloqueia a cliente legítima', () => {
+  assert.match(sql, /create unique index if not exists bc_client_auth_links_cliente_ativo_unico\s+on public\.bc_client_auth_links \(cliente_id\)\s+where status in \('pendente', 'confirmado'\)/);
+  assert.doesNotMatch(sql, /cliente_id uuid not null unique references public\.clientes/);
+});
+
 test('idempotência devolve a mensagem original sem duplicar', () => {
   assert.match(sql, /select \* into v_msg from public\.bc_chat_messages\s+where sender_user_id = v_uid and client_msg_id = trim\(p_client_msg_id\)/);
   assert.match(sql, /'duplicada', true/);

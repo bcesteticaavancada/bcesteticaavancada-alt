@@ -14,7 +14,7 @@ create schema if not exists private;
 -- Vínculo mínimo auth.users <-> clientes (não duplica a área da cliente).
 create table if not exists public.bc_client_auth_links (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  cliente_id uuid not null unique references public.clientes(id) on delete cascade,
+  cliente_id uuid not null references public.clientes(id) on delete cascade,
   status text not null default 'pendente' check (status in ('pendente', 'confirmado', 'revogado')),
   metodo text check (metodo in ('email_telefone', 'aprovacao_admin')),
   requested_at timestamptz not null default now(),
@@ -23,6 +23,12 @@ create table if not exists public.bc_client_auth_links (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Um vínculo ativo por cliente; revogado não bloqueia a cliente legítima
+-- de reivindicar o próprio cadastro depois.
+create unique index if not exists bc_client_auth_links_cliente_ativo_unico
+  on public.bc_client_auth_links (cliente_id)
+  where status in ('pendente', 'confirmado');
 
 create table if not exists public.bc_chat_conversations (
   id uuid primary key default gen_random_uuid(),
