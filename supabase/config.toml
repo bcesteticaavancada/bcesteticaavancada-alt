@@ -30,3 +30,11 @@ verify_jwt = false
 # O worker usa segredo privado do agendador validado por RPC service_role.
 [functions.return-reminders]
 verify_jwt = false
+
+# Worker de WhatsApp autentica pelo segredo do agendador; webhook da Kapso
+# autentica pela assinatura HMAC. Ambos inertes sem segredos configurados.
+[functions.whatsapp-worker]
+verify_jwt = false
+
+[functions.whatsapp-webhook]
+verify_jwt = false
