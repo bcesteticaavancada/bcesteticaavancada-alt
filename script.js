@@ -40,7 +40,8 @@ if(!isMobileBeta){
   ensureBCInstallMenuLink();
 }
 
-/* Menu público compacto: mantém os destinos antigos, sem alterar conteúdo ou URLs. */
+/* Menu público enxugado: 6 itens principais agrupados, sem remover páginas ou URLs.
+   Pré-anamnese, login da gestão e instalar app ficam como links secundários discretos. */
 function simplifyPublicDrawer(){
   if(!drawer)return;
   const nav=drawer.querySelector(".drawer-nav");
@@ -60,12 +61,11 @@ function simplifyPublicDrawer(){
     campaigns.textContent="Campanhas";
     campaigns.dataset.bcCampaignsLink="true";
   }
-  const results=bySlug("resultados");
-  const treatments=["protocolos","procedimentos","valores"].map(bySlug).filter(Boolean);
-  const clinic=["equipe","clinica","mel","ambiente"].map(bySlug).filter(Boolean);
-  if(!home||!contact||!results||!treatments.length||!clinic.length)return;
+  const treatments=["protocolos","procedimentos","resultados","valores"].map(bySlug).filter(Boolean);
+  const clinic=["clinica","equipe","mel","ambiente"].map(bySlug).filter(Boolean);
+  if(!home||!contact||!treatments.length||!clinic.length)return;
 
-  const used=new Set([home,contact,campaigns,results,...treatments,...clinic]);
+  const used=new Set([home,contact,campaigns,...treatments,...clinic]);
   const activePath=window.location.pathname.replace(/\/index\.html$/,"").replace(/\/+$/,"");
   const campaignsPath=new URL(campaigns.href).pathname.replace(/\/+$/,"");
   if(activePath===campaignsPath||activePath.startsWith(campaignsPath+"/")){
@@ -96,14 +96,19 @@ function simplifyPublicDrawer(){
   used.add(agendar);
 
   const pre=bySlug("agendamento");
-  if(pre)pre.textContent="Pré-anamnese";
+  if(pre){pre.textContent="Pré-anamnese";pre.hash="preAnamneseForm";}
   const login=links.find(link=>link.dataset.bcGestaoLink==="true");
   if(login)login.textContent="Login BC Gestão";
   const install=links.find(link=>link.dataset.bcInstallLink==="true");
   const secondary=[pre,login,install,...links.filter(link=>!used.has(link)&&link!==pre&&link!==login&&link!==install)]
     .filter(Boolean);
-  nav.replaceChildren(home,campaigns,group("Tratamentos",treatments),results,group("Equipe e Clínica",clinic),agendar,contact);
-  secondary.forEach(link=>{link.classList.add("bc-drawer-secondary");nav.appendChild(link);});
+  nav.replaceChildren(home,campaigns,group("Tratamentos",treatments),group("A BC",clinic),agendar,contact);
+  if(secondary.length){
+    const row=document.createElement("div");
+    row.className="bc-drawer-secondary-row";
+    secondary.forEach(link=>{link.classList.add("bc-drawer-secondary");row.appendChild(link);});
+    nav.appendChild(row);
+  }
   nav.dataset.bcSimplified="true";
 }
 simplifyPublicDrawer();
@@ -115,7 +120,11 @@ function setMenu(open){
   overlay.classList.toggle("is-open",open);
   toggle.setAttribute("aria-expanded",String(open));
   toggle.setAttribute("aria-label",open?"Fechar menu":"Abrir menu");
+  const wasOpen=drawer.getAttribute("aria-hidden")==="false";
+  drawer.inert=!open;
   drawer.setAttribute("aria-hidden",String(!open));
+  if(open)closeButton?.focus?.();
+  else if(wasOpen)toggle.focus?.();
   overlay.setAttribute("aria-hidden",String(!open));
   document.body.classList.toggle("menu-open",open);
 }
@@ -134,7 +143,14 @@ if(drawer){
   });
 }
 document.addEventListener("keydown",function(event){
+  if(!drawer?.classList.contains("is-open"))return;
   if(event.key==="Escape")closeMenu();
+  if(event.key==="Tab"){
+    const targets=Array.from(drawer.querySelectorAll("a[href],button,summary")).filter(el=>el.getClientRects().length);
+    const first=targets[0],last=targets.at(-1);
+    if(event.shiftKey && document.activeElement===first){event.preventDefault();last.focus();}
+    else if(!event.shiftKey && document.activeElement===last){event.preventDefault();first.focus();}
+  }
 });
 
 const currentPath=window.location.pathname.replace(/index\.html$/,"");
@@ -164,72 +180,8 @@ function ensureBCFooter(){
     else document.body.appendChild(footer);
   }
   footer.setAttribute("aria-label","Informações e contato da BC Estética Avançada");
-  footer.innerHTML="\n<footer class=\"site-footer-bc\" aria-label=\"Informações e contato da BC Estética Avançada\">\n  <div class=\"bc-footer-grid\">\n    <section>\n      <span class=\"bc-footer-kicker\">BC Estética Avançada</span>\n      <h2 class=\"bc-footer-title\">Menos achismo. Mais ciência.</h2>\n      <p class=\"bc-footer-copy\">Avaliação individualizada, planejamento e uma experiência de cuidado pensada para cada pessoa.</p>\n      <div class=\"bc-footer-actions\">\n        <a class=\"bc-footer-action wa\" href=\"https://wa.me/5531995184110\" target=\"_blank\" rel=\"noopener\" aria-label=\"Falar com a BC Estética pelo WhatsApp\">\n          <span aria-hidden=\"true\">◉</span> WhatsApp\n        </a>\n        <a class=\"bc-footer-action\" href=\"https://bcesteticaavancada.github.io/bcesteticaavancada-alt/agendamento/\">\n          Faça sua Anamnese <span>(Pré-avaliação)</span>\n        </a>\n      </div>\n    </section>\n\n    <section>\n      <span class=\"bc-footer-label\">Onde estamos</span>\n      <p class=\"bc-footer-address\">Rua Gávea, 358 — Loja 02 — 2º andar<br>Nova Suissa, Belo Horizonte — MG</p>\n      <div style=\"height:18px\"></div>\n      <span class=\"bc-footer-label\">Contato</span>\n      <div class=\"bc-footer-contact\">\n        <a href=\"tel:+5531995184110\">(31) 99518-4110</a>\n        <a href=\"mailto:bcesteticaav@gmail.com\">bcesteticaav@gmail.com</a>\n      </div>\n    </section>\n\n    <section>\n      <span class=\"bc-footer-label\">Localização</span>\n      <div class=\"bc-footer-map\">\n        <iframe\n          title=\"Mapa da localização da BC Estética Avançada\"\n          src=\"https://www.google.com/maps?q=Rua%20G%C3%A1vea%2C%20358%2C%20Loja%2002%2C%202%C2%BA%20andar%2C%20Nova%20Suissa%2C%20Belo%20Horizonte%2C%20MG&output=embed\"\n          loading=\"lazy\"\n          referrerpolicy=\"no-referrer-when-downgrade\"\n          allowfullscreen>\n        </iframe>\n        <a class=\"bc-footer-map-link\" href=\"https://share.google/eh2hDmG6O5gNHK10i\" target=\"_blank\" rel=\"noopener\">\n          Abrir no Google Maps\n        </a>\n      </div>\n    </section>\n  </div>\n  <div class=\"bc-footer-bottom\">\n    <span>BC Estética Avançada • Belo Horizonte — MG</span>\n    <span>Atendimento: segunda a sábado, 09h às 19h, com intervalo das 12h às 13h</span>\n  </div>\n</footer>";
+  footer.innerHTML="\n<footer class=\"site-footer-bc\" aria-label=\"Informações e contato da BC Estética Avançada\">\n  <div class=\"bc-footer-grid\">\n    <section>\n      <span class=\"bc-footer-kicker\">BC Estética Avançada</span>\n      <h2 class=\"bc-footer-title\">Menos achismo. Mais ciência.</h2>\n      <p class=\"bc-footer-copy\">Avaliação individualizada, planejamento e uma experiência de cuidado pensada para cada pessoa.</p>\n      <div class=\"bc-footer-actions\">\n        <a class=\"bc-footer-action wa\" href=\"https://wa.me/5531995184110\" target=\"_blank\" rel=\"noopener\" aria-label=\"Falar com a BC Estética pelo WhatsApp\">\n          <span aria-hidden=\"true\">◉</span> WhatsApp\n        </a>\n        <a class=\"bc-footer-action\" href=\"https://www.bcesteticaavancada.com.br/agendamento/#preAnamneseForm\">\n          Faça sua Anamnese <span>(Pré-avaliação)</span>\n        </a>\n      </div>\n    </section>\n\n    <section>\n      <span class=\"bc-footer-label\">Onde estamos</span>\n      <p class=\"bc-footer-address\">Rua Gávea, 358 — Loja 02 — 2º andar<br>Nova Suissa, Belo Horizonte — MG</p>\n      <div style=\"height:18px\"></div>\n      <span class=\"bc-footer-label\">Contato</span>\n      <div class=\"bc-footer-contact\">\n        <a href=\"tel:+5531995184110\">(31) 99518-4110</a>\n        <a href=\"mailto:bcesteticaav@gmail.com\">bcesteticaav@gmail.com</a>\n      </div>\n    </section>\n\n    <section>\n      <span class=\"bc-footer-label\">Localização</span>\n      <div class=\"bc-footer-map\">\n        <iframe\n          title=\"Mapa da localização da BC Estética Avançada\"\n          src=\"https://www.google.com/maps?q=Rua%20G%C3%A1vea%2C%20358%2C%20Loja%2002%2C%202%C2%BA%20andar%2C%20Nova%20Suissa%2C%20Belo%20Horizonte%2C%20MG&output=embed\"\n          loading=\"lazy\"\n          referrerpolicy=\"no-referrer-when-downgrade\"\n          allowfullscreen>\n        </iframe>\n        <a class=\"bc-footer-map-link\" href=\"https://share.google/eh2hDmG6O5gNHK10i\" target=\"_blank\" rel=\"noopener\">\n          Abrir no Google Maps\n        </a>\n      </div>\n    </section>\n  </div>\n  <div class=\"bc-footer-bottom\">\n    <span>BC Estética Avançada • Belo Horizonte — MG</span>\n    <span>Atendimento: segunda a sábado, 09h às 19h, com intervalo das 12h às 13h</span>\n  </div>\n</footer>";
 }
 ensureBCFooter();
-
-function installInnerPageHeaderOffset(){
-  if(document.querySelector(".home-editorial"))return;
-  if(document.getElementById("bc-inner-header-left-offset"))return;
-
-  const style=document.createElement("style");
-  style.id="bc-inner-header-left-offset";
-  style.textContent=`
-.site-header .header-inner{
-  transform:translateX(-10vw)!important;
-}`;
-  document.head.appendChild(style);
-}
-installInnerPageHeaderOffset();
-
-function installHomeHeroFullBleedFix(){
-  if(!document.querySelector(".home-editorial"))return;
-  if(document.getElementById("bc-home-hero-fullbleed-fix"))return;
-
-  const style=document.createElement("style");
-  style.id="bc-home-hero-fullbleed-fix";
-  style.textContent=`
-@media(max-width:700px){
-  .site-header .header-inner{
-    transform:translateX(-5vw)!important;
-  }
-  .home-hero .hero-team-wrap{
-    position:absolute!important;
-    inset:0!important;
-    width:100%!important;
-    height:100%!important;
-    min-height:0!important;
-    margin:0!important;
-    transform:none!important;
-    overflow:hidden!important;
-  }
-  .home-hero .hero-team-image{
-    position:absolute!important;
-    top:10%!important;
-    left:0!important;
-    right:0!important;
-    bottom:auto!important;
-    width:100%!important;
-    height:80%!important;
-    max-width:none!important;
-    margin:0!important;
-    object-fit:cover!important;
-    object-position:74% center!important;
-    transform:none!important;
-    filter:brightness(1.08) contrast(1.03) saturate(1.02)!important;
-  }
-  .home-hero::before{
-    background:
-      linear-gradient(90deg,rgba(6,4,3,.32) 0%,rgba(9,6,4,.20) 31%,rgba(10,7,5,.10) 52%,rgba(10,7,5,.02) 80%),
-      linear-gradient(180deg,rgba(255,229,185,.015),transparent 42%,rgba(0,0,0,.05))!important;
-  }
-  .home-hero .hero-actions,
-  .home-hero .hero-treatment-link{
-    transform:translateY(15vh)!important;
-  }
-}`;
-  document.head.appendChild(style);
-}
-installHomeHeroFullBleedFix();
 
 window.BCMenuReady=true;

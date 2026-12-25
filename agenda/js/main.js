@@ -13,6 +13,8 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
   const find = selector => root.querySelector(selector);
   const view = root.defaultView || globalThis.window;
   const wideViewport = view?.matchMedia?.('(min-width: 1100px)');
+  const serviceFilter = find('[data-service-filter]');
+  const confirmationFields = root.querySelectorAll('.agenda-contact-grid, .agenda-privacy, .agenda-confirm-bar');
   const procedureSelect = find('[data-procedure]');
   const professionalSelect = find('[data-professional]');
   const calendarRoot = find('[data-calendar]');
@@ -23,7 +25,7 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
   const success = find('[data-booking-success]');
   if (!procedureSelect || !professionalSelect || !calendarRoot || !slotsRoot || !form || !submitButton || !panel) return null;
   const bounds = publicMonthBounds(today);
-  const state = { procedures: [], professionals: [], selectedProcedure: null, selectedProfessional: null, selectedDate: null, selectedSlot: null, month: bounds.min, days: [], submitting: false, loadingMonth: false, loadingDetails: false, uncertain:false };
+  const state = { procedures: [], professionals: [], filterProcedure: null, preferredProfessional: null, selectedProcedure: null, selectedProfessional: null, selectedDate: null, selectedSlot: null, month: bounds.min, days: [], submitting: false, loadingMonth: false, loadingDetails: false, uncertain:false };
   let monthGeneration = 0, detailsGeneration = 0, catalogLoading = false, catalogError = '';
   let slotMap = new Map();
   const message = error => error instanceof Error ? error.message : 'Não foi possível carregar. Tente novamente.';
@@ -36,8 +38,14 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
     find('[data-month-next]').disabled = state.submitting || state.month >= bounds.max;
     find('[data-month-today]').disabled = state.submitting || state.month === bounds.min;
     find('[data-month-label]').textContent = monthLabel(state.month);
-    procedureSelect.disabled = state.submitting || catalogLoading || !state.selectedDate || !state.procedures.length;
+    if (serviceFilter) serviceFilter.disabled = state.submitting || state.uncertain || catalogLoading || !state.procedures.length;
+    procedureSelect.disabled = state.submitting || Boolean(state.filterProcedure) || catalogLoading || !state.selectedDate || !state.procedures.length;
     professionalSelect.disabled = state.submitting || state.loadingDetails || !state.professionals.length;
+    // Não ocultar o campo focado se o horário expirar durante a digitação.
+    const contact = find('.agenda-contact-grid');
+    confirmationFields.forEach(node => {
+      node.hidden = !state.selectedSlot && !(node === contact && contact.contains(root.activeElement));
+    });
     submitButton.disabled = state.submitting || !state.selectedSlot;
     const confirmationLabel = demo ? 'Confirmar reserva de teste ↗' : 'Confirmar agendamento ↗';
     submitButton.textContent = state.submitting ? 'Confirmando...' : confirmationLabel;
@@ -50,6 +58,43 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
     renderPublicCalendar({ root: calendarRoot, month: state.month, days: state.days, selectedDate: state.selectedDate, today, busy: state.loadingMonth || state.submitting, onSelect: selectDate });
     syncControls();
   }
+  function updateCalendarStatus() {
+    const available = state.days.some(day => day.available === true && day.date >= today);
+    const text = available ? 'Escolha um dia disponível para ver os horários.' : 'Nenhum horário disponível neste mês. Consulte outro mês.';
+    const status = find('[data-calendar-status]');
+    if (status.textContent !== text) status.textContent = text;
+  }
+  function focusCalendarDate(date) {
+    const buttons = Array.from(calendarRoot.querySelectorAll('[data-date]:not([disabled])'));
+    const current = buttons.find(button => button.dataset.date === date);
+    if (current) {
+      current.focus({ preventScroll: true });
+      return;
+    }
+    // Mover apenas o foco. A escolha de um novo dia continua sendo da pessoa.
+    const alternative = buttons.find(button => button.dataset.date > date) || buttons.at(-1);
+    if (alternative) {
+      find('[data-calendar-status]').textContent = `Não há mais horários em ${formatDate(date)}. Escolha outro dia.`;
+      alternative.focus();
+    } else {
+      updateCalendarStatus();
+      const next = find('[data-month-next]');
+      (next.disabled ? find('[data-month-prev]') : next).focus();
+    }
+  }
+  function refreshCalendarDays(days) {
+    const unchanged = days.length === state.days.length && days.every((day, i) =>
+      day.date === state.days[i].date && day.available === state.days[i].available);
+    const retry = find('[data-calendar-retry]');
+    if (unchanged && retry.hidden) return;
+    // Ler o foco depois da consulta, pois ele pode ter mudado enquanto a rede respondia.
+    const focusedDate = calendarRoot.contains(root.activeElement) && root.activeElement?.dataset?.date;
+    state.days = days;
+    retry.hidden = true;
+    updateCalendarStatus();
+    renderCalendar();
+    if (focusedDate) focusCalendarDate(focusedDate);
+  }
   function closePanel() {
     if (panel.open) panel.close();
     root.body?.classList.remove('agenda-dialog-open');
@@ -59,7 +104,7 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
     if (panel.open) return;
     root.body?.classList.remove('agenda-dialog-open');
     find('[data-booking-placeholder]').hidden = false;
-    if (state.selectedDate) find(`[data-date="${state.selectedDate}"]`)?.focus();
+    if (state.selectedDate?.startsWith(`${state.month}-`)) focusCalendarDate(state.selectedDate);
   });
   panel.addEventListener('cancel', event => { if (state.submitting) event.preventDefault(); });
   find('[data-booking-close]').addEventListener('click', () => { if (!state.submitting) closePanel(); });
@@ -80,7 +125,8 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
   });
   function resetDetails() {
     detailsGeneration++;state.uncertain=false;
-    state.selectedProcedure = null;
+    state.selectedProcedure = state.filterProcedure;
+    state.preferredProfessional = null;
     state.selectedProfessional = null;
     state.selectedSlot = null;
     state.professionals = [];
@@ -88,7 +134,6 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
     slotMap = new Map();
     professionalSelect.innerHTML = '<option value="">Escolha o procedimento</option>';
     slotsRoot.innerHTML = '<p class="agenda-empty">Escolha o procedimento para ver as profissionais e os horários deste dia.</p>';
-    find('[data-duration]').textContent = '';
     find('[data-booking-summary]').hidden = true;
     find('[data-details-retry]').hidden = true;
     form.hidden = false;
@@ -98,7 +143,18 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
     populateProcedures();
   }
   function populateProcedures() {
-    procedureSelect.innerHTML = '<option value="">Selecione o procedimento</option>' + state.procedures.map(item => `<option value="${escapeText(item.id)}">${escapeText(item.name)}</option>`).join('');
+    const options = state.procedures.map(item => {
+      const duration = item.durationMinutes > 0 ? ' · ' + item.durationMinutes + ' min' : '';
+      return '<option value="' + escapeText(item.id) + '">' + escapeText(item.name + duration) + '</option>';
+    }).join('');
+    procedureSelect.innerHTML = '<option value="">Selecione o procedimento</option>' + options;
+    if (serviceFilter && catalogLoading) {
+      serviceFilter.innerHTML = '<option value="">Todos os atendimentos</option>' + options;
+    }
+    if (state.filterProcedure) {
+      const option = Array.from(procedureSelect.options).find(item => item.value === state.filterProcedure);
+      if (option) option.selected = true;
+    }
     syncControls();
   }
   async function loadCatalog() {
@@ -115,7 +171,36 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
     } catch (error) {
       catalogError = message(error); announce(catalogError, 'error');
       find('[data-details-retry]').hidden = false;
-    } finally { catalogLoading = false; syncControls(); }
+    } finally {
+      catalogLoading = false;
+      const status = find('[data-filter-status]');
+      if (status) {
+        status.hidden = !catalogError;
+        status.textContent = catalogError;
+        find('[data-filter-retry]').hidden = !catalogError;
+      }
+      syncControls();
+    }
+  }
+  async function calendarOverview(month) {
+    const procedureId = state.filterProcedure;
+    if (!procedureId) return api.getOverview({ month });
+    const response = await api.getProfessionals(procedureId);
+    if (!Array.isArray(response?.professionals)) throw new Error('Não foi possível consultar as profissionais.');
+    // O servidor aplica duração, escala e intervalos. Basta uma profissional com horário.
+    const calendars = await Promise.all(response.professionals.map(({ id }) =>
+      api.getMonth({ month, procedureId, professionalId: id })));
+    const dates = new Set();
+    for (const result of calendars) {
+      if (result?.month !== month || !Array.isArray(result.days)) throw new Error('Não foi possível carregar o calendário.');
+      for (const day of result.days) {
+        if (typeof day?.date !== 'string' || !day.date.startsWith(month + '-') || typeof day.available !== 'boolean') {
+          throw new Error('Não foi possível conferir as datas. Tente novamente.');
+        }
+        if (day.available) dates.add(day.date);
+      }
+    }
+    return { month, days: [...dates].sort().map(date => ({ date, available: true })) };
   }
   async function loadMonth(month = state.month) {
     if (state.submitting || month < bounds.min || month > bounds.max) return;
@@ -128,12 +213,11 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
     find('[data-calendar-retry]').hidden = true;
     find('[data-calendar-status]').textContent = 'Buscando os dias com horários disponíveis...';
     try {
-      const response = await api.getOverview({ month });
+      const response = await calendarOverview(month);
       if (generation !== monthGeneration) return;
       if (response?.month !== month || !Array.isArray(response.days)) throw new Error('Não foi possível carregar o calendário.');
       state.days = response.days.filter(day => typeof day.date === 'string' && day.date.startsWith(`${month}-`));
-      const available = state.days.some(day => day.available === true && day.date >= today);
-      find('[data-calendar-status]').textContent = available ? 'Toque em um dia disponível para escolher seu atendimento.' : 'Nenhum horário disponível neste mês. Consulte o próximo mês.';
+      updateCalendarStatus();
     } catch (error) {
       if (generation !== monthGeneration) return;
       find('[data-calendar-status]').textContent = message(error);
@@ -149,6 +233,7 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
     const [year, month, day] = date.split('-').map(Number);
     find('[data-selected-date]').textContent = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, day)));
     showPanel();
+    if (state.selectedProcedure) loadProfessionals();
   }
   function renderSlots(slots = [],preserve=false) {
     const selected=preserve && slots.includes(state.selectedSlot) ? state.selectedSlot : null;
@@ -157,53 +242,73 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
     slotsRoot.innerHTML = slots.length ? slots.map(time => `<button type="button" class="agenda-slot" data-slot="${escapeText(time)}" aria-pressed="false">${escapeText(time)}</button>`).join('') : '<p class="agenda-empty">Não há horários livres para esta escolha neste dia.</p>';
     slotsRoot.querySelectorAll('[data-slot]').forEach(button => button.addEventListener('click', () => {
       if (state.submitting) return;
-      state.selectedSlot = button.dataset.slot;
+      const time = button.dataset.slot;
+      const professional = state.professionals.find(item =>
+        (!state.preferredProfessional || item.id === state.preferredProfessional) && slotMap.get(item.id)?.includes(time));
+      if (!professional) return;
+      state.selectedProfessional = professional.id;
+      state.selectedSlot = time;
       slotsRoot.querySelectorAll('[data-slot]').forEach(item => { const active = item === button; item.classList.toggle('is-selected', active); item.setAttribute('aria-pressed', String(active)); });
       const summary = find('[data-booking-summary]');
       summary.hidden = false;
-      summary.textContent = `${formatDate(state.selectedDate)} · ${state.selectedSlot} · ${state.procedures.find(item => item.id === state.selectedProcedure)?.durationMinutes || ''} min`;
+      const service = state.procedures.find(item => item.id === state.selectedProcedure);
+      summary.textContent = [service.name, service.durationMinutes + ' min', professional.name,
+        formatDate(state.selectedDate), time].join(' · ');
       announce(demo
         ? 'Horário selecionado. Você pode confirmar a reserva de teste.'
-        : 'Horário selecionado. Preencha seu nome e WhatsApp para confirmar.');
+        : 'Horário com ' + professional.name + ' às ' + time + '. Informe seu nome e WhatsApp para confirmar.');
       syncControls();
     }));
     if(selected){const button=slotsRoot.querySelector(`[data-slot="${selected}"]`);button?.classList.add('is-selected');button?.setAttribute('aria-pressed','true');find('[data-booking-summary]').hidden=false;}
     syncControls();
   }
+  function offeredTimes() {
+    if (state.preferredProfessional) return slotMap.get(state.preferredProfessional) || [];
+    return [...new Set([...slotMap.values()].flat())].sort();
+  }
   function selectProfessional(id) {
-    state.uncertain=false;
-    state.selectedProfessional = state.professionals.some(item => item.id === id) ? id : null;
-    if (state.selectedProfessional) renderSlots(slotMap.get(id) || []);
-    else { renderSlots([]); slotsRoot.innerHTML = '<p class="agenda-empty">Escolha a profissional para ver os horários.</p>'; }
+    state.uncertain = false;
+    state.preferredProfessional = state.professionals.some(item => item.id === id) ? id : null;
+    state.selectedProfessional = state.preferredProfessional;
+    announce('');
+    renderSlots(offeredTimes());
+  }
+  async function timesFor(professionals, procedureId, date) {
+    return Promise.all(professionals.map(async professional => {
+      const result = await api.getSlots({ procedureId, professionalId: professional.id, date });
+      if (!Array.isArray(result?.slots)) throw new Error('Não foi possível consultar os horários.');
+      const slots = [...new Set(result.slots.filter(time => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)))].sort();
+      return { professional, slots };
+    }));
   }
   async function loadProfessionals() {
     const procedureId = state.selectedProcedure, date = state.selectedDate;
     const generation = ++detailsGeneration;
-    state.selectedProfessional = null; state.selectedSlot = null; state.professionals = [];
+    state.preferredProfessional = null; state.selectedProfessional = null; state.selectedSlot = null; state.professionals = [];
     state.loadingDetails = true; slotMap = new Map();
     find('[data-details-retry]').hidden = true;
     find('[data-booking-summary]').hidden = true;
     professionalSelect.innerHTML = '<option value="">Buscando profissionais...</option>';
     slotsRoot.innerHTML = '<p class="agenda-empty">Consultando os horários disponíveis neste dia...</p>';
     syncControls();
-    if (!procedureId || !date) { state.loadingDetails = false; syncControls(); return; }
+    if (!procedureId || !date) {
+      professionalSelect.innerHTML = '<option value="">Escolha o procedimento</option>';
+      slotsRoot.innerHTML = '<p class="agenda-empty">Escolha o procedimento para consultar os horários.</p>';
+      state.loadingDetails = false; syncControls(); return;
+    }
     try {
       const response = await api.getProfessionals(procedureId);
       if (generation !== detailsGeneration) return;
-      const professionals = Array.isArray(response?.professionals) ? response.professionals : [];
-      const choices = await Promise.all(professionals.map(async professional => {
-        const result = await api.getSlots({ procedureId, professionalId: professional.id, date });
-        const slots = [...new Set((Array.isArray(result?.slots) ? result.slots : []).filter(time => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)))];
-        return { professional, slots };
-      }));
+      if (!Array.isArray(response?.professionals)) throw new Error('Não foi possível consultar as profissionais.');
+      const choices = await timesFor(response.professionals, procedureId, date);
       if (generation !== detailsGeneration) return;
       state.professionals = choices.filter(item => item.slots.length).map(item => item.professional);
       slotMap = new Map(choices.map(item => [item.professional.id, item.slots]));
-      professionalSelect.innerHTML = '<option value="">Selecione a profissional</option>' + state.professionals.map(item => `<option value="${escapeText(item.id)}">${escapeText(item.name)}</option>`).join('');
+      professionalSelect.innerHTML = (state.professionals.length > 1 ? '<option value="">Sem preferência</option>' : '') + state.professionals.map(item => `<option value="${escapeText(item.id)}">${escapeText(item.name)}</option>`).join('');
       if (state.professionals.length === 1) {
         professionalSelect.querySelectorAll('option').forEach(option => { option.selected = option.value === state.professionals[0].id; });
         selectProfessional(state.professionals[0].id);
-      } else if (state.professionals.length) slotsRoot.innerHTML = '<p class="agenda-empty">Escolha a profissional para ver os horários.</p>';
+      } else if (state.professionals.length) selectProfessional(null);
       else { renderSlots([]); announce('Este procedimento não tem horários livres neste dia. Escolha outro procedimento ou outro dia.', 'error'); }
     } catch (error) {
       if (generation !== detailsGeneration) return;
@@ -212,10 +317,15 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
       find('[data-details-retry]').hidden = false; announce(message(error), 'error');
     } finally { if (generation === detailsGeneration) { state.loadingDetails = false; syncControls(); } }
   }
+  serviceFilter?.addEventListener('change', () => {
+    if (state.submitting || state.uncertain) return;
+    state.filterProcedure = serviceFilter.value || null;
+    loadMonth();
+  });
+  find('[data-filter-retry]')?.addEventListener('click', loadCatalog);
   procedureSelect.addEventListener('change', () => {
-    if (state.submitting) return;
+    if (state.submitting || state.filterProcedure) return;
     state.selectedProcedure = procedureSelect.value || null;
-    find('[data-duration]').textContent = state.procedures.find(item => item.id === state.selectedProcedure)?.durationMinutes ? `${state.procedures.find(item => item.id === state.selectedProcedure).durationMinutes} min` : '';
     announce(''); loadProfessionals();
   });
   professionalSelect.addEventListener('change', () => { if (!state.submitting) selectProfessional(professionalSelect.value); });
@@ -232,6 +342,8 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
     text('[data-success-date]', formatDate(booking.date || payload.date));
     text('[data-success-time]', booking.time || payload.time);
     if (!demo) find('[data-success-whatsapp]').href = whatsappUrl;
+    const intakeLink = find('[data-intake-link]');
+    if (intakeLink) intakeLink.href = new URL('../../agendamento/#preAnamneseForm', import.meta.url).href;
     form.hidden = true; success.hidden = false;
     success.focus();
   }
@@ -240,7 +352,7 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
     event.preventDefault();
     if (state.submitting) return;
     const payload = { procedureId: state.selectedProcedure, professionalId: state.selectedProfessional, date: state.selectedDate, time: state.selectedSlot, name: form.querySelector('[name="name"]').value.trim(), phone: normalizePhone(form.querySelector('[name="phone"]').value), website: form.querySelector('[name="website"]').value };
-    const error = !payload.date ? 'Escolha o dia.' : !payload.procedureId ? 'Escolha o procedimento.' : !payload.professionalId ? 'Escolha a profissional.' : !payload.time ? 'Escolha o horário.' : payload.name.length < 2 ? 'Informe seu nome.' : !/^55\d{10,11}$/.test(payload.phone) ? 'Informe um WhatsApp válido com DDD.' : '';
+    const error = !payload.date ? 'Escolha o dia.' : !payload.procedureId ? 'Escolha o procedimento.' : !payload.time ? 'Escolha o horário.' : !payload.professionalId ? 'Escolha a profissional.' : payload.name.length < 2 ? 'Informe seu nome.' : !/^55\d{10,11}$/.test(payload.phone) ? 'Informe um WhatsApp válido com DDD.' : '';
     if (error) { announce(error, 'error'); return; }
     const names = { procedure: state.procedures.find(item => item.id === payload.procedureId)?.name || '', professional: state.professionals.find(item => item.id === payload.professionalId)?.name || '' };
     state.submitting = true; renderCalendar(); announce('Confirmando seu horário...');
@@ -264,16 +376,25 @@ export function initPublicAgenda({ root = document, api = createPublicAgendaApi(
     if(state.submitting || state.uncertain || state.loadingMonth || state.loadingDetails || root.visibilityState==='hidden' || view?.navigator?.onLine===false)return Promise.resolve();
     if(refreshInFlight)return refreshInFlight;
     const month=state.month,monthVersion=monthGeneration,detailsVersion=detailsGeneration;
-    const procedureId=state.selectedProcedure,professionalId=state.selectedProfessional,date=state.selectedDate;
+    const procedureId = state.selectedProcedure, date = state.selectedDate;
     refreshInFlight=(async()=>{
-      const response=await api.getOverview({month});
-      if(monthVersion===monthGeneration && !state.submitting && Array.isArray(response?.days)){state.days=response.days;renderCalendar();}
-      if(!procedureId || !professionalId || !date || form.hidden || slotsRoot.contains(root.activeElement))return;
-      const result=await api.getSlots({procedureId,professionalId,date});
-      if(detailsVersion!==detailsGeneration || state.selectedProcedure!==procedureId || state.selectedProfessional!==professionalId || state.selectedDate!==date || state.submitting || state.uncertain)return;
-      const slots=Array.isArray(result?.slots)?result.slots.filter(time=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)):[];
-      slotMap.set(professionalId,slots);const prior=state.selectedSlot;renderSlots(slots,true);
-      if(prior && !state.selectedSlot)announce('O horário selecionado foi ocupado. Escolha outro horário disponível.','error');
+      const response = await calendarOverview(month);
+      if (monthVersion !== monthGeneration || state.submitting || state.uncertain) return;
+      if (response?.month === month && Array.isArray(response.days)) {
+        refreshCalendarDays(response.days.filter(day => typeof day?.date === 'string' && day.date.startsWith(`${month}-`)));
+      }
+      const stale = () => detailsVersion !== detailsGeneration || state.submitting || state.uncertain ||
+        !panel.open || form.hidden || slotsRoot.contains(root.activeElement);
+      if (!procedureId || !date || !state.professionals.length || stale()) return;
+      const choices = await timesFor(state.professionals, procedureId, date);
+      if (stale()) return;
+      slotMap = new Map(choices.map(item => [item.professional.id, item.slots]));
+      const prior = state.selectedSlot;
+      // Nunca trocar a profissional de um horário selecionado sem nova escolha.
+      const keep = Boolean(prior && slotMap.get(state.selectedProfessional)?.includes(prior));
+      if (!keep) state.selectedProfessional = state.preferredProfessional;
+      renderSlots(offeredTimes(), keep);
+      if (prior && !keep) announce('Este horário ficou indisponível com a profissional escolhida. Selecione um horário novamente.', 'error');
     })().catch(()=>{}).finally(()=>{refreshInFlight=null;});
     return refreshInFlight;
   }

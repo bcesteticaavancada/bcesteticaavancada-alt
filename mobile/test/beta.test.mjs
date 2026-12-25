@@ -54,3 +54,23 @@ test('o pacote contém as telas públicas com links compatíveis com o servidor 
     }
   }
 });
+
+test('a Maya entra no pacote com as respostas aprovadas e aba central', async () => {
+  const library = JSON.parse(await readFile(new URL('maya/respostas-publicas.json', dist), 'utf8'));
+  assert.equal(library.items.length, 53);
+  assert.ok(library.items.every(item => !/R\$/.test(item.answer)));
+  await access(new URL('maya/maya-publica.js', dist));
+  await access(new URL('maya/maya-publica.css', dist));
+
+  for (const path of ['index.html', 'agenda/index.html', 'campanhas/index.html', 'meus-horarios/index.html']) {
+    const html = await readFile(new URL(path, dist), 'utf8');
+    const { document } = parseHTML(html);
+    const tabs = [...document.querySelectorAll('.bc-beta-tabs .bc-beta-tab')];
+    assert.deepEqual(tabs.map(tab => tab.textContent.trim()),
+      ['Início', 'Agendar', 'Maya', 'Campanhas', 'Meus horários'], path);
+    assert.ok(tabs[2].hasAttribute('data-bc-maya-tab'), path);
+  }
+  const betaJs = await readFile(new URL('beta.js', dist), 'utf8');
+  assert.match(betaJs, /data-bc-maya-tab/);
+  assert.match(betaJs, /\.bc-maya-button/);
+});

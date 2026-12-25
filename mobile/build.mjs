@@ -11,7 +11,7 @@ const officialSite = 'https://www.bcesteticaavancada.com.br';
 const bundleOrigin = 'https://bundle.invalid';
 const publicPages = [
   'agenda', 'ambiente', 'campanhas', 'clinica', 'contato', 'diamond',
-  'equipe', 'mel', 'procedimentos', 'protocolos', 'resultados', 'valores',
+  'equipe', 'mel', 'nfc', 'procedimentos', 'protocolos', 'resultados', 'valores',
 ];
 const rootFiles = [
   'index.html', 'styles.css', 'script.js', 'editorial.css',
@@ -20,6 +20,7 @@ const rootFiles = [
 const tabs = [
   { path: '/', label: 'Início', icon: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3Z' },
   { path: '/agenda/', label: 'Agendar', icon: 'M4 6h16v15H4ZM4 10h16M8 3v6m8-6v6' },
+  { label: 'Maya', maya: true, icon: 'M12 3a7 7 0 0 1 7 7c0 2.4-1.2 4.4-3 5.7V19l-4-2.3L8 19v-3.3C6.2 14.4 5 12.4 5 10a7 7 0 0 1 7-7Z' },
   { path: '/campanhas/', label: 'Campanhas', icon: 'm2 9 5-6h10l5 6-10 12Zm0 0h20M7 3l5 18 5-18' },
   { path: '/meus-horarios/', label: 'Meus horários', icon: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2' },
 ];
@@ -109,9 +110,13 @@ function preparePage(html, relativePath) {
   }
 
   prepareAgenda(document);
-  const tabLinks = tabs.map(({ path, label, icon }) => {
+  const tabLinks = tabs.map(({ path, label, icon, maya }) => {
+    const iconSvg = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg>`;
+    if (maya) {
+      return `<button type="button" class="bc-beta-tab bc-beta-tab-maya" data-bc-maya-tab aria-haspopup="dialog" aria-label="Perguntar à Maya">${iconSvg}<span>${label}</span></button>`;
+    }
     const current = route === path || (path === '/campanhas/' && (route.startsWith(path) || route === '/diamond/'));
-    return `<a class="bc-beta-tab" href="${appPage(path)}"${current ? ' aria-current="page"' : ''}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg><span>${label}</span></a>`;
+    return `<a class="bc-beta-tab" href="${appPage(path)}"${current ? ' aria-current="page"' : ''}>${iconSvg}<span>${label}</span></a>`;
   }).join('');
   document.body.insertAdjacentHTML('afterbegin', '<div class="bc-beta-status-area" aria-hidden="true"></div>');
   document.body.insertAdjacentHTML('beforeend', `<nav class="bc-beta-tabs" aria-label="Menu do app">${tabLinks}</nav><script type="module" src="/beta.js"></script>`);
@@ -136,6 +141,7 @@ await rm(output, { recursive: true, force: true });
 for (const relativePath of rootFiles) await copyPublicFile(join(site, relativePath), relativePath);
 for (const directory of publicPages) await copyTree(site, directory, path => /\.(html|css|js)$/.test(path));
 await copyTree(site, 'assets', path => /\.(webp|png|jpe?g|svg|ico|avif|woff2?)$/i.test(path));
+await copyTree(site, 'maya', path => /\.(js|css|json)$/.test(path));
 await copyTree(join(mobile, 'web'), '', () => true);
 await save('assets/js/bc-public-config.js',
   `export const BC_WHATSAPP_NUMBER = ${JSON.stringify(BC_WHATSAPP_NUMBER)};\nexport const PUBLIC_AGENDA_FUNCTION_URL = '/demo-agenda';\n`);

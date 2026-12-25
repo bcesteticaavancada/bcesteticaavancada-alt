@@ -3,12 +3,21 @@ import { createDemoAgendaFetch, readDemoBookings } from './demo-agenda.js';
 const nativeApp = globalThis.Capacitor?.Plugins?.App;
 if (nativeApp) {
   nativeApp.addListener('backButton', ({ canGoBack }) => {
+    const closeMaya = document.querySelector('.bc-maya-panel:not([hidden]) .bc-maya-close');
     const closeDialog = document.querySelector('dialog[open] [data-booking-close]');
     const closeMenu = document.querySelector('.menu-open #drawerClose');
-    if (closeDialog) closeDialog.click();
+    if (closeMaya) closeMaya.click();
+    else if (closeDialog) closeDialog.click();
     else if (closeMenu) closeMenu.click();
     else if (canGoBack) window.history.back();
     else nativeApp.exitApp();
+  });
+}
+
+const mayaTab = document.querySelector('[data-bc-maya-tab]');
+if (mayaTab) {
+  mayaTab.addEventListener('click', () => {
+    document.querySelector('.bc-maya-button')?.click();
   });
 }
 

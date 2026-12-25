@@ -168,3 +168,34 @@ html[data-bc-mobile-beta] .whatsapp-float {
   padding: 0.7rem 1.1rem;
   text-decoration: none;
 }
+
+/* Maya no centro da barra do app: o botão flutuante do site sai de cena
+   e o painel abre acima da barra inferior. */
+.bc-beta-tabs {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.bc-beta-tab-maya {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.bc-beta-tab-maya svg {
+  background: linear-gradient(145deg, #f3e2c2, #d9b878);
+  border-radius: 50%;
+  color: #2a1e12;
+  height: 2rem;
+  margin-top: -0.9rem;
+  padding: 0.38rem;
+  width: 2rem;
+}
+
+html[data-bc-mobile-beta] .bc-maya-button {
+  display: none;
+}
+
+html[data-bc-mobile-beta] .bc-maya-panel {
+  bottom: calc(0.75rem + var(--bc-beta-bar-height) + var(--bc-beta-bottom));
+  z-index: 70;
+}

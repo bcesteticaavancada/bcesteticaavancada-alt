@@ -1,6 +1,6 @@
 # BC Estética Avançada · Beta Android
 
-O pacote Capacitor reaproveita as páginas públicas do site. A navegação tem acesso direto a Início, Agendar, Campanhas e Meus horários. Os vídeos usam o endereço oficial da BC.
+O pacote Capacitor reaproveita as páginas públicas do site. A navegação tem acesso direto a Início, Agendar, Maya, Campanhas e Meus horários. A Maya, no centro da barra, abre o mesmo painel da Maya pública do site, com as respostas aprovadas empacotadas em `maya/` (sem IA generativa e sem backend). Os vídeos usam o endereço oficial da BC.
 
 A agenda usa procedimentos, profissionais e horários fictícios. As confirmações são salvas no aparelho com os dados da reserva de teste. Os campos de identificação são preenchidos com dados fictícios. O ambiente de homologação com Supabase será a próxima integração.
 
