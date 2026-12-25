@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Falar com a BC • BC Estética Avançada</title>
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <link rel="stylesheet" href="../gestao/assets/gestao.css">
+  <link rel="stylesheet" href="../gestao/assets/chat.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#171310">
+</head>
+<body class="bcg-page">
+  <main class="bcg-dashboard-main">
+    <p class="bcg-eyebrow">BC ESTÉTICA AVANÇADA</p>
+    <h1>Falar com a BC</h1>
+    <p class="bcg-chat-notice" role="note">Este chat não é canal de urgência. Em emergência, procure atendimento imediato. Respondemos no horário de funcionamento da clínica.</p>
+    <p id="chatClienteStatus" class="bcg-status" role="status" aria-live="polite">Carregando…</p>
+
+    <section id="chatClienteLogin" hidden>
+      <p>Entre com o e-mail do seu cadastro na BC para conversar com a equipe.</p>
+      <form id="chatClienteLoginForm" class="bcg-form">
+        <label>E-mail<input class="bcg-input" name="email" type="email" autocomplete="email" required></label>
+        <label>Senha<input class="bcg-input" name="password" type="password" autocomplete="current-password" required></label>
+        <button class="bcg-button" type="submit">Entrar</button>
+      </form>
+      <p class="bcg-muted">Ainda não tem senha? A ativação do seu acesso é feita pela equipe da BC. Fale com a clínica pelo canal habitual para ativar.</p>
+    </section>
+
+    <section id="chatClienteVinculo" hidden>
+      <p>Para proteger suas informações, confirme o telefone do seu cadastro na BC. Se o e-mail da conta for o mesmo do cadastro, o acesso é liberado na hora; senão, a equipe confirma manualmente.</p>
+      <form id="chatClienteVinculoForm" class="bcg-form">
+        <label>Telefone do cadastro<input class="bcg-input" name="telefone" type="tel" autocomplete="tel" required></label>
+        <button class="bcg-button" type="submit">Confirmar telefone</button>
+      </form>
+    </section>
+
+    <section id="chatClienteConversa" hidden>
+      <div class="bcg-chat-thread">
+        <div class="bcg-chat-messages" id="chatClienteMensagens"></div>
+        <form class="bcg-chat-form" id="chatClienteForm">
+          <label class="bcg-sr-only" for="chatClienteInput">Mensagem</label>
+          <textarea id="chatClienteInput" class="bcg-input" rows="2" maxlength="4000" placeholder="Escreva para a BC…"></textarea>
+          <button class="bcg-button" type="submit">Enviar</button>
+        </form>
+      </div>
+      <button class="bcg-small-button" id="chatClienteSair" type="button">Sair</button>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module">
+import { createBcGestaoClient } from '../gestao/js/supabase-client.js';
+import {
+  claimClientLink,
+  listChatMessages,
+  markChatRead,
+  openChatConversation,
+  sendChatMessage,
+  subscribeChatMessages,
+} from '../gestao/js/chat-api.js';
+
+const client = createBcGestaoClient(globalThis.supabase?.createClient);
+const status = document.getElementById('chatClienteStatus');
+const sections = {
+  login: document.getElementById('chatClienteLogin'),
+  vinculo: document.getElementById('chatClienteVinculo'),
+  conversa: document.getElementById('chatClienteConversa'),
+};
+const show = (name, text = '') => {
+  Object.entries(sections).forEach(([key, el]) => { el.hidden = key !== name; });
+  status.textContent = text;
+};
+const escapeHtml = (value) => String(value ?? '')
+  .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+
+let conversationId = null;
+let myUserId = null;
+let unsubscribe = null;
+
+async function renderMessages() {
+  const messages = await listChatMessages({ client, conversationId });
+  const box = document.getElementById('chatClienteMensagens');
+  box.innerHTML = messages.length ? messages.map((message) => `
+    <div class="bcg-chat-bubble${message.sender_user_id === myUserId ? ' is-mine' : ''}">
+      <p>${message.deleted_at ? '<em>Mensagem apagada</em>' : escapeHtml(message.corpo)}</p>
+      <small>${escapeHtml(new Date(message.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</small>
+    </div>`).join('') : '<div class="bcg-empty">Envie a primeira mensagem para a equipe da BC.</div>';
+  box.scrollTop = box.scrollHeight;
+}
+
+async function openConversation() {
+  const conversation = await openChatConversation({ client });
+  conversationId = conversation.id;
+  show('conversa');
+  unsubscribe?.();
+  unsubscribe = subscribeChatMessages({
+    client,
+    conversationId,
+    onMessage: () => { renderMessages().catch(() => {}); },
+  });
+  await renderMessages();
+  await markChatRead({ client, conversationId }).catch(() => {});
+}
+
+async function boot() {
+  const { data } = await client.auth.getSession();
+  const user = data?.session?.user;
+  if (!user) { show('login'); return; }
+  myUserId = user.id;
+  try {
+    await openConversation();
+  } catch {
+    // Sem vínculo confirmado (ou chat ainda não ativado): pede o telefone
+    // do cadastro sem revelar nenhum dado de cadastro.
+    show('vinculo', 'Falta confirmar seu cadastro para liberar a conversa.');
+  }
+}
+
+document.getElementById('chatClienteLoginForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const { error } = await client.auth.signInWithPassword({
+    email: String(form.get('email') ?? '').trim(),
+    password: String(form.get('password') ?? ''),
+  });
+  if (error) { status.textContent = 'E-mail ou senha inválidos.'; return; }
+  await boot();
+});
+
+document.getElementById('chatClienteVinculoForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  try {
+    const result = await claimClientLink({ client, telefone: String(form.get('telefone') ?? '') });
+    if (result?.status === 'confirmado') {
+      await openConversation();
+    } else {
+      show('vinculo', 'Recebido. A equipe da BC vai confirmar seu cadastro e liberar a conversa. Se o telefone não for o do cadastro, confira e tente de novo.');
+    }
+  } catch (error) {
+    status.textContent = error.message;
+  }
+});
+
+document.getElementById('chatClienteForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const input = document.getElementById('chatClienteInput');
+  try {
+    await sendChatMessage({ client, conversationId, corpo: input.value });
+    input.value = '';
+    await renderMessages();
+  } catch (error) {
+    status.textContent = error.message;
+  }
+});
+
+document.getElementById('chatClienteSair').addEventListener('click', async () => {
+  unsubscribe?.();
+  await client.auth.signOut().catch(() => {});
+  show('login');
+});
+
+boot();
+  </script>
+</body>
+</html>
