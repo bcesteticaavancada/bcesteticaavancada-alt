@@ -9,7 +9,6 @@
   <link rel="canonical" href="https://www.bcesteticaavancada.com.br/clinica/">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../editorial.css">
-  <link rel="stylesheet" href="clinica.css">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/app/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,27 +19,31 @@
   <meta property="og:title" content="A Clínica | BC Estética Avançada em Belo Horizonte">
   <meta property="og:description" content="Conheça a BC Estética Avançada, sua proposta de atendimento, ambiente e experiência em Belo Horizonte.">
   <meta property="og:image" content="https://www.bcesteticaavancada.com.br/assets/03-recepcao-bc-estetica.jpg">
+  <link rel="stylesheet" href="../essencia.css?v=20261222">
+  <link rel="stylesheet" href="../espacos.css?v=20261222">
 </head>
-<body>
-<header class="site-header">
-  <div class="header-inner">
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="siteDrawer">
-      <span></span><span></span><span></span>
-    </button>
-    <a class="brand" href="../" aria-label="BC Estética Avançada — início">
-      <img src="../assets/logo-oficial/bc-logo-estetica-avancada-flutuante.webp" alt="BC Estética Avançada">
-    </a>
-    <a class="header-cta" href="../agendamento/">Agendar</a>
-  </div>
-</header>
+<body data-essencia="clinica">
+<header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="../" aria-label="BC Estética Avançada — início">
+        <picture>
+          <source type="image/svg+xml" srcset="../assets/essencia/assinatura.svg">
+          <img src="../assets/logo-oficial/bc-logo-estetica-avancada-flutuante.webp" alt="BC Estética Avançada" width="462" height="104">
+        </picture>
+      </a>
+      <nav class="bc-quick-nav" aria-label="Navegação principal"><a href="../protocolos/">Tratamentos</a><a href="../clinica/" aria-current="page">A BC</a><a href="../contato/">Contato</a></nav>
+      <a class="header-cta" href="../agenda/">Agendar<span> agora</span></a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="siteDrawer"><span></span><span></span><span></span></button>
+    </div>
+  </header>
 
 <div class="menu-overlay" id="menuOverlay" aria-hidden="true"></div>
-<aside class="site-drawer" id="siteDrawer" aria-hidden="true">
+<aside class="site-drawer" id="siteDrawer" aria-hidden="true" inert>
   <div class="drawer-head">
     <span>BC</span>
     <button class="drawer-close" id="drawerClose" type="button" aria-label="Fechar menu">×</button>
   </div>
-  <nav class="drawer-nav" aria-label="Navegação principal">
+  <nav class="drawer-nav" aria-label="Todas as páginas">
     <a href="../">Início</a>
     <a href="../clinica/">A Clínica</a>
     <a href="../equipe/">Nossa Equipe</a>
@@ -56,28 +59,28 @@
   <a class="drawer-whatsapp" href="https://wa.me/5531995184110" target="_blank" rel="noopener">Falar com a BC pelo WhatsApp</a>
 </aside>
 
-<main class="page-main">
-  <section class="page-hero">
-    <div class="page-hero-media">
-      <img src="../assets/03-recepcao-bc-estetica.jpg" alt="Recepção da BC Estética Avançada">
+<main class="page-main bc-guide">
+  <section class="guide-intro editorial-split">
+    <div class="guide-text">
+      <span class="guide-label">A clínica · Nova Suissa</span>
+      <h1>Conheça <em>a BC.</em></h1>
+      <p>Desde 2025, a BC Estética Avançada recebe você em Belo Horizonte para atendimentos faciais, corporais e de bem-estar.</p>
     </div>
-    <div class="page-hero-shade"></div>
-    <div class="page-hero-content">
-      <div class="eyebrow">BC ESTÉTICA AVANÇADA • A CLÍNICA</div>
-      <h1>Um espaço pensado para receber com <em>calma.</em></h1>
-      <p>A experiência BC começa antes do procedimento: conhecimento técnico, avaliação individualizada e atenção à jornada de cada pessoa.</p>
-    </div>
+    <figure class="guide-photo">
+      <img src="../assets/03-recepcao-bc-estetica.jpg" width="864" height="1536" alt="Balcão com o monograma BC na parede da recepção" fetchpriority="high">
+    </figure>
   </section>
-
-  <section class="editorial-section">
-    <div class="editorial-split">
-      <div class="cinematic-copy">
-        <div class="eyebrow">Quem somos</div>
-        <h2>Beleza com <em>propósito.</em></h2>
-        <p class="page-lead">Menos achismo. Mais ciência.</p>
-        <p>A Beleza &amp; Companhia Estética Avançada, nome oficial da BC Estética, nasceu em 2025 em Belo Horizonte com uma proposta clara: unir conhecimento técnico, avaliação individualizada e experiência de atendimento em um ambiente sofisticado, seguro e acolhedor.</p>
-        <p>Mais do que apresentar procedimentos, a clínica busca construir uma jornada de cuidado com planejamento, naturalidade e atenção aos detalhes.</p>
-
+  <section class="editorial-section guide-split">
+    <div class="guide-text">
+      <span class="guide-label">A primeira visita</span>
+      <h2>Antes de escolher, <em>vamos conversar.</em></h2>
+      <p>Na avaliação, você pode contar o que procura, conhecer as opções e tirar dúvidas com a equipe.</p>
+      <a class="guide-link" href="../equipe/">Conheça a equipe <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="guide-info">
+      <p class="editorial-quote">Menos achismo. Mais ciência.</p>
+      <details>
+        <summary>Informações da clínica</summary>
         <div class="meta-list">
           <div class="meta-row"><strong>Nome oficial</strong><span>Beleza &amp; Companhia Estética Avançada</span></div>
           <div class="meta-row"><strong>Nome comercial</strong><span>BC Estética</span></div>
@@ -85,106 +88,28 @@
           <div class="meta-row"><strong>CNPJ</strong><span>24.899.014/0001-57</span></div>
           <div class="meta-row"><strong>Atendimento</strong><span>Segunda a sábado, 09h às 19h, com intervalo das 12h às 13h</span></div>
         </div>
-      </div>
-
-      <figure class="editorial-portrait">
-        <img src="../assets/03-recepcao-bc-estetica.jpg" alt="Recepção e identidade visual da BC Estética Avançada" loading="lazy">
+      </details>
+    </div>
+  </section>
+  <section class="editorial-section guide-rooms" aria-labelledby="clinic-rooms-title">
+    <span class="guide-label">Os ambientes</span>
+    <h2 id="clinic-rooms-title">As três salas <em>da clínica.</em></h2>
+    <div class="guide-grid">
+      <figure class="guide-room" id="sala-atendimento">
+        <div class="cinematic-frame"><img src="../assets/06-sala-atendimento.jpg" alt="Sala de atendimento com maca junto à janela" width="1132" height="1536" loading="lazy" decoding="async"></div>
+        <figcaption>Sala de atendimento</figcaption>
+      </figure>
+      <figure class="guide-room" id="sala-procedimentos">
+        <div class="cinematic-frame"><img src="../assets/05-sala-procedimentos.jpg" alt="Poltrona branca e luminária da sala de procedimentos" width="1183" height="1536" loading="lazy" decoding="async"></div>
+        <figcaption>Sala de procedimentos</figcaption>
+      </figure>
+      <figure class="guide-room" id="sala-massagem">
+        <div class="cinematic-frame"><img src="../assets/04-sala-massagem.jpg" alt="Maca preparada na sala de massagem" width="884" height="1536" loading="lazy" decoding="async"></div>
+        <figcaption>Sala de massagem</figcaption>
       </figure>
     </div>
+    <a class="guide-link" href="../ambiente/">Conhecer os ambientes <span aria-hidden="true">→</span></a>
   </section>
-
-  <section class="editorial-section warm">
-    <div class="editorial-quote">
-      <blockquote>“A experiência de cuidado começa na forma como cada pessoa é recebida, ouvida e avaliada.”</blockquote>
-      <cite>Experiência BC</cite>
-    </div>
-  </section>
-
-  <section class="editorial-section dark">
-    <div class="editorial-split reverse">
-      <figure class="editorial-portrait clinic-overview">
-        <div class="cinematic-frame clinic-room-media">
-          <img
-            src="../assets/tres-salas.webp"
-            srcset="../assets/tres-salas-560.webp 560w, ../assets/tres-salas.webp 1122w"
-            sizes="(max-width: 800px) 90vw, (max-width: 1280px) 40vw, 510px"
-            alt="As três salas da BC Estética Avançada: massagem, estética avançada e estética facial"
-            width="1122" height="1402" loading="lazy" decoding="async">
-        </div>
-        <figcaption>Três salas, uma experiência de cuidado.</figcaption>
-      </figure>
-
-      <div class="cinematic-copy">
-        <div class="eyebrow">A experiência BC</div>
-        <h2>Ciência, planejamento e <em>presença.</em></h2>
-        <p>A jornada proposta pela BC parte da avaliação e da conversa sobre objetivos. O planejamento vem antes da decisão sobre possibilidades de tratamento.</p>
-        <p>O ambiente faz parte desse cuidado: salas organizadas, conforto e atenção aos detalhes para que você se sinta acolhido em cada etapa.</p>
-        <div class="meta-list">
-          <div class="meta-row"><strong>01</strong><span>Conhecimento técnico como base da comunicação</span></div>
-          <div class="meta-row"><strong>02</strong><span>Avaliação individual antes do planejamento</span></div>
-          <div class="meta-row"><strong>03</strong><span>Atenção aos detalhes em toda a experiência</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="editorial-section" aria-labelledby="clinic-rooms-title">
-    <div class="clinic-spaces">
-      <div class="cinematic-copy clinic-spaces-intro">
-        <div class="eyebrow">O espaço</div>
-        <h2 id="clinic-rooms-title">O ambiente também faz parte do <em>cuidado.</em></h2>
-        <p>Da recepção às salas de estética facial, estética avançada e massagem, cada espaço da BC acolhe uma etapa da sua jornada de cuidado.</p>
-        <p>Conheça nossas salas e encontre conforto, privacidade e atenção em cada detalhe.</p>
-      </div>
-
-      <div class="clinic-room-grid">
-        <figure class="clinic-room-card">
-          <div class="cinematic-frame clinic-room-media">
-            <img
-              src="../assets/sala-de-estetica-facial.webp"
-              srcset="../assets/sala-de-estetica-facial-560.webp 560w, ../assets/sala-de-estetica-facial.webp 1122w"
-              sizes="(max-width: 639px) 90vw, (max-width: 959px) 44vw, (max-width: 1280px) 29vw, 378px"
-              alt="Sala de Estética Facial da BC, com maca e equipamentos para o cuidado da pele"
-              width="1122" height="1402" loading="lazy" decoding="async">
-          </div>
-          <figcaption>
-            <h3>Sala de Estética Facial</h3>
-            <p>Um espaço dedicado ao cuidado da pele, com conforto e atenção à sua individualidade.</p>
-          </figcaption>
-        </figure>
-        <figure class="clinic-room-card">
-          <div class="cinematic-frame clinic-room-media">
-            <img
-              src="../assets/sala-de-estetica-avancada.webp"
-              srcset="../assets/sala-de-estetica-avancada-560.webp 560w, ../assets/sala-de-estetica-avancada.webp 1122w"
-              sizes="(max-width: 639px) 90vw, (max-width: 959px) 44vw, (max-width: 1280px) 29vw, 378px"
-              alt="Sala de Estética Avançada da BC, com cadeira de atendimento e equipamentos"
-              width="1122" height="1402" loading="lazy" decoding="async">
-          </div>
-          <figcaption>
-            <h3>Sala de Estética Avançada</h3>
-            <p>Avaliação, planejamento e atendimento personalizado em um ambiente acolhedor.</p>
-          </figcaption>
-        </figure>
-        <figure class="clinic-room-card">
-          <div class="cinematic-frame clinic-room-media">
-            <img
-              src="../assets/sala-de-massagem.webp"
-              srcset="../assets/sala-de-massagem-560.webp 560w, ../assets/sala-de-massagem.webp 1122w"
-              sizes="(max-width: 639px) 90vw, (max-width: 959px) 44vw, (max-width: 1280px) 29vw, 378px"
-              alt="Sala de Massagem da BC, com maca, toalhas e iluminação aconchegante"
-              width="1122" height="1402" loading="lazy" decoding="async">
-          </div>
-          <figcaption>
-            <h3>Sala de Massagem</h3>
-            <p>Um convite para desacelerar, relaxar e dedicar um tempo ao seu bem-estar.</p>
-          </figcaption>
-        </figure>
-      </div>
-      <a class="btn gold clinic-spaces-link" href="../ambiente/">Conhecer o ambiente</a>
-    </div>
-  </section>
-
   <section class="editorial-section warm">
     <div class="editorial-split reverse">
       <div class="cinematic-copy">
@@ -200,7 +125,7 @@
 
       <div class="cinematic-copy">
         <div class="eyebrow">Contato</div>
-        <h2>Comece pela <em>avaliação.</em></h2>
+        <h2>Fale com <em>a BC.</em></h2>
         <div class="meta-list">
           <div class="meta-row"><strong>Telefone</strong><span>(31) 99518-4110</span></div>
           <div class="meta-row"><strong>E-mail</strong><span>bcesteticaav@gmail.com</span></div>
@@ -211,18 +136,11 @@
     </div>
   </section>
 
-  <section class="editorial-section">
+  <section class="editorial-section guide-end">
     <div class="bc-cta-band">
-      <div>
-        <div class="eyebrow">Próximo passo</div>
-        <h2>Conheça a BC a partir de uma avaliação individualizada.</h2>
-        <p>Converse com a clínica e organize o próximo passo com mais contexto e menos achismo.</p>
-      </div>
-      <a class="btn gold" href="../agendamento/">Agendar avaliação</a>
+      <div><h2>Marque sua visita</h2><p>Escolha o atendimento e consulte os horários disponíveis.</p></div>
+      <a class="btn gold" href="../agenda/">Ver horários</a>
     </div>
-  </section>
-  <section class="editorial-section" aria-label="Conheça também">
-    <p><a href="../equipe/">Conheça nossa equipe</a> · <a href="../ambiente/">Conheça nosso ambiente</a> · <a href="../contato/">Fale com a clínica</a></p>
   </section>
 </main>
 
@@ -233,7 +151,7 @@
 
 <a class="whatsapp-float" href="https://wa.me/5531995184110" target="_blank" rel="noopener" aria-label="Falar com a BC Estética pelo WhatsApp">WhatsApp</a>
 
-<script src="../script.js"></script>
+<script src="../script.js?v=20261222-essencia"></script>
 <script>
 (function(){
   if(window.BCMenuReady)return;

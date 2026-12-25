@@ -8,7 +8,8 @@ const source = parseHTML(readFileSync(new URL('../../agenda/index.html', import.
 const tick = () => new Promise(resolve => setImmediate(resolve));
 async function settled() { for (let i = 0; i < 8; i++) await tick(); }
 
-for (const path of ['index.html', 'agendamento/index.html']) {
+{
+  const path = 'index.html';
   test(`${path}: embeds the complete monthly calendar and booking controls`, () => {
     const { document } = parseHTML(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
     assert.ok(document.querySelector('[data-public-agenda]'), 'missing inline calendar');
@@ -22,15 +23,10 @@ for (const path of ['index.html', 'agendamento/index.html']) {
     assert.equal(document.querySelectorAll('h1').length, 1);
     const ids = [...document.querySelectorAll('[id]')].map(node => node.id);
     assert.equal(new Set(ids).size, ids.length, 'duplicate IDs can break calendar or clinical form controls');
-    if (path === 'index.html') {
-      assert.ok(document.querySelector('main').lastElementChild.matches('[data-public-agenda]'), 'calendar must be the last block before the footer');
-      assert.ok(document.querySelector('main').nextElementSibling.matches('footer'));
-      assert.equal(document.querySelector('[data-home-agenda-start]'), null);
-    } else {
-      assert.ok(document.querySelector('#preAnamneseForm'));
-      assert.equal(document.querySelectorAll('#preAnamneseForm .step').length, 8);
-      assert.ok(document.querySelector('main').firstElementChild.matches('[data-public-agenda]'));
-    }
+    assert.ok(document.querySelector('main').lastElementChild.matches('[data-public-agenda]'), 'calendar must be the last block before the footer');
+    assert.ok(document.querySelector('main').nextElementSibling.matches('footer'));
+    assert.equal(document.querySelector('[data-home-agenda-start]'), null);
+    assert.equal(document.querySelector('#preAnamneseForm'), null);
   });
 
   test(`${path}: month navigation and day selection use the existing booking flow`, async () => {
@@ -67,6 +63,18 @@ for (const path of ['index.html', 'agendamento/index.html']) {
     assert.equal(document.querySelector('[data-submit]').disabled, true, 'a slot must be selected before confirmation');
     document.querySelector('[data-booking-close]').click();
     assert.equal(panel.open, false);
-    if (path.startsWith('agendamento')) assert.ok(document.querySelector('#preAnamneseForm'));
   });
 }
+
+test('the separate intake form preserves its URL, eight steps and a direct route back to booking', () => {
+  const { document } = parseHTML(readFileSync(new URL('../../agendamento/index.html', import.meta.url), 'utf8'));
+  assert.equal(document.querySelectorAll('h1').length, 1);
+  assert.match(document.querySelector('h1').textContent, /Pré-anamnese/);
+  assert.equal(document.querySelectorAll('#preAnamneseForm .step').length, 8);
+  assert.equal(document.querySelector('#agenda-online a').getAttribute('href'), '../agenda/');
+  assert.equal(document.querySelector('[data-calendar], [data-booking-form], [data-public-agenda]'), null);
+  assert.equal(document.querySelector('script[src*="agenda/js/"], link[href*="agenda/agenda.css"]'), null);
+  assert.ok(document.querySelector('script[src^="./js/main.js"]'));
+  assert.equal(source.querySelector('#preAnamneseForm'), null);
+  assert.ok(source.querySelector('[data-booking-success] [data-intake-link]'));
+});

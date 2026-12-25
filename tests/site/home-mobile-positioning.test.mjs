@@ -1,24 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+const read = name => readFileSync(new URL('../../' + name, import.meta.url), 'utf8');
 
-const scriptUrl = new URL('../../script.js', import.meta.url);
-
-test('mobile home keeps the hero wrapper full bleed, zooms the photo out twenty percent, and keeps the header group five percent left', async () => {
-  const script = await readFile(scriptUrl, 'utf8');
-
-  assert.match(script, /bc-home-hero-fullbleed-fix/i);
-  assert.match(
-    script,
-    /\.site-header\s+\.header-inner\s*\{[^}]*transform:\s*translateX\(-5vw\)\s*!important/is,
-  );
-  assert.match(
-    script,
-    /\.home-hero\s+\.hero-team-wrap\s*\{[^}]*inset:\s*0\s*!important[^}]*width:\s*100%\s*!important[^}]*height:\s*100%\s*!important/is,
-  );
-  assert.match(
-    script,
-    /\.home-hero\s+\.hero-team-image\s*\{[^}]*top:\s*10%\s*!important[^}]*left:\s*0\s*!important[^}]*width:\s*100%\s*!important[^}]*height:\s*80%\s*!important[^}]*object-fit:\s*cover\s*!important[^}]*object-position:\s*74%\s+center\s*!important[^}]*transform:\s*none\s*!important/is,
-  );
-  assert.doesNotMatch(script, /left:\s*100%\s*!important/i);
+test('no celular o texto e as ações precedem a foto e não usam o recorte legado', () => {
+  const html = read('index.html');
+  const css = read('home-team-hero.css');
+  assert.doesNotMatch(read('script.js'), /installHomeHeroFullBleedFix/);
+  assert.match(html, /class="essencia-intro"[\s\S]*?class="essencia-actions"[\s\S]*?class="essencia-arc"/);
+  assert.match(css, /@media\(max-width:760px\)[\s\S]*?\.home-hero\{grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(css, /\.essencia-main\{[^}]*min-height:56px/);
+  assert.match(css, /\.essencia-arc img\{[^}]*object-fit:contain/);
 });
