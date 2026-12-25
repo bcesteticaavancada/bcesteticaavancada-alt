@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../assets/gestao.css"><link rel="stylesheet" href="../assets/navigation.css?v=20261216">
   <link rel="stylesheet" href="../assets/creation.css">
   <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="stylesheet" href="../assets/maya-flutuante.css?v=20261225-maya">
 </head>
 <body class="bcg-page bcg-dashboard-page bcg-creation-page">
   <p id="authStatus" class="bcg-status" role="status" aria-live="polite">Validando acesso…</p>
@@ -52,5 +53,6 @@
       startLiveRefresh({root:document,authorize:guard.authorize,tasks:[{scope:()=>document.getElementById('creationWorkspace'),refresh:panel.refresh}]});
     }
   </script>
+  <script type="module" src="../maya-flutuante.js?v=20261225-maya"></script>
 </body>
 </html>
