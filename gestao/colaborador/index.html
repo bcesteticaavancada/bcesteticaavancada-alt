@@ -41,7 +41,15 @@
       <div class="bcg-inline-filters"><label>Visão da agenda<select id="collaboratorAgendaOriginFilter" class="bcg-input"><option value="all">Geral</option><option value="site">Site</option><option value="internal">Interna</option></select></label><label>Data<input id="collaboratorAgendaDate" class="bcg-input" type="date"></label><label id="collaboratorAgendaProfessionalField" hidden>Profissional<select id="collaboratorAgendaProfessionalFilter" class="bcg-input"><option value="">Todas as profissionais</option></select></label></div><h3>Dia selecionado</h3><div id="todayAgendaList"><div class="bcg-empty">Carregando agenda…</div></div>
       <div class="bcg-divider"></div><h3>Próximos atendimentos</h3><div id="nextAgendaList"></div>
       <div class="bcg-divider"></div>
-      <details class="bcg-quick-create"><summary class="bcg-button">Novo agendamento</summary><form id="collaboratorAppointmentForm" class="bcg-form bcg-form-grid">
+      <details class="bcg-quick-create"><summary class="bcg-button">Novo agendamento</summary><form id="manualAppointmentForm" class="bcg-form bcg-form-grid" aria-label="Agendamento simples">
+  <label class="bcg-field-wide">Nome da pessoa<input id="manualAppointmentName" class="bcg-input" type="text" placeholder="Digite o nome" maxlength="120" autocomplete="off" required></label>
+  <label id="manualAppointmentProfessionalField" class="bcg-field-wide" hidden>Agenda da profissional<select id="manualAppointmentProfessional" class="bcg-input"></select></label>
+  <label>Data<input id="manualAppointmentDate" class="bcg-input" type="date" required></label>
+  <label>Horário<input id="manualAppointmentTime" class="bcg-input" type="time" required></label>
+  <div class="bcg-form-actions bcg-field-wide"><button class="bcg-button" type="submit">Salvar agendamento</button><span id="manualAppointmentStatus" class="bcg-status" role="status" aria-live="polite"></span></div>
+  <small class="bcg-muted bcg-field-wide">Reserva de 1 hora. Você pode ajustar o horário e completar os dados depois.</small>
+</form>
+<details><summary>Agendamento com cadastro completo</summary><form id="collaboratorAppointmentForm" class="bcg-form bcg-form-grid">
         <label id="appointmentProfessionalField" hidden>Profissional<select id="appointmentProfessional" class="bcg-input"></select></label>
         <label>Cliente<select id="collaboratorAppointmentClient" class="bcg-input" required></select></label>
         <label>Procedimento<select id="collaboratorAppointmentProcedure" class="bcg-input" required></select></label>
@@ -49,7 +57,7 @@
         <label>Fim <span class="bcg-optional">opcional</span><input id="collaboratorAppointmentEnd" class="bcg-input" type="datetime-local"></label>
         <label class="bcg-field-wide">Observação administrativa <span class="bcg-optional">opcional</span><textarea id="collaboratorAppointmentNote" class="bcg-input bcg-textarea" rows="2"></textarea></label>
         <div class="bcg-form-actions bcg-field-wide"><button class="bcg-button" type="submit">Criar agendamento</button><span id="collaboratorAppointmentStatus" class="bcg-status"></span></div>
-      </form></details>
+      </form></details></details>
     </section>
 
     <section id="appointmentDetail" class="bcg-panel bcg-detail-panel" data-area-context="agenda" hidden>
