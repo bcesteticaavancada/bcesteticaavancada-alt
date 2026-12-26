@@ -192,7 +192,10 @@ insert into fixture values('support_delete_procedure',
 insert into public.procedimentos(id,nome,duracao_padrao,ativo,created_by)
 values(pg_temp.f('support_delete_procedure'),'Exclusão emergência CI',20,true,pg_temp.f('admin'));
 
+-- request.jwt.claims persiste na transação: sem redefinir o aal, o suporte
+-- herdaria o aal2 da seção anterior e o cenário "sem MFA" não existiria.
 select set_config('request.jwt.claim.sub',pg_temp.f('ordinary')::text,true);
+select set_config('request.jwt.claims','{"aal":"aal1"}',true);
 set local role authenticated;
 select is(private.bc_can_delete_finalized(),false,
   'Suporte sem MFA AAL2 não possui autorização final');
