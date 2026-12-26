@@ -3,3 +3,6 @@
 @import url('../../maya/maya-publica.css?v=20261225-maya');
 .bc-maya-button{z-index:990}
 .bc-maya-panel{z-index:991}
+.bc-maya-confirm{display:flex;gap:8px;margin:4px 0 8px}
+.bc-maya-confirm button{min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid rgba(190,153,84,.55);background:#fffdf9;color:#4a3423;font-weight:700;cursor:pointer}
+.bc-maya-confirm button:first-child{background:linear-gradient(145deg,#c9a56a,#a97f3f);color:#fff;border-color:transparent}
