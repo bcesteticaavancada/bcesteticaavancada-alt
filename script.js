@@ -185,3 +185,19 @@ function ensureBCFooter(){
 ensureBCFooter();
 
 window.BCMenuReady=true;
+
+/* Service worker público (preparação TWA/PWA): registrado somente nas
+   páginas públicas que carregam este script, nunca na agenda, no
+   agendamento/pré-anamnese, na gestão ou no app beta. O próprio
+   service-worker.js também ignora esses caminhos e qualquer API. */
+(function registerBCPublicServiceWorker(){
+  if(isMobileBeta)return;
+  if(!window.navigator||!("serviceWorker" in window.navigator))return;
+  if(window.location.protocol!=="https:")return;
+  var path=window.location.pathname;
+  var blocked=["/agenda/","/agendamento/","/gestao/","/admin/","/backup/"];
+  if(blocked.some(function(prefix){return path.indexOf(prefix)===0;}))return;
+  window.addEventListener("load",function(){
+    window.navigator.serviceWorker.register("/service-worker.js",{scope:"/"}).catch(function(){});
+  });
+})();
