@@ -4,6 +4,8 @@
    Não consulta clientes, agenda, prontuário ou financeiro; não executa ações. */
 import { getCurrentProfile } from './js/auth.js?v=20261216';
 import { canUseMaya, listAppGuides, findAppGuide } from './maya-beta/app-guides.js';
+import { createBcGestaoClient } from './js/supabase-client.js';
+import * as acoes from './maya-acoes.js';
 
 const normalize = (value) => String(value || '')
   .toLocaleLowerCase('pt-BR')
@@ -99,6 +101,9 @@ async function init() {
   let items = null;
   let loading = null;
   let greeted = false;
+  let flow = null;
+  let supa = null;
+  const client = () => (supa ||= createBcGestaoClient(globalThis.supabase?.createClient));
 
   const button = document.createElement('button');
   button.type = 'button';
@@ -125,7 +130,7 @@ async function init() {
       '<input id="bcMayaGestaoInput" type="text" autocomplete="off" maxlength="240" placeholder="Pergunte sobre esta área ou um tratamento">' +
       '<button type="submit">Enviar</button>' +
     '</form>' +
-    '<p class="bc-maya-note">Orientações aprovadas pela equipe. Não digite dados de clientes, senhas ou informações de saúde aqui.</p>' +
+    '<p class="bc-maya-note">Posso buscar, cadastrar e alterar clientes e mexer na agenda com sua confirmação. Nunca digite senhas ou informações de saúde aqui.</p>' +
     '<div class="bc-maya-actions">' +
       '<a href="' + new URL('maya-beta/', base).href + '">Maya completa</a>' +
       '<a href="' + new URL('maya-beta/', base).href + '">Biblioteca de respostas</a>' +
@@ -172,9 +177,140 @@ async function init() {
     messages.scrollTop = messages.scrollHeight;
   }
 
+
+  function askConfirm(action) {
+    addMessage(action.summary + '\n\nPosso fazer?', 'maya');
+    const row = document.createElement('div');
+    row.className = 'bc-maya-confirm';
+    const yes = document.createElement('button');
+    yes.type = 'button'; yes.textContent = 'Confirmar';
+    const no = document.createElement('button');
+    no.type = 'button'; no.textContent = 'Cancelar';
+    yes.addEventListener('click', async () => {
+      row.remove();
+      try { addMessage(await acoes.confirmAction(action), 'maya'); }
+      catch (e) { addMessage(e.message || 'Não consegui concluir. Confira na tela e tente de novo.', 'maya'); }
+      flow = null;
+    });
+    no.addEventListener('click', () => { row.remove(); flow = null; addMessage('Cancelado, nada foi gravado.', 'maya'); });
+    row.append(yes, no);
+    messages.appendChild(row);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function pickList(items, label) {
+    addMessage(items.map((item, i) => (i + 1) + '. ' + label(item)).join('\n') + '\nDigite o número.', 'maya');
+  }
+
+  async function runFlow(query) {
+    const step = flow.step;
+    try {
+      if (flow.kind === 'cadastrar') {
+        if (step === 'nome') { flow.nome = query; flow.step = 'telefone'; addMessage('Qual o telefone/WhatsApp com DDD?', 'maya'); return; }
+        askConfirm(await acoes.prepareCreateClient({ client: client(), profile, nome: flow.nome, telefone: query }));
+        return;
+      }
+      if (flow.kind === 'buscar') {
+        const found = await acoes.searchClients({ client: client(), profile, query });
+        flow = null;
+        addMessage(found.length ? found.map((c) => '• ' + c.nome + (c.telefone ? ' — ' + c.telefone : '')).join('\n') : 'Não encontrei cliente com esse termo.', 'maya');
+        return;
+      }
+      if (flow.kind === 'alterar') {
+        if (step === 'quem') {
+          flow.options = await acoes.searchClients({ client: client(), profile, query });
+          if (!flow.options.length) { flow = null; addMessage('Não encontrei essa cliente.', 'maya'); return; }
+          flow.step = 'escolher'; pickList(flow.options, (c) => c.nome + (c.telefone ? ' — ' + c.telefone : '')); return;
+        }
+        if (step === 'escolher') {
+          flow.cliente = flow.options[Number(query) - 1];
+          if (!flow.cliente) { addMessage('Digite o número da lista.', 'maya'); return; }
+          flow.step = 'campo'; addMessage('O que altero: nome, telefone ou e-mail?', 'maya'); return;
+        }
+        if (step === 'campo') {
+          const field = query.toLocaleLowerCase('pt-BR').includes('tele') || query.includes('whats') ? 'telefone'
+            : query.toLocaleLowerCase('pt-BR').includes('mail') ? 'email' : 'nome';
+          flow.field = field; flow.step = 'valor';
+          addMessage('Qual o novo ' + field + '?', 'maya'); return;
+        }
+        askConfirm(await acoes.prepareUpdateClient({ client: client(), profile, clienteId: flow.cliente.id, field: flow.field, value: query }));
+        return;
+      }
+      if (flow.kind === 'agendar') {
+        if (step === 'quem') {
+          flow.options = await acoes.searchClients({ client: client(), profile, query });
+          if (!flow.options.length) { flow = null; addMessage('Não encontrei essa cliente. Quer cadastrar primeiro? Toque em Cadastrar cliente.', 'maya'); return; }
+          flow.step = 'escolher'; pickList(flow.options, (c) => c.nome); return;
+        }
+        if (step === 'escolher') {
+          flow.cliente = flow.options[Number(query) - 1];
+          if (!flow.cliente) { addMessage('Digite o número da lista.', 'maya'); return; }
+          flow.step = 'procedimento'; addMessage('Qual procedimento?', 'maya'); return;
+        }
+        if (step === 'procedimento') {
+          flow.procedimento = query;
+          if (profile.role === 'admin' || profile.pode_gerenciar_agendas) { flow.step = 'profissional'; addMessage('Com qual profissional?', 'maya'); }
+          else { flow.step = 'quando'; addMessage('Data e hora? Ex.: 26/12/2026 14:30', 'maya'); }
+          return;
+        }
+        if (step === 'profissional') { flow.profissional = query; flow.step = 'quando'; addMessage('Data e hora? Ex.: 26/12/2026 14:30', 'maya'); return; }
+        askConfirm(await acoes.prepareCreateAppointment({ client: client(), profile, cliente: flow.cliente, procedimento: flow.procedimento, profissional: flow.profissional || '', dataHora: query }));
+        return;
+      }
+      if (flow.kind === 'remarcar' || flow.kind === 'cancelar') {
+        if (step === 'quem') {
+          flow.options = await acoes.listClientAppointments({ client: client(), profile, clienteNome: query });
+          if (!flow.options.length) { flow = null; addMessage('Não achei agendamento futuro com esse nome na sua agenda.', 'maya'); return; }
+          flow.step = 'escolher'; pickList(flow.options, acoes.appointmentLabel); return;
+        }
+        if (step === 'escolher') {
+          flow.appointment = flow.options[Number(query) - 1];
+          if (!flow.appointment) { addMessage('Digite o número da lista.', 'maya'); return; }
+          if (flow.kind === 'cancelar') { askConfirm(await acoes.prepareCancel({ client: client(), profile, appointment: flow.appointment })); return; }
+          flow.step = 'quando'; addMessage('Nova data e hora? Ex.: 26/12/2026 14:30', 'maya'); return;
+        }
+        askConfirm(await acoes.prepareReschedule({ client: client(), profile, appointment: flow.appointment, dataHora: query }));
+        return;
+      }
+    } catch (e) {
+      flow = null;
+      addMessage(e.message || 'Não consegui concluir agora.', 'maya');
+    }
+  }
+
+  function startFlow(kind) {
+    const prompts = {
+      cadastrar: 'Vamos cadastrar. Qual o nome completo da cliente?',
+      buscar: 'Quem você procura? Nome ou parte do telefone.',
+      alterar: 'Alterar cadastro de quem? Nome ou telefone.',
+      agendar: 'Agendar para quem? Nome ou telefone da cliente.',
+      remarcar: 'Remarcar agendamento de quem?',
+      cancelar: 'Cancelar agendamento de quem?',
+    };
+    if (!acoes.canAct(profile, kind === 'cadastrar' ? 'cadastrar' : kind === 'buscar' ? 'buscar' : kind === 'alterar' ? 'alterar' : 'agendar')) {
+      addMessage('Seu perfil não permite esta ação pela Maya. Use a tela correspondente ou fale com a Mel.', 'maya');
+      return;
+    }
+    flow = { kind, step: kind === 'cadastrar' ? 'nome' : 'quem' };
+    addMessage(prompts[kind], 'maya');
+    input.focus();
+  }
+
   function answer(query) {
+    if (flow) { runFlow(query); return; }
+    const q = query.toLocaleLowerCase('pt-BR');
+    if (acoes.forbiddenIntent(query) && /(exclu|apag|arquiv|pag|comiss|financeir|prontu|anamnese|consent|permiss|senha)/.test(q)) {
+      addMessage('Isso eu não faço sozinha: exclusão, financeiro, prontuário, anamnese, consentimento, permissões e senhas ficam nas telas oficiais com a responsável. Posso te mostrar o caminho nos guias.', 'maya');
+      return;
+    }
+    if (/cadastr/.test(q)) { startFlow('cadastrar'); return; }
+    if (/remarc/.test(q)) { startFlow('remarcar'); return; }
+    if (/cancel/.test(q) && /agend|hor[aá]rio/.test(q)) { startFlow('cancelar'); return; }
+    if (/agend|marc(ar|a) (um )?(hor|atend)/.test(q)) { startFlow('agendar'); return; }
+    if (/alter|mud(ar|a) (o )?(telefone|whats|e-?mail|nome)|corrig/.test(q)) { startFlow('alterar'); return; }
+    if (/buscar|procurar|encontrar/.test(q) && /cliente/.test(q)) { startFlow('buscar'); return; }
     if (sensitiveData(query)) {
-      addMessage('Por segurança, não digite dados de clientes, senhas ou informações de saúde nesta conversa. Use os campos oficiais do painel.', 'maya');
+      addMessage('Por segurança, não digite senhas ou informações de saúde aqui. Para mexer em cadastro, toque em Cadastrar cliente ou Alterar cadastro que eu conduzo passo a passo.', 'maya');
       return;
     }
     const guide = findAppGuide(query, profile);
@@ -193,6 +329,15 @@ async function init() {
 
   function renderChips() {
     chips.replaceChildren();
+    const actions = [['Cadastrar cliente', 'cadastrar'], ['Buscar cliente', 'buscar'], ['Alterar cadastro', 'alterar'], ['Agendar', 'agendar'], ['Remarcar', 'remarcar'], ['Cancelar horário', 'cancelar']];
+    for (const [label, kind] of actions) {
+      if (!acoes.canAct(profile, kind === 'cadastrar' ? 'cadastrar' : kind === 'buscar' ? 'buscar' : kind === 'alterar' ? 'alterar' : 'agendar')) continue;
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.textContent = label;
+      chip.addEventListener('click', () => { addMessage(label, 'person'); startFlow(kind); });
+      chips.appendChild(chip);
+    }
     for (const guide of guidesForArea(areaFromHash(window.location.hash), profile)) {
       const chip = document.createElement('button');
       chip.type = 'button';
