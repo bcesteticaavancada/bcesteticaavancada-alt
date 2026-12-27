@@ -74,9 +74,22 @@ export function createHandler({ enabled, apiKey, identify, provider, base, clock
   let day = '';
   let dayCount = 0;
 
+  const ALLOWED_ORIGINS = new Set([
+    'https://www.bcesteticaavancada.com.br',
+    'https://bcesteticaavancada.com.br',
+    'https://bcesteticaavancada.github.io',
+  ]);
   return async function handle(req) {
-    const headers = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff' };
+    const origin = req.headers.get('origin');
+    const headers = {
+      'Cache-Control': 'no-store', 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff',
+      'Access-Control-Allow-Origin': origin && ALLOWED_ORIGINS.has(origin) ? origin : 'https://www.bcesteticaavancada.com.br',
+      'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info',
+      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Vary': 'Origin',
+    };
     const reply = (status, data) => new Response(JSON.stringify(data), { status, headers });
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     if (!enabled || !apiKey) return reply(503, { error: 'maya_ia_desligada' });
     if (req.method !== 'POST') return reply(405, { error: 'metodo' });
     const bearer = req.headers.get('authorization') || '';
