@@ -54,8 +54,8 @@ test('página de contato apresenta o chat como canal da cliente', () => {
 test('página do chat explica como entra, horário e não urgência', () => {
   const html = read('conversa/index.html');
   assert.match(html, /canal direto de conversa com a equipe da BC/);
-  assert.match(html, /e-mail do seu cadastro/);
-  assert.match(html, /confirme o telefone cadastrado/);
+  assert.match(html, /cadastre-se na hora com nome, WhatsApp e e-mail/);
+  assert.match(html, /sem esperar liberação/);
   assert.match(html, /não é canal de urgência/);
   assert.match(html, /segunda a sábado, das 9h às 19h/);
   assert.match(html, /id="chatClienteSairVinculo"/);

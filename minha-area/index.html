@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minha área • BC Estética Avançada</title>
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <link rel="stylesheet" href="../gestao/assets/gestao.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#171310">
+</head>
+<body class="bcg-page">
+  <main class="bcg-dashboard-main">
+    <p class="bcg-eyebrow">BC ESTÉTICA AVANÇADA</p>
+    <h1>Minha área</h1>
+    <p class="bcg-lead">Seus horários, seus dados e o chat com a equipe em um só lugar. Cadastre-se em menos de um minuto — sem esperar liberação. Se você já é cliente e usar o mesmo e-mail e WhatsApp do cadastro, sua área nasce ligada ao seu histórico.</p>
+    <p id="areaStatus" class="bcg-status" role="status" aria-live="polite">Carregando…</p>
+
+    <section id="areaCadastro" hidden>
+      <h2>Criar minha conta</h2>
+      <form id="areaCadastroForm" class="bcg-form">
+        <label>Nome<input class="bcg-input" name="nome" autocomplete="name" required></label>
+        <label>WhatsApp com DDD<input class="bcg-input" name="telefone" type="tel" autocomplete="tel" required></label>
+        <label>E-mail<input class="bcg-input" name="email" type="email" autocomplete="email" required></label>
+        <label>Senha<input class="bcg-input" name="password" type="password" autocomplete="new-password" minlength="6" required></label>
+        <label class="bcg-muted"><input type="checkbox" name="consentimento" required>
+          Autorizo a BC Estética Avançada a usar meu nome, WhatsApp e e-mail para minha área da cliente, meus agendamentos e o chat com a equipe. Sem propaganda embutida neste aceite, e posso pedir a exclusão dos meus dados.</label>
+        <button class="bcg-button" type="submit">Criar conta e entrar</button>
+      </form>
+      <button class="bcg-small-button" id="areaIrEntrar" type="button">Já tenho conta</button>
+    </section>
+
+    <section id="areaEntrar" hidden>
+      <h2>Entrar</h2>
+      <form id="areaEntrarForm" class="bcg-form">
+        <label>E-mail<input class="bcg-input" name="email" type="email" autocomplete="email" required></label>
+        <label>Senha<input class="bcg-input" name="password" type="password" autocomplete="current-password" required></label>
+        <button class="bcg-button" type="submit">Entrar</button>
+      </form>
+      <button class="bcg-small-button" id="areaIrCadastro" type="button">Criar conta grátis</button>
+    </section>
+
+    <section id="areaCompletar" hidden>
+      <h2>Quase lá</h2>
+      <p>Confirme seu nome e WhatsApp para liberar sua área e o chat. Ninguém precisa aprovar.</p>
+      <form id="areaCompletarForm" class="bcg-form">
+        <label>Nome<input class="bcg-input" name="nome" autocomplete="name" required></label>
+        <label>WhatsApp com DDD<input class="bcg-input" name="telefone" type="tel" autocomplete="tel" required></label>
+        <label class="bcg-muted"><input type="checkbox" name="consentimento" required>
+          Autorizo o uso do meu nome, WhatsApp e e-mail para minha área, agendamentos e chat com a equipe, sem propaganda embutida neste aceite.</label>
+        <button class="bcg-button" type="submit">Liberar minha área</button>
+      </form>
+      <button class="bcg-small-button" id="areaSairCompletar" type="button">Sair</button>
+    </section>
+
+    <section id="areaPerfil" hidden>
+      <div class="bcg-form-actions">
+        <a class="bcg-button" href="../conversa/">Falar com a BC</a>
+        <a class="bcg-button" href="../agenda/">Agendar horário</a>
+        <button class="bcg-small-button" id="areaSair" type="button">Sair</button>
+      </div>
+
+      <h2>Meus próximos horários</h2>
+      <div id="areaProximos"></div>
+
+      <h2>Meu histórico</h2>
+      <div id="areaHistorico"></div>
+
+      <h2>Meus dados</h2>
+      <form id="areaDadosForm" class="bcg-form">
+        <label>Nome<input class="bcg-input" name="nome" autocomplete="name" required></label>
+        <label>WhatsApp com DDD<input class="bcg-input" name="telefone" type="tel" autocomplete="tel" required></label>
+        <label>E-mail<input class="bcg-input" name="email" type="email" disabled></label>
+        <button class="bcg-button" type="submit">Salvar dados</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module">
+import { createBcGestaoClient } from '../gestao/js/supabase-client.js';
+import {
+  getAreaProfile,
+  registerAreaCliente,
+  updateAreaProfile,
+} from '../gestao/js/area-cliente-api.js';
+
+const client = createBcGestaoClient(globalThis.supabase?.createClient);
+const status = document.getElementById('areaStatus');
+const sections = {
+  cadastro: document.getElementById('areaCadastro'),
+  entrar: document.getElementById('areaEntrar'),
+  completar: document.getElementById('areaCompletar'),
+  perfil: document.getElementById('areaPerfil'),
+};
+const show = (name, text = '') => {
+  Object.entries(sections).forEach(([key, el]) => { el.hidden = key !== name; });
+  status.textContent = text;
+};
+const escapeHtml = (value) => String(value ?? '')
+  .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+const PENDING_KEY = 'bc-area-pendente';
+
+const fmt = (iso) => new Date(iso).toLocaleString('pt-BR', {
+  weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+});
+const statusLabel = { agendado: 'Agendado', atendido: 'Atendido', cancelado: 'Cancelado', faltou: 'Faltou' };
+
+function renderList(el, items, emptyText) {
+  el.innerHTML = items?.length ? items.map((item) => `
+    <div class="bcg-empty">
+      <strong>${escapeHtml(fmt(item.inicio))}</strong>
+      ${item.procedimento ? ` • ${escapeHtml(item.procedimento)}` : ''}
+      ${item.profissional ? ` • com ${escapeHtml(item.profissional)}` : ''}
+      • ${escapeHtml(statusLabel[item.status] ?? item.status)}
+    </div>`).join('') : `<div class="bcg-empty">${escapeHtml(emptyText)}</div>`;
+}
+
+async function loadProfile() {
+  const profile = await getAreaProfile({ client });
+  const form = document.getElementById('areaDadosForm');
+  form.nome.value = profile.nome ?? '';
+  form.telefone.value = profile.telefone ?? '';
+  form.email.value = profile.email ?? '';
+  renderList(document.getElementById('areaProximos'), profile.proximos,
+    'Nenhum horário marcado. Toque em Agendar horário quando quiser.');
+  renderList(document.getElementById('areaHistorico'), profile.historico,
+    'Seu histórico de atendimentos aparece aqui.');
+  show('perfil', `Olá, ${String(profile.nome ?? '').split(' ')[0]}.`);
+}
+
+async function completeRegistration({ nome, telefone, consentimento }) {
+  await registerAreaCliente({ client, nome, telefone, consentimento });
+  localStorage.removeItem(PENDING_KEY);
+  await loadProfile();
+}
+
+async function boot() {
+  const { data } = await client.auth.getSession();
+  if (!data?.session?.user) { show('cadastro'); return; }
+  try {
+    await loadProfile();
+  } catch {
+    const pending = JSON.parse(localStorage.getItem(PENDING_KEY) ?? 'null');
+    if (pending?.nome && pending?.telefone) {
+      try {
+        await completeRegistration({ ...pending, consentimento: true });
+        return;
+      } catch { /* cai para o formulário */ }
+    }
+    show('completar');
+  }
+}
+
+document.getElementById('areaCadastroForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const nome = String(form.get('nome') ?? '').trim();
+  const telefone = String(form.get('telefone') ?? '').trim();
+  const email = String(form.get('email') ?? '').trim();
+  const password = String(form.get('password') ?? '');
+  try {
+    const { data, error } = await client.auth.signUp({ email, password });
+    if (error) throw error;
+    if (data?.session) {
+      await completeRegistration({ nome, telefone, consentimento: true });
+    } else {
+      // Confirmação de e-mail ligada no Supabase: guarda nome/WhatsApp
+      // neste aparelho e completa sozinho no primeiro login.
+      localStorage.setItem(PENDING_KEY, JSON.stringify({ nome, telefone }));
+      show('entrar', 'Conta criada. Confirme o e-mail que enviamos e entre — sua área libera sozinha.');
+    }
+  } catch (error) {
+    status.textContent = /already|registered|exists/i.test(error.message ?? '')
+      ? 'Este e-mail já tem conta. Toque em Já tenho conta e entre.'
+      : (error.message || 'Não foi possível criar a conta.');
+  }
+});
+
+document.getElementById('areaEntrarForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const { error } = await client.auth.signInWithPassword({
+    email: String(form.get('email') ?? '').trim(),
+    password: String(form.get('password') ?? ''),
+  });
+  if (error) { status.textContent = 'E-mail ou senha inválidos.'; return; }
+  await boot();
+});
+
+document.getElementById('areaCompletarForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  try {
+    await completeRegistration({
+      nome: String(form.get('nome') ?? ''),
+      telefone: String(form.get('telefone') ?? ''),
+      consentimento: form.get('consentimento') === 'on',
+    });
+  } catch (error) { status.textContent = error.message; }
+});
+
+document.getElementById('areaDadosForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  try {
+    await updateAreaProfile({
+      client,
+      nome: String(form.get('nome') ?? ''),
+      telefone: String(form.get('telefone') ?? ''),
+    });
+    status.textContent = 'Dados salvos.';
+  } catch (error) { status.textContent = error.message; }
+});
+
+document.getElementById('areaIrEntrar').addEventListener('click', () => show('entrar'));
+document.getElementById('areaIrCadastro').addEventListener('click', () => show('cadastro'));
+['areaSair', 'areaSairCompletar'].forEach((id) => document.getElementById(id)
+  .addEventListener('click', async () => {
+    await client.auth.signOut().catch(() => {});
+    show('entrar');
+  }));
+
+boot();
+  </script>
+</body>
+</html>
