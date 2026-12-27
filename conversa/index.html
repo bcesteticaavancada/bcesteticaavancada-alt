@@ -41,8 +41,10 @@
         <form class="bcg-chat-form" id="chatClienteForm">
           <label class="bcg-sr-only" for="chatClienteInput">Mensagem</label>
           <textarea id="chatClienteInput" class="bcg-input" rows="2" maxlength="4000" placeholder="Escreva para a BC…"></textarea>
-          <button class="bcg-button" type="submit">Enviar</button>
+          <button class="bcg-button" id="chatClienteEnviar" type="submit">Enviar</button>
         </form>
+        <p id="chatClienteEncerrada" hidden>Esta conversa foi encerrada pela equipe.
+          <button class="bcg-small-button" id="chatClienteNova" type="button">Abrir nova conversa</button></p>
       </div>
       <button class="bcg-small-button" id="chatClienteSair" type="button">Sair</button>
     </section>
@@ -56,7 +58,9 @@ import {
   listChatMessages,
   markChatRead,
   openChatConversation,
+  deleteChatMessage,
   sendChatMessage,
+  subscribeChatConversation,
   subscribeChatMessages,
 } from '../gestao/js/chat-api.js';
 
@@ -78,6 +82,16 @@ const escapeHtml = (value) => String(value ?? '')
 let conversationId = null;
 let myUserId = null;
 let unsubscribe = null;
+let unsubscribeConv = null;
+let conversationStatus = null;
+
+function setClosedUi(closed) {
+  conversationStatus = closed ? 'encerrada' : conversationStatus;
+  document.getElementById('chatClienteInput').disabled = closed;
+  document.getElementById('chatClienteEnviar').disabled = closed;
+  document.getElementById('chatClienteEncerrada').hidden = !closed;
+  if (closed) status.textContent = 'Conversa encerrada. Abra uma nova para falar com a BC.';
+}
 
 async function renderMessages() {
   const messages = await listChatMessages({ client, conversationId });
@@ -86,15 +100,33 @@ async function renderMessages() {
     <div class="bcg-chat-bubble${message.sender_user_id === myUserId ? ' is-mine' : ''}">
       <p>${message.deleted_at ? '<em>Mensagem apagada</em>' : escapeHtml(message.corpo)}</p>
       <small>${escapeHtml(new Date(message.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</small>
+      ${!message.deleted_at && message.sender_user_id === myUserId
+        ? `<button class="bcg-small-button" type="button" data-delete-message="${escapeHtml(message.id)}">Apagar</button>` : ''}
     </div>`).join('') : '<div class="bcg-empty">Envie a primeira mensagem para a equipe da BC.</div>';
   box.scrollTop = box.scrollHeight;
+  box.querySelectorAll('[data-delete-message]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      try {
+        await deleteChatMessage({ client, messageId: button.dataset.deleteMessage });
+        await renderMessages();
+      } catch (error) { status.textContent = error.message; }
+    });
+  });
 }
 
 async function openConversation() {
   const conversation = await openChatConversation({ client });
   conversationId = conversation.id;
+  conversationStatus = conversation.status;
   show('conversa');
+  setClosedUi(conversation.status === 'encerrada');
   unsubscribe?.();
+  unsubscribeConv?.();
+  unsubscribeConv = subscribeChatConversation({
+    client,
+    conversationId,
+    onChange: (row) => { if (row?.status === 'encerrada') setClosedUi(true); },
+  });
   unsubscribe = subscribeChatMessages({
     client,
     conversationId,
@@ -152,12 +184,18 @@ document.getElementById('chatClienteForm').addEventListener('submit', async (eve
     input.value = '';
     await renderMessages();
   } catch (error) {
-    status.textContent = error.message;
+    if (/encerrada/i.test(error.message ?? '')) setClosedUi(true);
+    else status.textContent = error.message;
   }
+});
+
+document.getElementById('chatClienteNova').addEventListener('click', async () => {
+  try { await openConversation(); } catch (error) { status.textContent = error.message; }
 });
 
 document.getElementById('chatClienteSair').addEventListener('click', async () => {
   unsubscribe?.();
+  unsubscribeConv?.();
   await client.auth.signOut().catch(() => {});
   show('login');
 });
