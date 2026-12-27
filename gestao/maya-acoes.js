@@ -45,6 +45,28 @@ function deny(profile, action) {
   if (!canAct(profile, action)) throw new Error('Seu perfil não permite esta ação pela Maya. Use a tela correspondente ou fale com a Mel.');
 }
 
+/* Códigos crus do banco viram mensagem amigável; código interno nunca vaza. */
+const FRIENDLY_ERRORS = {
+  slot_unavailable: 'Esse horário não está disponível para essa profissional. Quer tentar outro horário?',
+  period: 'Esse período não está aberto na agenda dessa profissional. Quer tentar outra data?',
+  profile: 'Não consegui confirmar o perfil dessa profissional na agenda. Confira na tela da agenda.',
+  invalid: 'Alguma informação do agendamento não foi aceita. Confira cliente, procedimento e horário e tente de novo.',
+  rate_limit_exceeded: 'Muitas tentativas seguidas. Aguarde um instante e tente de novo.',
+};
+export function friendlyAgendaError(error) {
+  const raw = String(error?.message || error || '');
+  for (const [code, message] of Object.entries(FRIENDLY_ERRORS)) {
+    if (raw.includes(code)) return Object.assign(new Error(message), { code });
+  }
+  if (/^[a-z][a-z0-9_]*$/.test(raw.trim())) return new Error('Não consegui concluir na agenda agora. Confira na tela da agenda e tente de novo.');
+  return error instanceof Error ? error : new Error(raw || 'Não consegui concluir agora.');
+}
+
+/* Desambiguação não é erro final: carrega as opções para o fluxo continuar. */
+function ambiguous(field, options, message) {
+  return Object.assign(new Error(message), { code: 'maya-ambiguo', field, options });
+}
+
 function pending(kind, summary, run) {
   return { kind, summary, confirmed: false, run };
 }
@@ -116,10 +138,13 @@ async function resolveProcedure({ client, profile, professionalId, procedureName
     ? await listEligibleProcedures({ client, professionalUserId: professionalId }).catch(() => listActiveProcedures({ client }))
     : await listActiveProcedures({ client });
   const term = normalize(procedureName);
+  const exact = list.find((p) => normalize(p.nome) === term);
+  if (exact) return exact;
   const found = list.filter((p) => normalize(p.nome).includes(term));
   if (found.length === 1) return found[0];
   if (!found.length) throw new Error(`Não encontrei procedimento parecido com "${procedureName}". Confira o nome na biblioteca.`);
-  throw new Error(`Encontrei mais de um procedimento: ${found.slice(0, 5).map((p) => p.nome).join('; ')}. Qual deles?`);
+  const options = found.slice(0, 5).map((p) => p.nome);
+  throw ambiguous('procedimento', options, `Encontrei mais de um procedimento parecido. Qual deles?`);
 }
 
 async function resolveProfessional({ client, profile, professionalName }) {
@@ -128,9 +153,12 @@ async function resolveProfessional({ client, profile, professionalName }) {
   if (!professionalName) throw new Error('Para qual profissional?');
   const staff = await listStaffDirectory({ client });
   const term = normalize(professionalName);
+  const exact = staff.find((s) => normalize(s.display_name) === term);
+  if (exact) return exact;
   const found = staff.filter((s) => normalize(s.display_name).includes(term));
   if (found.length === 1) return found[0];
-  throw new Error(found.length ? `Mais de uma profissional parecida: ${found.map((s) => s.display_name).join('; ')}.` : `Não encontrei a profissional "${professionalName}".`);
+  if (!found.length) throw new Error(`Não encontrei a profissional "${professionalName}".`);
+  throw ambiguous('profissional', found.slice(0, 5).map((s) => s.display_name), 'Encontrei mais de uma profissional parecida. Qual delas?');
 }
 
 export async function prepareCreateAppointment({ client, profile, cliente, procedimento, profissional = '', dataHora }) {
@@ -143,7 +171,7 @@ export async function prepareCreateAppointment({ client, profile, cliente, proce
   return pending('criar-agendamento',
     `Criar agendamento:\n• Cliente: ${cliente.nome}\n• Procedimento: ${procedure.nome}\n• Profissional: ${professional.display_name}\n• Quando: ${when}`,
     async () => {
-      await createAppointment({ client, clienteId: cliente.id, colaboradoraUserId: professional.user_id, procedimentoId: procedure.id, inicioIso });
+      await createAppointment({ client, clienteId: cliente.id, colaboradoraUserId: professional.user_id, procedimentoId: procedure.id, inicioIso }).catch((e) => { throw friendlyAgendaError(e); });
       return `Agendamento criado para ${cliente.nome} (${procedure.nome}) em ${when} com ${professional.display_name}.`;
     });
 }
@@ -170,7 +198,7 @@ export async function prepareReschedule({ client, profile, appointment, dataHora
   return pending('remarcar-agendamento',
     `Remarcar:\n• ${appointmentLabel(appointment)}\n• Novo horário: ${when}`,
     async () => {
-      await updateAppointment({ client, appointmentId: appointment.id, procedimentoId: appointment.procedimento_id, inicioIso });
+      await updateAppointment({ client, appointmentId: appointment.id, procedimentoId: appointment.procedimento_id, inicioIso }).catch((e) => { throw friendlyAgendaError(e); });
       return `Agendamento remarcado para ${when}.`;
     });
 }
@@ -180,7 +208,7 @@ export async function prepareCancel({ client, profile, appointment }) {
   return pending('cancelar-agendamento',
     `Cancelar agendamento:\n• ${appointmentLabel(appointment)}\nO registro não é apagado; ele fica como cancelado no histórico.`,
     async () => {
-      await setAppointmentStatus({ client, appointmentId: appointment.id, status: 'cancelado' });
+      await setAppointmentStatus({ client, appointmentId: appointment.id, status: 'cancelado' }).catch((e) => { throw friendlyAgendaError(e); });
       return 'Agendamento cancelado.';
     });
 }
