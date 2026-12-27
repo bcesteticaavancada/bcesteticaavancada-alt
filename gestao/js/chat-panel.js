@@ -1,10 +1,17 @@
 import {
+  approveClientLink,
   chatUnreadTotal,
   closeChat,
+  deleteChatMessage,
   listChatConversations,
+  listChatLinks,
   listChatMessages,
+  listChatStaff,
   markChatRead,
+  reassignChat,
   sendChatMessage,
+  subscribeChatBadge,
+  subscribeChatConversation,
   subscribeChatMessages,
 } from './chat-api.js';
 
@@ -31,6 +38,7 @@ export function renderChatShell(root) {
     </div>
     <p class="bcg-chat-notice" role="note">${escapeHtml(CHAT_NOTICE)}</p>
     <p class="bcg-status" data-chat-status role="status" aria-live="polite"></p>
+    <div data-chat-links></div>
     <div class="bcg-chat-layout">
       <div class="bcg-chat-list" data-chat-list><div class="bcg-empty">Carregando conversas…</div></div>
       <div class="bcg-chat-thread" data-chat-thread>
@@ -41,23 +49,28 @@ export function renderChatShell(root) {
     status: root.querySelector('[data-chat-status]'),
     list: root.querySelector('[data-chat-list]'),
     thread: root.querySelector('[data-chat-thread]'),
+    links: root.querySelector('[data-chat-links]'),
   };
 }
 
-export async function initChatPanel({ client, profile, root = document }) {
+export async function initChatPanel({ client, profile, root = document, onUnreadChange = null }) {
   const host = root.getElementById('conversas');
   if (!host) return { refresh: async () => {} };
   const ui = renderChatShell(host);
   let conversations = [];
   let currentId = null;
   let unsubscribe = null;
+  let unsubscribeConv = null;
   let pollTimer = null;
+  let staff = [];
 
   const setStatus = (text) => { ui.status.textContent = text ?? ''; };
 
   function renderList() {
     if (!conversations.length) {
-      ui.list.innerHTML = '<div class="bcg-empty">Nenhuma conversa ainda. As conversas aparecem quando a cliente vinculada fala com a BC ou quando a equipe abre uma conversa.</div>';
+      ui.list.innerHTML = profile?.role === 'admin'
+        ? '<div class="bcg-empty">Nenhuma conversa ainda. As conversas aparecem quando a cliente vinculada fala com a BC ou quando a equipe abre uma conversa.</div>'
+        : '<div class="bcg-empty">Nenhuma conversa atribuída a você no momento.</div>';
       return;
     }
     ui.list.innerHTML = conversations.map((item) => `
@@ -79,11 +92,44 @@ export async function initChatPanel({ client, profile, root = document }) {
     });
   }
 
+  async function renderLinks() {
+    if (profile?.role !== 'admin' || !ui.links) return;
+    try {
+      const links = await listChatLinks({ client });
+      const pendentes = links.filter((l) => l.status === 'pendente');
+      const confirmados = links.filter((l) => l.status === 'confirmado');
+      if (!pendentes.length && !confirmados.length) { ui.links.innerHTML = ''; return; }
+      const row = (l, actions) => `
+        <div class="bcg-chat-item">
+          <span class="bcg-chat-item-top"><strong>${escapeHtml(l.cliente_nome ?? 'Cliente')}</strong>
+          <small>${escapeHtml(l.status)}</small></span>
+          <span class="bcg-chat-item-preview">Conta: ${escapeHtml(l.conta_email ?? '—')}</span>
+          <span class="bcg-chat-item-meta">${actions}</span>
+        </div>`;
+      ui.links.innerHTML = `
+        ${pendentes.length ? `<h3>Vínculos aguardando aprovação</h3>${pendentes.map((l) => row(l, `
+          <button type="button" class="bcg-small-button" data-link-approve="${escapeHtml(l.user_id)}">Aprovar</button>
+          <button type="button" class="bcg-small-button" data-link-reject="${escapeHtml(l.user_id)}">Recusar</button>`)).join('')}` : ''}
+        ${confirmados.length ? `<h3>Clientes vinculadas ao chat</h3>${confirmados.map((l) => row(l, `
+          <button type="button" class="bcg-small-button" data-link-reject="${escapeHtml(l.user_id)}">Revogar</button>`)).join('')}` : ''}`;
+      ui.links.querySelectorAll('[data-link-approve]').forEach((b) => b.addEventListener('click', async () => {
+        try { await approveClientLink({ client, userId: b.dataset.linkApprove, confirm: true }); await refreshList(); }
+        catch (error) { setStatus(error.message); }
+      }));
+      ui.links.querySelectorAll('[data-link-reject]').forEach((b) => b.addEventListener('click', async () => {
+        try { await approveClientLink({ client, userId: b.dataset.linkReject, confirm: false }); await refreshList(); }
+        catch (error) { setStatus(error.message); }
+      }));
+    } catch { ui.links.innerHTML = ''; }
+  }
+
   async function refreshList() {
     try {
       conversations = await listChatConversations({ client });
       renderList();
       setStatus('');
+      renderLinks();
+      onUnreadChange?.();
     } catch (error) {
       // Migration ainda não aplicada: tela fica inerte sem quebrar o painel.
       ui.list.innerHTML = '<div class="bcg-empty">Chat ainda não ativado neste ambiente.</div>';
@@ -98,14 +144,22 @@ export async function initChatPanel({ client, profile, root = document }) {
       <div class="bcg-chat-thread-head">
         <strong>${escapeHtml(conversation.cliente_nome ?? 'Cliente')}</strong>
         <span>${escapeHtml(conversation.status)}${conversation.assigned_nome ? ` · ${escapeHtml(conversation.assigned_nome)}` : ''}</span>
-        ${profile?.role === 'admin' && conversation.status !== 'encerrada'
-          ? '<button type="button" class="bcg-small-button" data-chat-close>Encerrar</button>' : ''}
+        ${profile?.role === 'admin' && conversation.status !== 'encerrada' ? `
+          <label class="bcg-sr-only" for="bcChatAssign">Responsável</label>
+          <select id="bcChatAssign" class="bcg-input">
+            <option value="">Sem responsável</option>
+            ${staff.map((m) => `<option value="${escapeHtml(m.user_id)}"${m.user_id === conversation.assigned_staff_user_id ? ' selected' : ''}>${escapeHtml(m.display_name)}</option>`).join('')}
+          </select>
+          <button type="button" class="bcg-small-button" data-chat-reassign>Redistribuir</button>
+          <button type="button" class="bcg-small-button" data-chat-close>Encerrar</button>` : ''}
       </div>
       <div class="bcg-chat-messages" data-chat-messages>
         ${messages.length ? messages.map((message) => `
           <div class="bcg-chat-bubble${message.sender_user_id === mine ? ' is-mine' : ''}">
             <p>${message.deleted_at ? '<em>Mensagem apagada</em>' : escapeHtml(message.corpo)}</p>
             <small>${escapeHtml(formatWhen(message.created_at))}</small>
+            ${!message.deleted_at && (message.sender_user_id === mine || profile?.role === 'admin')
+              ? `<button type="button" class="bcg-small-button" data-chat-delete="${escapeHtml(message.id)}">Apagar</button>` : ''}
           </div>`).join('') : '<div class="bcg-empty">Nenhuma mensagem nesta conversa.</div>'}
       </div>
       <form class="bcg-chat-form" data-chat-form>
@@ -119,10 +173,33 @@ export async function initChatPanel({ client, profile, root = document }) {
     ui.thread.querySelector('[data-chat-close]')?.addEventListener('click', async () => {
       try {
         await closeChat({ client, conversationId: conversation.id });
+        conversation.status = 'encerrada';
+        await renderThread(conversation);
+        await refreshList();
+      } catch (error) { setStatus(error.message); }
+    });
+    ui.thread.querySelector('[data-chat-reassign]')?.addEventListener('click', async () => {
+      const select = ui.thread.querySelector('#bcChatAssign');
+      try {
+        await reassignChat({
+          client,
+          conversationId: conversation.id,
+          assignedStaffUserId: select?.value || null,
+        });
+        setStatus('Conversa redistribuída.');
         await refreshList();
         const updated = conversations.find((item) => item.id === conversation.id);
         if (updated) await renderThread(updated);
       } catch (error) { setStatus(error.message); }
+    });
+    ui.thread.querySelectorAll('[data-chat-delete]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        try {
+          await deleteChatMessage({ client, messageId: button.dataset.chatDelete });
+          await renderThread(conversation);
+          await refreshList();
+        } catch (error) { setStatus(error.message); }
+      });
     });
     ui.thread.querySelector('[data-chat-form]')?.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -149,6 +226,18 @@ export async function initChatPanel({ client, profile, root = document }) {
     const conversation = conversations.find((item) => item.id === conversationId);
     if (!conversation) return;
     unsubscribe?.();
+    unsubscribeConv?.();
+    unsubscribeConv = subscribeChatConversation({
+      client,
+      conversationId,
+      onChange: (row) => {
+        if (row?.status && row.status !== conversation.status) {
+          conversation.status = row.status;
+          renderThread(conversation).catch(() => {});
+        }
+        refreshList();
+      },
+    });
     unsubscribe = subscribeChatMessages({
       client,
       conversationId,
@@ -157,10 +246,14 @@ export async function initChatPanel({ client, profile, root = document }) {
     try {
       await renderThread(conversation);
       await markChatRead({ client, conversationId });
+      onUnreadChange?.();
       await refreshList();
     } catch (error) { setStatus(error.message); }
   }
 
+  if (profile?.role === 'admin') {
+    staff = await listChatStaff({ client }).catch(() => []);
+  }
   await refreshList();
   // Fallback de polling quando o Realtime não está disponível.
   pollTimer = setInterval(() => { refreshList(); }, 30000);
@@ -169,6 +262,7 @@ export async function initChatPanel({ client, profile, root = document }) {
     refresh: refreshList,
     destroy() {
       unsubscribe?.();
+      unsubscribeConv?.();
       if (pollTimer) clearInterval(pollTimer);
     },
   };
@@ -192,5 +286,9 @@ export function startChatBadge({ client, root = document, authorize } = {}) {
   }
   tick();
   const timer = setInterval(tick, 30000);
-  return { stop() { stopped = true; clearInterval(timer); }, refresh: tick };
+  const unsubscribeBadge = subscribeChatBadge({ client, onChange: tick });
+  return {
+    stop() { stopped = true; clearInterval(timer); unsubscribeBadge?.(); },
+    refresh: tick,
+  };
 }
