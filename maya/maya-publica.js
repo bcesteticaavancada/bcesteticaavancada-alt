@@ -151,7 +151,7 @@
       if (found) {
         addMessage(found.answer, 'maya');
       } else {
-        addMessage('Ainda não tenho uma resposta aprovada para isso. A equipe da BC pode te ajudar pelo WhatsApp, ou você pode agendar uma avaliação para conversar pessoalmente.', 'maya');
+        addMessage('Ainda não tenho uma resposta aprovada para isso. A equipe da BC pode te ajudar pelo WhatsApp, pelo chat Falar com a BC aqui do site, ou você pode agendar uma avaliação para conversar pessoalmente.', 'maya');
       }
     }).catch(function () {
       addMessage('Não consegui carregar minhas respostas agora. Fale com a equipe pelo WhatsApp ou tente de novo em instantes.', 'maya');

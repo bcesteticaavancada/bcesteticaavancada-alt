@@ -14,7 +14,8 @@
   <main class="bcg-dashboard-main">
     <p class="bcg-eyebrow">BC ESTÉTICA AVANÇADA</p>
     <h1>Falar com a BC</h1>
-    <p class="bcg-chat-notice" role="note">Este chat não é canal de urgência. Em emergência, procure atendimento imediato. Respondemos no horário de funcionamento da clínica.</p>
+    <p class="bcg-chat-intro">Este é o canal direto de conversa com a equipe da BC dentro do site. Entre com o e-mail do seu cadastro e confirme o telefone cadastrado para liberar a conversa; se algo não conferir, a equipe confirma manualmente.</p>
+    <p class="bcg-chat-notice" role="note">Este chat não é canal de urgência. Em emergência, procure atendimento imediato. Respondemos no horário de funcionamento da clínica: segunda a sábado, das 9h às 19h, com intervalo das 12h às 13h.</p>
     <p id="chatClienteStatus" class="bcg-status" role="status" aria-live="polite">Carregando…</p>
 
     <section id="chatClienteLogin" hidden>
@@ -33,6 +34,7 @@
         <label>Telefone do cadastro<input class="bcg-input" name="telefone" type="tel" autocomplete="tel" required></label>
         <button class="bcg-button" type="submit">Confirmar telefone</button>
       </form>
+      <button class="bcg-small-button" id="chatClienteSairVinculo" type="button">Sair</button>
     </section>
 
     <section id="chatClienteConversa" hidden>
@@ -193,12 +195,12 @@ document.getElementById('chatClienteNova').addEventListener('click', async () =>
   try { await openConversation(); } catch (error) { status.textContent = error.message; }
 });
 
-document.getElementById('chatClienteSair').addEventListener('click', async () => {
+['chatClienteSair', 'chatClienteSairVinculo'].forEach((id) => document.getElementById(id).addEventListener('click', async () => {
   unsubscribe?.();
   unsubscribeConv?.();
   await client.auth.signOut().catch(() => {});
   show('login');
-});
+}));
 
 boot();
   </script>
