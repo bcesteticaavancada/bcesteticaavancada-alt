@@ -34,6 +34,7 @@
   white-space: nowrap;
 }
 .bcg-chat-item-meta { font-size: 0.82rem; opacity: 0.75; }
+.bcg-chat-whatsapp { color: inherit; font-weight: 600; text-underline-offset: 2px; }
 .bcg-chat-thread {
   border: 1px solid var(--bcg-border, #ddd);
   border-radius: 12px;

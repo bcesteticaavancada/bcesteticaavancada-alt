@@ -23,6 +23,38 @@ const escapeHtml = (value) => String(value ?? '')
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
+// Telefone da cliente só chega da RPC para admin/responsável; aqui só
+// formata e monta o link de chamada. Sem número válido, não mostra nada.
+export function chatWhatsappDigits(value) {
+  let digits = String(value ?? '').replace(/\D/g, '');
+  if (digits.length === 10 || digits.length === 11) digits = `55${digits}`;
+  return digits.length === 12 || digits.length === 13 ? digits : '';
+}
+
+export function formatChatPhone(value) {
+  const digits = chatWhatsappDigits(value);
+  if (!digits) return '';
+  const local = digits.slice(2);
+  const ddd = local.slice(0, 2);
+  const rest = local.slice(2);
+  const split = rest.length === 9 ? 5 : 4;
+  return `(${ddd}) ${rest.slice(0, split)}-${rest.slice(split)}`;
+}
+
+export function chatWhatsappHref(value) {
+  const digits = chatWhatsappDigits(value);
+  return digits ? `https://wa.me/${digits}` : '';
+}
+
+const whatsappLine = (telefone, { link = false } = {}) => {
+  const formatted = formatChatPhone(telefone);
+  if (!formatted) return '';
+  const href = link ? chatWhatsappHref(telefone) : '';
+  return `WhatsApp: ${escapeHtml(formatted)}${href
+    ? ` · <a class="bcg-chat-whatsapp" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>`
+    : ''}`;
+};
+
 const formatWhen = (value) => {
   if (!value) return '';
   const date = new Date(value);
@@ -81,6 +113,8 @@ export async function initChatPanel({ client, profile, root = document, onUnread
           <small>${escapeHtml(formatWhen(item.last_message_at))}</small>
         </span>
         <span class="bcg-chat-item-preview">${escapeHtml(item.ultima_mensagem ?? 'Sem mensagens')}</span>
+        ${whatsappLine(item.cliente_telefone)
+          ? `<span class="bcg-chat-item-meta">${whatsappLine(item.cliente_telefone)}</span>` : ''}
         <span class="bcg-chat-item-meta">
           ${item.assigned_nome ? `Responsável: ${escapeHtml(item.assigned_nome)}` : 'Sem responsável'}
           · ${escapeHtml(item.status)}
@@ -104,6 +138,8 @@ export async function initChatPanel({ client, profile, root = document, onUnread
           <span class="bcg-chat-item-top"><strong>${escapeHtml(l.cliente_nome ?? 'Cliente')}</strong>
           <small>${escapeHtml(l.status)}</small></span>
           <span class="bcg-chat-item-preview">Conta: ${escapeHtml(l.conta_email ?? '—')}</span>
+          ${whatsappLine(l.cliente_telefone, { link: true })
+            ? `<span class="bcg-chat-item-meta">${whatsappLine(l.cliente_telefone, { link: true })}</span>` : ''}
           <span class="bcg-chat-item-meta">${actions}</span>
         </div>`;
       ui.links.innerHTML = `
@@ -144,6 +180,8 @@ export async function initChatPanel({ client, profile, root = document, onUnread
       <div class="bcg-chat-thread-head">
         <strong>${escapeHtml(conversation.cliente_nome ?? 'Cliente')}</strong>
         <span>${escapeHtml(conversation.status)}${conversation.assigned_nome ? ` · ${escapeHtml(conversation.assigned_nome)}` : ''}</span>
+        ${whatsappLine(conversation.cliente_telefone, { link: true })
+          ? `<span class="bcg-chat-item-meta">${whatsappLine(conversation.cliente_telefone, { link: true })}</span>` : ''}
         ${profile?.role === 'admin' && conversation.status !== 'encerrada' ? `
           <label class="bcg-sr-only" for="bcChatAssign">Responsável</label>
           <select id="bcChatAssign" class="bcg-input">
