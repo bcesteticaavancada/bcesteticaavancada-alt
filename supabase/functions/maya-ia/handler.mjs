@@ -1,0 +1,149 @@
+/* Maya IA — piloto interno na BC Gestão (fase 1 da proposta de 27/12/2026).
+   Desligada por padrão: sem MAYA_IA_ENABLED=true e sem GEMINI_API_KEY (secret
+   do servidor), responde 503 e o painel segue com o comportamento atual.
+   RAG simples sobre a base aprovada (base.json, gerada das respostas da Mel);
+   sem trecho na base, admite e sugere a Mel sem chamar o provedor. */
+
+export const LIMITS = {
+  maxQuestion: 500,
+  maxHistory: 6,
+  maxHistoryItem: 500,
+  maxTrechos: 4,
+  perUserPerHour: 30,
+  dailyCap: 300,
+};
+
+const normalize = (value) => String(value || '')
+  .toLocaleLowerCase('pt-BR')
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9 ]/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+
+const STOP = new Set(['para', 'como', 'qual', 'quais', 'isso', 'essa', 'esse', 'voce', 'voces', 'sobre', 'depois', 'antes', 'muito', 'tambem', 'pode', 'posso', 'quero', 'saber', 'fazer', 'fica', 'tem', 'uma', 'uns', 'das', 'dos', 'que', 'com', 'sem', 'por', 'pra', 'aqui', 'ainda', 'quando', 'onde', 'quem']);
+
+export function retrieve(base, query, max = LIMITS.maxTrechos) {
+  const q = normalize(query);
+  const words = [...new Set(q.split(' ').filter((w) => w.length >= 4 && !STOP.has(w)))];
+  if (!words.length) return [];
+  const scored = [];
+  for (const item of base) {
+    let score = 0;
+    for (const trigger of item.triggers || []) {
+      const t = normalize(trigger);
+      if (t.length >= 4 && q.includes(t)) score += 3 + Math.min(3, t.split(' ').length);
+    }
+    const question = normalize(item.question);
+    const answer = normalize(item.answer);
+    for (const word of words) {
+      if (question.includes(word)) score += 2;
+      else if (answer.includes(word)) score += 1;
+    }
+    if (score >= 3) scored.push({ item, score });
+  }
+  return scored.sort((a, b) => b.score - a.score).slice(0, max).map((s) => s.item);
+}
+
+export function buildPrompt({ pergunta, historico, trechos }) {
+  const base = trechos.map((t, i) => `[${i + 1}] ${t.question}\n${t.answer}`).join('\n\n');
+  const conversa = (historico || [])
+    .map((h) => (h.de === 'maya' ? 'Maya: ' : 'Equipe: ') + h.texto).join('\n');
+  return [
+    'Você é a Maya, assistente interna da BC Estética Avançada, conversando com a equipe da clínica no piloto interno.',
+    'Regras invioláveis:',
+    '- Responda SOMENTE com base nos trechos aprovados abaixo. Se a resposta não estiver neles, diga que não tem essa informação aprovada e sugira falar com a Mel. Nunca complete com conhecimento próprio.',
+    '- Nunca informe nem estime preço, valor ou parcelamento: encaminhe para a página de Valores e o WhatsApp da clínica.',
+    '- Nunca faça diagnóstico, indicação clínica individual nem promessa de resultado. Nesses casos, oriente avaliação com a Mel.',
+    '- Nunca peça dado pessoal de cliente (nome completo, CPF, telefone, e-mail, foto ou informação de saúde).',
+    '- Português do Brasil, tom acolhedor e direto, no máximo 120 palavras.',
+    '',
+    'Trechos aprovados:',
+    base,
+    conversa ? '\nConversa até aqui:\n' + conversa : '',
+    '\nPergunta da equipe: ' + pergunta,
+  ].join('\n');
+}
+
+const PRICE_INTENT = /\b(preco|valor|valores|custa|custo|parcel|desconto|promocao)\b/;
+const SENSITIVE = /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b|[^\s@]+@[^\s@]+\.[^\s@]+/;
+const PRICE_OUT = /R\$\s?\d/;
+
+export function createHandler({ enabled, apiKey, identify, provider, base, clock = () => new Date(), limits = LIMITS }) {
+  const perUser = new Map();
+  let day = '';
+  let dayCount = 0;
+
+  return async function handle(req) {
+    const headers = { 'Cache-Control': 'no-store', 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff' };
+    const reply = (status, data) => new Response(JSON.stringify(data), { status, headers });
+    if (!enabled || !apiKey) return reply(503, { error: 'maya_ia_desligada' });
+    if (req.method !== 'POST') return reply(405, { error: 'metodo' });
+    const bearer = req.headers.get('authorization') || '';
+    if (!/^Bearer [^\s]{1,8192}$/.test(bearer)) return reply(401, { error: 'sessao' });
+    let profile;
+    try { profile = await identify(bearer); } catch { return reply(503, { error: 'autenticacao_indisponivel' }); }
+    if (!profile?.active || !['admin', 'colaborador', 'admin_criacao'].includes(profile.role)) {
+      return reply(403, { error: 'perfil' });
+    }
+    let body;
+    try { body = await req.json(); } catch { return reply(400, { error: 'pedido' }); }
+    const pergunta = String(body?.pergunta || '').trim();
+    if (!pergunta || pergunta.length > limits.maxQuestion) return reply(400, { error: 'pergunta' });
+    const historico = (Array.isArray(body?.historico) ? body.historico : [])
+      .filter((h) => h && ['maya', 'equipe'].includes(h.de) && typeof h.texto === 'string')
+      .slice(-limits.maxHistory)
+      .map((h) => ({ de: h.de, texto: h.texto.slice(0, limits.maxHistoryItem) }));
+
+    if (SENSITIVE.test(pergunta) || pergunta.replace(/\D/g, '').length >= 10) {
+      return reply(200, {
+        resposta: 'No piloto eu não recebo dado pessoal de cliente. Para mexer em cadastro, use os atalhos de ação aqui do painel, que gravam com confirmação.',
+        fonte: 'guarda', transferir: false,
+      });
+    }
+    if (PRICE_INTENT.test(normalize(pergunta))) {
+      return reply(200, {
+        resposta: 'Valores eu não informo por aqui: confira a página de Valores do site ou confirme com a Mel antes de passar qualquer número.',
+        fonte: 'guarda', transferir: true,
+      });
+    }
+    const trechos = retrieve(base, pergunta, limits.maxTrechos);
+    if (!trechos.length) {
+      return reply(200, {
+        resposta: 'Não tenho uma resposta aprovada para isso na minha base. Melhor falar com a Mel — ela confirma e, se aprovar, entra na minha base.',
+        fonte: 'sem-base', transferir: true,
+      });
+    }
+
+    const now = clock();
+    const today = now.toISOString().slice(0, 10);
+    if (today !== day) { day = today; dayCount = 0; }
+    const hourKey = profile.id + ':' + now.toISOString().slice(0, 13);
+    if ((perUser.get(hourKey) || 0) >= limits.perUserPerHour || dayCount >= limits.dailyCap) {
+      return reply(200, {
+        resposta: 'Atingi meu limite de uso do piloto por agora. Use os guias e a biblioteca aqui do painel, ou fale com a Mel.',
+        fonte: 'limite', transferir: true,
+      });
+    }
+    perUser.set(hourKey, (perUser.get(hourKey) || 0) + 1);
+    dayCount += 1;
+
+    let texto;
+    try {
+      texto = await provider(buildPrompt({ pergunta, historico, trechos }));
+    } catch {
+      return reply(200, {
+        resposta: 'Minha IA está indisponível agora. Segue pelos guias e respostas aprovadas aqui do painel, ou fale com a Mel.',
+        fonte: 'erro-provedor', transferir: true,
+      });
+    }
+    texto = String(texto || '').trim().slice(0, 1200);
+    if (!texto || PRICE_OUT.test(texto)) {
+      return reply(200, {
+        resposta: 'Não consegui responder com segurança a partir da base aprovada. Melhor confirmar com a Mel.',
+        fonte: 'filtro-saida', transferir: true,
+      });
+    }
+    return reply(200, { resposta: texto, fonte: 'ia', transferir: false, trechos: trechos.map((t) => t.id) });
+  };
+}
