@@ -96,6 +96,14 @@ def target_version(prefix: str, logical_name: str) -> str:
 
 
 def main() -> None:
+    # config.toml traz db.migrations.enabled = false para a integração GitHub
+    # do Supabase nunca aplicar migrations em produção. No CI descartável o
+    # replay precisa das migrations, então religamos só neste checkout.
+    config = Path("supabase/config.toml")
+    text = config.read_text()
+    text = text.replace("[db.migrations]\nenabled = false", "[db.migrations]\nenabled = true", 1)
+    config.write_text(text)
+
     files = sorted(MIGRATIONS.glob("*.sql"))
     targets: list[tuple[Path, Path, str]] = []
     seen_versions: dict[str, Path] = {}
