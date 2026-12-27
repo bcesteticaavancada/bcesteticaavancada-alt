@@ -42,7 +42,7 @@ test('Maya pública carrega nas 14 páginas públicas com caminho relativo certo
     const html = read(page);
     const prefix = '../'.repeat(page.split('/').length - 1);
     assert.ok(html.includes(`href="${prefix}maya/maya-publica.css?v=20261225-maya"`), page + ' sem CSS da Maya');
-    assert.ok(html.includes(`src="${prefix}maya/maya-publica.js?v=20261225-maya"`), page + ' sem JS da Maya');
+    assert.ok(html.includes(`src="${prefix}maya/maya-publica.js?v=20261227-chat"`), page + ' sem JS da Maya');
   }
 });
 
