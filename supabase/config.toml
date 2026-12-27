@@ -6,6 +6,11 @@ auto_expose_new_tables = false
 # Match the active BC project when running disposable CI.
 major_version = 17
 
+# A integração GitHub do Supabase deploya só Edge Functions.
+# Migrations continuam manuais, em janela aprovada (há migrations seguradas).
+[db.migrations]
+enabled = false
+
 [functions.public-agenda]
 verify_jwt = false
 
