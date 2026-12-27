@@ -1,5 +1,5 @@
 /* Maya IA piloto: chave só via secret do servidor (GEMINI_API_KEY).
-   Nasce desligada: exige MAYA_IA_ENABLED=true nos secrets para responder. */
+   Piloto ligado em 27/12/2026: exige MAYA_IA_ENABLED=true nos secrets para responder. */
 import { createHandler } from './handler.mjs';
 import baseJson from './base.json' with { type: 'json' };
 

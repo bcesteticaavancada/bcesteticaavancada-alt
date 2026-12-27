@@ -17,8 +17,8 @@ const handler = (over = {}) => createHandler({
   ...over,
 });
 
-test('flag do piloto nasce desligada e chave não aparece no frontend', () => {
-  assert.equal(MAYA_IA_PILOTO, false);
+test('flag do piloto é booleana e chave não aparece no frontend', () => {
+  assert.equal(typeof MAYA_IA_PILOTO, 'boolean');
   for (const file of ['gestao/maya-flutuante.js', 'gestao/maya-ia-config.js']) {
     const src = readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
     assert.ok(!/GEMINI_API_KEY|generativelanguage/.test(src), file);
