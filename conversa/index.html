@@ -14,7 +14,7 @@
   <main class="bcg-dashboard-main">
     <p class="bcg-eyebrow">BC ESTÉTICA AVANÇADA</p>
     <h1>Falar com a BC</h1>
-    <p class="bcg-chat-intro">Este é o canal direto de conversa com a equipe da BC dentro do site. Entre com o e-mail do seu cadastro e confirme o telefone cadastrado para liberar a conversa; se algo não conferir, a equipe confirma manualmente.</p>
+    <p class="bcg-chat-intro">Este é o canal direto de conversa com a equipe da BC dentro do site. Entre com sua conta ou cadastre-se na hora com nome, WhatsApp e e-mail — sem esperar liberação. Se você já é cliente e usar o mesmo e-mail e WhatsApp do cadastro, a conversa nasce ligada ao seu histórico.</p>
     <p class="bcg-chat-notice" role="note">Este chat não é canal de urgência. Em emergência, procure atendimento imediato. Respondemos no horário de funcionamento da clínica: segunda a sábado, das 9h às 19h, com intervalo das 12h às 13h.</p>
     <p id="chatClienteStatus" class="bcg-status" role="status" aria-live="polite">Carregando…</p>
 
@@ -25,14 +25,17 @@
         <label>Senha<input class="bcg-input" name="password" type="password" autocomplete="current-password" required></label>
         <button class="bcg-button" type="submit">Entrar</button>
       </form>
-      <p class="bcg-muted">Ainda não tem senha? A ativação do seu acesso é feita pela equipe da BC. Fale com a clínica pelo canal habitual para ativar.</p>
+      <p class="bcg-muted">Ainda não tem conta? <a href="../minha-area/">Crie grátis em menos de um minuto</a> e fale com a equipe sem esperar liberação.</p>
     </section>
 
     <section id="chatClienteVinculo" hidden>
-      <p>Para proteger suas informações, confirme o telefone do seu cadastro na BC. Se o e-mail da conta for o mesmo do cadastro, o acesso é liberado na hora; senão, a equipe confirma manualmente.</p>
+      <p>Confirme seu nome e WhatsApp para liberar a conversa na hora. Ninguém precisa aprovar: se e-mail e WhatsApp forem os do seu cadastro, ligamos ao seu histórico; se não, criamos seu cadastro agora.</p>
       <form id="chatClienteVinculoForm" class="bcg-form">
-        <label>Telefone do cadastro<input class="bcg-input" name="telefone" type="tel" autocomplete="tel" required></label>
-        <button class="bcg-button" type="submit">Confirmar telefone</button>
+        <label>Nome<input class="bcg-input" name="nome" autocomplete="name" required></label>
+        <label>WhatsApp com DDD<input class="bcg-input" name="telefone" type="tel" autocomplete="tel" required></label>
+        <label class="bcg-muted"><input type="checkbox" name="consentimento" required>
+          Autorizo o uso do meu nome, WhatsApp e e-mail para o chat e minha área da cliente, sem propaganda embutida neste aceite.</label>
+        <button class="bcg-button" type="submit">Liberar conversa</button>
       </form>
       <button class="bcg-small-button" id="chatClienteSairVinculo" type="button">Sair</button>
     </section>
@@ -55,8 +58,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module">
 import { createBcGestaoClient } from '../gestao/js/supabase-client.js';
+import { registerAreaCliente } from '../gestao/js/area-cliente-api.js';
 import {
-  claimClientLink,
   listChatMessages,
   markChatRead,
   openChatConversation,
@@ -148,7 +151,7 @@ async function boot() {
   } catch {
     // Sem vínculo confirmado (ou chat ainda não ativado): pede o telefone
     // do cadastro sem revelar nenhum dado de cadastro.
-    show('vinculo', 'Falta confirmar seu cadastro para liberar a conversa.');
+    show('vinculo', 'Falta só confirmar nome e WhatsApp para liberar a conversa.');
   }
 }
 
@@ -167,12 +170,13 @@ document.getElementById('chatClienteVinculoForm').addEventListener('submit', asy
   event.preventDefault();
   const form = new FormData(event.currentTarget);
   try {
-    const result = await claimClientLink({ client, telefone: String(form.get('telefone') ?? '') });
-    if (result?.status === 'confirmado') {
-      await openConversation();
-    } else {
-      show('vinculo', 'Recebido. A equipe da BC vai confirmar seu cadastro e liberar a conversa. Se o telefone não for o do cadastro, confira e tente de novo.');
-    }
+    await registerAreaCliente({
+      client,
+      nome: String(form.get('nome') ?? ''),
+      telefone: String(form.get('telefone') ?? ''),
+      consentimento: form.get('consentimento') === 'on',
+    });
+    await openConversation();
   } catch (error) {
     status.textContent = error.message;
   }
