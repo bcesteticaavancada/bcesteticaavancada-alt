@@ -6,6 +6,7 @@ import { getCurrentProfile } from './js/auth.js?v=20261216';
 import { canUseMaya, listAppGuides, findAppGuide } from './maya-beta/app-guides.js';
 import { createBcGestaoClient } from './js/supabase-client.js';
 import * as acoes from './maya-acoes.js';
+import { MAYA_IA_PILOTO } from './maya-ia-config.js';
 
 const normalize = (value) => String(value || '')
   .toLocaleLowerCase('pt-BR')
@@ -103,6 +104,7 @@ async function init() {
   let greeted = false;
   let flow = null;
   let supa = null;
+  const iaHistorico = [];
   const client = () => (supa ||= createBcGestaoClient(globalThis.supabase?.createClient));
 
   const button = document.createElement('button');
@@ -337,6 +339,28 @@ async function init() {
     input.focus();
   }
 
+  /* Piloto Maya IA: só roda com a flag ligada; qualquer falha cai nas
+     respostas aprovadas de sempre. Ações continuam no fluxo com confirmação. */
+  async function askIa(query) {
+    const thinking = addMessage('Pensando…', 'maya');
+    try {
+      const { data, error } = await client().functions.invoke('maya-ia', {
+        body: { pergunta: query.slice(0, 500), historico: iaHistorico.slice(-6) },
+      });
+      if (error || !data?.resposta) throw new Error('maya-ia indisponível');
+      thinking.textContent = data.resposta;
+      iaHistorico.push({ de: 'equipe', texto: query.slice(0, 500) }, { de: 'maya', texto: data.resposta.slice(0, 500) });
+    } catch {
+      thinking.remove();
+      loadItems().then((loaded) => {
+        const found = findKnowledge(loaded, query);
+        addMessage(found ? found.answer
+          : 'Ainda não tenho uma orientação aprovada para isso. Confira os guias desta área aqui em cima ou fale com a Mel.', 'maya');
+      }).catch(() => addMessage('Não consegui responder agora. Tente de novo ou fale com a Mel.', 'maya'));
+    }
+    messages.scrollTop = messages.scrollHeight;
+  }
+
   function answer(query) {
     if (flow) { runFlow(query); return; }
     const q = query.toLocaleLowerCase('pt-BR');
@@ -357,6 +381,10 @@ async function init() {
     const guide = findAppGuide(query, profile);
     if (guide) {
       showGuide(guide);
+      return;
+    }
+    if (MAYA_IA_PILOTO) {
+      askIa(query);
       return;
     }
     loadItems().then((loaded) => {
