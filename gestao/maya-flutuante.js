@@ -188,9 +188,18 @@ async function init() {
     no.type = 'button'; no.textContent = 'Cancelar';
     yes.addEventListener('click', async () => {
       row.remove();
-      try { addMessage(await acoes.confirmAction(action), 'maya'); }
-      catch (e) { addMessage(e.message || 'Não consegui concluir. Confira na tela e tente de novo.', 'maya'); }
-      flow = null;
+      try { addMessage(await acoes.confirmAction(action), 'maya'); flow = null; }
+      catch (e) {
+        const friendly = acoes.friendlyAgendaError(e);
+        if (friendly.code === 'slot_unavailable' && flow && (flow.kind === 'agendar' || flow.kind === 'remarcar')) {
+          flow.step = 'quando';
+          addMessage(friendly.message + ' Me diga outra data e hora. Ex.: 26/12/2026 14:30', 'maya');
+          input.focus();
+          return;
+        }
+        addMessage(friendly.message || 'Não consegui concluir. Confira na tela e tente de novo.', 'maya');
+        flow = null;
+      }
     });
     no.addEventListener('click', () => { row.remove(); flow = null; addMessage('Cancelado, nada foi gravado.', 'maya'); });
     row.append(yes, no);
@@ -199,7 +208,22 @@ async function init() {
   }
 
   function pickList(items, label) {
-    addMessage(items.map((item, i) => (i + 1) + '. ' + label(item)).join('\n') + '\nDigite o número.', 'maya');
+    addMessage(items.map((item, i) => (i + 1) + '. ' + label(item)).join('\n') + '\nToque numa opção ou digite o número.', 'maya');
+    const row = document.createElement('div');
+    row.className = 'bc-maya-confirm';
+    items.forEach((item, i) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.textContent = label(item);
+      chip.addEventListener('click', () => { row.remove(); addMessage(label(item), 'person'); runFlow(String(i + 1)); });
+      row.appendChild(chip);
+    });
+    messages.appendChild(row);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  async function tryPrepareAppointment() {
+    askConfirm(await acoes.prepareCreateAppointment({ client: client(), profile, cliente: flow.cliente, procedimento: flow.procedimento, profissional: flow.profissional || '', dataHora: flow.quando }));
   }
 
   async function runFlow(query) {
@@ -254,7 +278,17 @@ async function init() {
           return;
         }
         if (step === 'profissional') { flow.profissional = query; flow.step = 'quando'; addMessage('Data e hora? Ex.: 26/12/2026 14:30', 'maya'); return; }
-        askConfirm(await acoes.prepareCreateAppointment({ client: client(), profile, cliente: flow.cliente, procedimento: flow.procedimento, profissional: flow.profissional || '', dataHora: query }));
+        if (step === 'procedimento-escolher' || step === 'profissional-escolher') {
+          const field = step.startsWith('procedimento') ? 'procedimento' : 'profissional';
+          const chosen = flow.options[Number(query) - 1] ||
+            flow.options.find((name) => normalize(name) === normalize(query));
+          if (!chosen) { addMessage('Toque numa opção ou digite o número da lista.', 'maya'); return; }
+          flow[field] = chosen;
+          await tryPrepareAppointment();
+          return;
+        }
+        flow.quando = query;
+        await tryPrepareAppointment();
         return;
       }
       if (flow.kind === 'remarcar' || flow.kind === 'cancelar') {
@@ -273,8 +307,15 @@ async function init() {
         return;
       }
     } catch (e) {
+      if (e.code === 'maya-ambiguo' && flow?.kind === 'agendar') {
+        flow.options = e.options;
+        flow.step = e.field + '-escolher';
+        addMessage(e.message, 'maya');
+        pickList(flow.options, (name) => name);
+        return;
+      }
       flow = null;
-      addMessage(e.message || 'Não consegui concluir agora.', 'maya');
+      addMessage(acoes.friendlyAgendaError(e).message || 'Não consegui concluir agora.', 'maya');
     }
   }
 

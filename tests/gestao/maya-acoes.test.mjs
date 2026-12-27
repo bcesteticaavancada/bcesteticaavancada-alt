@@ -100,3 +100,40 @@ test('nenhuma ação proibida existe na camada', () => {
   assert.equal(acoes.cleanPhone('(31) 99999-0000'), '31999990000');
   assert.ok(acoes.parseDateTime('26/12/2026 14:30'));
 });
+
+test('desambiguação de procedimento carrega opções e escolha exata conclui o preparo', async () => {
+  const client = fakeClient();
+  const original = client.rpc;
+  client.rpc = async (name, args) => name === 'bc_agenda_eligible_procedures'
+    ? { data: [{ id: 'p1', nome: 'Limpeza de pele' }, { id: 'p2', nome: 'Limpeza de pele com peeling' }], error: null }
+    : original(name, args);
+  const base = { client, profile: colab, cliente: { id: 'c1', nome: 'Cliente Fictícia' }, dataHora: '25/01/2027 10:00' };
+  await assert.rejects(() => acoes.prepareCreateAppointment({ ...base, procedimento: 'Limpeza' }),
+    (e) => e.code === 'maya-ambiguo' && e.field === 'procedimento' &&
+      e.options.join('|') === 'Limpeza de pele|Limpeza de pele com peeling');
+  const action = await acoes.prepareCreateAppointment({ ...base, procedimento: 'Limpeza de pele' });
+  assert.match(action.summary, /Procedimento: Limpeza de pele\n/);
+  await acoes.confirmAction(action);
+  assert.ok(client.calls.some(([, n, args]) => n === 'bc_agendamento_create' && args.p_procedimento_id === 'p1'));
+});
+
+test('slot_unavailable vira mensagem amigável sem vazar código', async () => {
+  const client = fakeClient();
+  const original = client.rpc;
+  client.rpc = async (name, args) => /bc_agendamento_(create|update)/.test(name)
+    ? { data: null, error: { message: 'slot_unavailable' } }
+    : original(name, args);
+  const appt = { id: 'a1', cliente_nome: 'Cliente Fictícia', procedimento_id: 'p1', procedimento_nome: 'Botox', inicio: '2026-12-26T17:30:00Z', status: 'agendado' };
+  const reschedule = await acoes.prepareReschedule({ client, profile: colab, appointment: appt, dataHora: '27/12/2026 11:00' });
+  await assert.rejects(() => acoes.confirmAction(reschedule),
+    (e) => e.code === 'slot_unavailable' && /não está disponível/.test(e.message) && !e.message.includes('slot_unavailable'));
+  assert.equal(acoes.friendlyAgendaError(new Error('period')).message.includes('period'), false);
+  assert.match(acoes.friendlyAgendaError(new Error('codigo_estranho')).message, /Não consegui concluir na agenda/);
+});
+
+test('fluxo do painel mantém agendamento aberto na desambiguação e no horário ocupado', () => {
+  const source = readFileSync(resolve(dir, '../../gestao/maya-flutuante.js'), 'utf8');
+  assert.match(source, /maya-ambiguo/);
+  assert.match(source, /procedimento-escolher/);
+  assert.match(source, /slot_unavailable[\s\S]*flow\.step = 'quando'/);
+});
