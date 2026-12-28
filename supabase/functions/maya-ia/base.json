@@ -552,7 +552,7 @@
     "quando tem horario",
     "calendario da bc"
    ],
-   "answer": "Aqui no site, você escolhe a data e vê os horários disponíveis para enviar o seu pré-pedido de agendamento. Atendemos de terça a sábado, das 9h às 19h.\nO horário escolhido ainda não está reservado: a nossa equipe confirma com você pelo WhatsApp. Pode acontecer de alguém reservar o mesmo horário antes, e nesse caso a equipe combina uma nova opção com você.\nEu não consigo ver a agenda em tempo real."
+   "answer": "A BC atende de segunda a sábado, das 9h às 19h, com pausa das 12h às 13h. Os horários disponíveis para cada procedimento e profissional podem variar; para reservar, escolha a data no site e veja as opções livres. O horário só é confirmado depois que a equipe verificar a agenda e falar com você pelo WhatsApp."
   },
   {
    "id": "app-senha",
@@ -666,7 +666,7 @@
     "dias de atendimento",
     "qual horario da bc"
    ],
-   "answer": "A BC atende de terça a sábado, das 9h às 19h.\nOs horários disponíveis para cada procedimento e profissional podem variar. Para reservar, escolha a data no site e veja as opções livres. O horário só é confirmado depois que a nossa equipe verificar a agenda e falar com você pelo WhatsApp."
+   "answer": "A BC atende de segunda a sábado, das 9h às 19h, com pausa das 12h às 13h. Os horários disponíveis para cada procedimento e profissional podem variar; para reservar, escolha a data no site e veja as opções livres. O horário só é confirmado depois que a equipe verificar a agenda e falar com você pelo WhatsApp."
   },
   {
    "id": "app-cadastro-duplicado",
@@ -699,6 +699,20 @@
     "enviar anamnese para cliente correta"
    ],
    "answer": "Antes de gerar ou enviar um link de anamnese, localize o cadastro da cliente e confirme que ela é mesmo a destinatária. Revise o destino no sistema oficial e peça uma confirmação humana antes de enviar.\nNão copie links individuais para este chat nem reutilize links de outras clientes."
+  },
+  {
+   "id": "horario-funcionamento",
+   "question": "Quais dias e horários a clínica abre? Como funciona o atendimento?",
+   "triggers": [
+    "horario",
+    "horarios",
+    "dias",
+    "abre",
+    "funcionamento",
+    "atendimento",
+    "expediente"
+   ],
+   "answer": "A BC atende de segunda a sábado, das 9h às 19h, com pausa das 12h às 13h. Os horários disponíveis para cada procedimento e profissional podem variar; para reservar, escolha a data no site e veja as opções livres. O horário só é confirmado depois que a equipe verificar a agenda e falar com você pelo WhatsApp."
   },
   {
    "id": "procedimentos-lista",
