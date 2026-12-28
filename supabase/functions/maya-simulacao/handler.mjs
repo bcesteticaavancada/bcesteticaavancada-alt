@@ -41,6 +41,42 @@ export const PROCEDIMENTOS = {
       ['mes1', '1 mês', 'Manchas suavizadas e luminosidade renovada.', 'Show brighter, even-toned skin with softened pigmentation and natural radiance.'],
     ],
   },
+  despigmentacao: {
+    nome: 'Estratégia focada em pigmentação para uniformizar o tom (Despigmentação)',
+    fases: [
+      ['dia1', 'Dia 1', 'Leve vermelhidão e sensibilidade podem aparecer no início.', 'Show slight pinkness on pigmented areas, skin looking treated and calm.'],
+      ['dia3', 'Dia 3', 'As manchas podem parecer mais escuras antes de clarear; é uma fase comum.', 'Show pigmented spots looking slightly darker and dry, beginning to flake very lightly.'],
+      ['semana1', '1 semana', 'Descamação leve e tom começando a uniformizar.', 'Show fading pigmentation, more even skin tone and soft glow.'],
+      ['mes1', '1 mês', 'Tom mais uniforme e manchas suavizadas com a rotina indicada.', 'Show clearly more even-toned skin with softened dark spots, natural and luminous.'],
+    ],
+  },
+  'ultrassom-microfocado': {
+    nome: 'Energia focada nas camadas profundas para firmeza (Ultrassom Microfocado)',
+    fases: [
+      ['dia1', 'Dia 1', 'Leve inchaço ou sensibilidade podem aparecer logo após.', 'Show very slight puffiness along the jawline and cheeks, skin otherwise natural.'],
+      ['dia3', 'Dia 3', 'O inchaço cede e a pele volta ao normal.', 'Show calm skin with a subtly more defined jawline.'],
+      ['semana1', '1 semana', 'Firmeza inicial começando a aparecer.', 'Show slightly firmer-looking cheeks and jawline, natural contour.'],
+      ['mes1', '1 mês', 'Estímulo de colágeno em andamento: contorno mais definido.', 'Show firmer, lifted-looking facial contour with defined jawline, still completely natural.'],
+    ],
+  },
+  'radiofrequencia-fracionada': {
+    nome: 'Calor fracionado que estimula colágeno e textura (Radiofrequência Fracionada)',
+    fases: [
+      ['dia1', 'Dia 1', 'Vermelhidão e marquinhas da aplicação são esperadas no primeiro dia.', 'Show natural facial redness with a subtle dotted pattern on cheeks, like after fractional treatment.'],
+      ['dia3', 'Dia 3', 'A vermelhidão diminui e a pele pode descamar de leve.', 'Show fading pinkness with light dryness and tiny crusts resolving.'],
+      ['semana1', '1 semana', 'Textura renovada e viço aparecendo.', 'Show renewed smoother texture, refined pores and healthy glow.'],
+      ['mes1', '1 mês', 'Colágeno estimulado: textura e firmeza melhores.', 'Show firmer-looking skin with refined texture, softened fine lines and even tone.'],
+    ],
+  },
+  'combo-colageno': {
+    nome: 'Combinação de estímulos para qualidade e firmeza da pele (Combo Colágeno)',
+    fases: [
+      ['dia1', 'Dia 1', 'Leve vermelhidão e sensibilidade são comuns no início.', 'Show slight pinkness and hydrated, freshly treated skin.'],
+      ['dia3', 'Dia 3', 'A pele acalma e a hidratação aparece.', 'Show calm, plump, well-hydrated skin with soft sheen.'],
+      ['semana1', '1 semana', 'Viço, maciez e textura mais uniformes.', 'Show dewy skin with smoother texture and improved elasticity.'],
+      ['mes1', '1 mês', 'Qualidade da pele renovada, com firmeza e luminosidade.', 'Show radiant, firm-looking skin with even tone and refined texture.'],
+    ],
+  },
 };
 
 const ORIGENS = new Set([

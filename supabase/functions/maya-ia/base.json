@@ -724,7 +724,7 @@
     "antes/depois",
     "foto"
    ],
-   "answer": "Tem sim: na página https://www.bcesteticaavancada.com.br/simulacao/ a cliente envia uma foto com consentimento, escolhe entre limpeza de pele + peeling, skinbooster, microagulhamento ou peeling, e recebe uma simulação ilustrativa da evolução no dia 1, dia 3, 1 semana e 1 mês. A foto não fica guardada, cada imagem leva o selo de simulação ilustrativa e a indicação real é confirmada na avaliação com a Mel. Ofereça esse link quando a pessoa quiser imaginar o resultado."
+   "answer": "Tem sim: na página https://www.bcesteticaavancada.com.br/simulacao/ a cliente envia uma foto com consentimento, escolhe entre limpeza de pele + peeling, skinbooster, microagulhamento, peeling, despigmentação, ultrassom microfocado, radiofrequência fracionada ou combo colágeno, e recebe uma simulação ilustrativa da evolução no dia 1, dia 3, 1 semana e 1 mês. A foto não fica guardada, cada imagem leva o selo de simulação ilustrativa e a indicação real é confirmada na avaliação com a Mel. Ofereça esse link quando a pessoa quiser imaginar o resultado."
   },
   {
    "id": "queixa-manchas",
@@ -945,13 +945,13 @@
    "id": "site-clinica-1",
    "question": "A clínica BC Estética Avançada",
    "triggers": [],
-   "answer": "A clínica · Nova Suissa Conheça a BC. Desde 2025, a BC Estética Avançada recebe você em Belo Horizonte para atendimentos faciais, corporais e de bem-estar. A primeira visita Antes de escolher, vamos conversar. Na avaliação, você pode contar o que procura, conhecer as opções e tirar dúvidas com a equipe. Conheça a equipe Menos achismo. Mais ciência. Informações da clínica Nome oficial Beleza & Companhia Estética Avançada Nome comercial BC Estética Fundação 2025 CNPJ 24.899.014/0001-57 Atendimento Segunda a sábado, 09h às 19h, com intervalo das 12h às 13h Os ambientes As três salas da clínica. Sala de Estética Avançada Sala de Estética Facial Sala de Massagem Conhecer os ambientes Onde estamos"
+   "answer": "A clínica · Nova Suissa Conheça a BC. Desde 2025, a BC Estética Avançada recebe você em Belo Horizonte para atendimentos faciais, corporais e de bem-estar. A primeira visita Antes de escolher, vamos conversar. Na avaliação, você pode contar o que procura, conhecer as opções e tirar dúvidas com a equipe. Conheça a equipe Menos achismo. Mais ciência. Informações da clínica Nome oficial Beleza & Companhia Estética Avançada Nome comercial BC Estética Fundação 2025 CNPJ 24.899.014/0001-57 Atendimento Segunda a sábado, 09h às 19h, com intervalo das 12h às 13h Os ambientes As três salas da clínica. Entrar na sala Sala de Estética Avançada Entrar na sala Sala de Estética Facial Entrar na sala Sala de Massagem"
   },
   {
    "id": "site-clinica-2",
    "question": "A clínica BC Estética Avançada",
    "triggers": [],
-   "answer": "BC Estética em Belo Horizonte. Rua Gávea, 358 — Loja 02 — 2º andar, Nova Suissa, Belo Horizonte — MG. Segunda a sábado, 09h às 19h, com intervalo das 12h às 13h. O WhatsApp é o canal preferido de contato da clínica. Abrir no GPS Fale com a BC. Telefone (31) 99518-4110 E-mail bcesteticaav@gmail.com Instagram @bc.esteticaavancada Bairro Nova Suissa Marque sua visita Escolha o atendimento e consulte os horários disponíveis. Ver horários BC Estética Avançada Menos achismo. Mais ciência."
+   "answer": "Conhecer os ambientes Onde estamos BC Estética em Belo Horizonte. Rua Gávea, 358 — Loja 02 — 2º andar, Nova Suissa, Belo Horizonte — MG. Segunda a sábado, 09h às 19h, com intervalo das 12h às 13h. O WhatsApp é o canal preferido de contato da clínica. Abrir no GPS Fale com a BC. Telefone (31) 99518-4110 E-mail bcesteticaav@gmail.com Instagram @bc.esteticaavancada Bairro Nova Suissa Marque sua visita Escolha o atendimento e consulte os horários disponíveis. Ver horários BC Estética Avançada Menos achismo. Mais ciência."
   },
   {
    "id": "site-campanhas-1",
