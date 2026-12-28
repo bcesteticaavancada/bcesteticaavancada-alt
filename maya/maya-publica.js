@@ -182,13 +182,18 @@
     'Como agendar uma avaliação na BC?',
     'A aplicação de Botox dói?',
     'O que acontece em uma limpeza de pele?',
-    'Como saber qual procedimento combina comigo?'
+    'Como saber qual procedimento combina comigo?',
+    'Quero fazer a simulação antes/depois ✨'
   ];
   topics.forEach(function (topic) {
     var chip = document.createElement('button');
     chip.type = 'button';
     chip.textContent = topic;
     chip.addEventListener('click', function () {
+      if (topic.indexOf('simulação antes/depois') !== -1) {
+        window.location.href = 'https://www.bcesteticaavancada.com.br/simulacao/';
+        return;
+      }
       addMessage(topic, 'person');
       answer(topic);
     });
@@ -210,7 +215,7 @@
     if (open) {
       if (!greeted) {
         greeted = true;
-        addMessage('Olá! Sou a Maya, assistente virtual da BC. Posso tirar dúvidas sobre tratamentos e a clínica, e pesquisar informações gerais para você. Como posso ajudar?', 'maya');
+        addMessage('Olá! Sou a Maya, assistente virtual da BC. Posso tirar dúvidas sobre tratamentos e a clínica, e pesquisar informações gerais e te mostrar a simulação antes/depois com sua foto. Como posso ajudar?', 'maya');
         loadItems().catch(function () {});
       }
       input.focus();
