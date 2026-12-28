@@ -6,7 +6,7 @@
 
 export const LIMITS = {
   maxQuestion: 500,
-  maxHistory: 6,
+  maxHistory: 10,
   maxHistoryItem: 500,
   maxTrechos: 4,
   perUserPerHour: 30,
@@ -45,19 +45,22 @@ export function retrieve(base, query, max = LIMITS.maxTrechos) {
   return scored.sort((a, b) => b.score - a.score).slice(0, max).map((s) => s.item);
 }
 
-export function buildPrompt({ pergunta, historico, trechos }) {
+export function buildPrompt({ pergunta, historico, trechos, internet = false }) {
   const base = trechos.map((t, i) => `[${i + 1}] ${t.question}\n${t.answer}`).join('\n\n');
   const conversa = (historico || [])
     .map((h) => (h.de === 'maya' ? 'Maya: ' : 'Equipe: ') + h.texto).join('\n');
   return [
-    'Você é a Maya, assistente interna da BC Estética Avançada, conversando com a equipe da clínica no piloto interno.',
+    'Você é a Maya, assistente da BC Estética Avançada. Converse como uma pessoa de verdade da equipe: acolhedora, natural, sem frases de robô, sem repetir a pergunta e sem começar toda resposta do mesmo jeito. Pode fazer uma pergunta curta de volta quando ajudar a entender o que a pessoa quer.',
     'Regras invioláveis:',
-    '- Responda SOMENTE com base nos trechos aprovados abaixo. Se a resposta não estiver neles, diga que não tem essa informação aprovada e sugira falar com a Mel. Nunca complete com conhecimento próprio.',
+    internet
+      ? '- Os trechos aprovados abaixo são a verdade sobre a BC. Para dúvida geral fora deles, você pode pesquisar na internet: responda com o que encontrar, cite as fontes no fim e deixe claro o que é informação geral, não da BC. Fato sobre a BC (horário, procedimento oferecido, regra da clínica) só sai dos trechos; se não estiver neles, diga que confirma com a Mel.'
+      : '- Responda SOMENTE com base nos trechos aprovados abaixo. Se a resposta não estiver neles, diga que não tem essa informação aprovada e sugira falar com a Mel. Nunca complete com conhecimento próprio.',
     '- Nunca informe nem estime preço, valor ou parcelamento: encaminhe para a página de Valores e o WhatsApp da clínica.',
     '- Nunca faça diagnóstico, indicação clínica individual nem promessa de resultado. Nesses casos, oriente avaliação com a Mel.',
+    '- Ao falar de um procedimento, explique primeiro o que ele faz, em linguagem simples, e só depois cite o nome dado a ele, entre parênteses. Nunca comece pelo nome comercial.',
     '- Ao listar procedimentos para uma queixa, inclua só os que os trechos relacionam àquela queixa; nunca despeje a lista geral de procedimentos nem inclua itens sem relação (ex.: massagem ou microvasos para manchas no rosto). Se os trechos não relacionarem nenhum, diga que a indicação depende de avaliação com a Mel.',
     '- Nunca peça dado pessoal de cliente (nome completo, CPF, telefone, e-mail, foto ou informação de saúde).',
-    '- Português do Brasil, tom acolhedor e direto, no máximo 120 palavras.',
+    '- Português do Brasil, conversa natural e direta, no máximo 150 palavras. Termine oferecendo o próximo passo quando fizer sentido (avaliação, agenda ou falar com a Mel), sem forçar.',
     '',
     'Trechos aprovados:',
     base,
@@ -70,7 +73,7 @@ const PRICE_INTENT = /\b(preco|valor|valores|custa|custo|parcel|desconto|promoca
 const SENSITIVE = /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b|[^\s@]+@[^\s@]+\.[^\s@]+/;
 const PRICE_OUT = /R\$\s?\d/;
 
-export function createHandler({ enabled, apiKey, identify, provider, base, clock = () => new Date(), limits = LIMITS }) {
+export function createHandler({ enabled, apiKey, identify, provider, base, search = false, clock = () => new Date(), limits = LIMITS }) {
   const perUser = new Map();
   let day = '';
   let dayCount = 0;
@@ -122,7 +125,7 @@ export function createHandler({ enabled, apiKey, identify, provider, base, clock
       });
     }
     const trechos = retrieve(base, pergunta, limits.maxTrechos);
-    if (!trechos.length) {
+    if (!trechos.length && !search) {
       return reply(200, {
         resposta: 'Não tenho uma resposta aprovada para isso na minha base. Melhor falar com a Mel — ela confirma e, se aprovar, entra na minha base.',
         fonte: 'sem-base', transferir: true,
@@ -144,7 +147,7 @@ export function createHandler({ enabled, apiKey, identify, provider, base, clock
 
     let texto;
     try {
-      texto = await provider(buildPrompt({ pergunta, historico, trechos }));
+      texto = await provider(buildPrompt({ pergunta, historico, trechos, internet: search }), { search });
     } catch {
       return reply(200, {
         resposta: 'Minha IA está indisponível agora. Segue pelos guias e respostas aprovadas aqui do painel, ou fale com a Mel.',
