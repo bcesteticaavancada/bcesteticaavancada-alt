@@ -140,8 +140,8 @@
   .space-choice:has(:checked) .space-marker{display:block;font-size:1.4rem;font-style:normal}
   .space-display figure,.space-display figcaption{display:none}
   .essencia-story:has([value="recepcao"]:checked) #foto-recepcao,
-  .essencia-story:has([value="atendimento"]:checked) #foto-atendimento,
-  .essencia-story:has([value="procedimentos"]:checked) #foto-procedimentos,
+  .essencia-story:has([value="estetica-avancada"]:checked) #foto-estetica-avancada,
+  .essencia-story:has([value="estetica-facial"]:checked) #foto-estetica-facial,
   .essencia-story:has([value="massagem"]:checked) #foto-massagem{display:block}
 }
 .home-signature{background:var(--bc-paper);padding-block:26px}

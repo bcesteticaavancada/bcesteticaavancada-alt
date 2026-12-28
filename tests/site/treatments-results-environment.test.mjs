@@ -61,11 +61,12 @@ test('Protocolos presents the documented authorial protocol names without publis
   assert.doesNotMatch(protocolos, /R\$\s*\d/);
 });
 
-test('Ambiente preserves all four real clinic images in Native storytelling', () => {
+test('Ambiente shows the three new room posters and the composed tour card', () => {
   expectNativeShell(ambiente);
   for (const image of [
-    '03-recepcao-bc-estetica.jpg', '04-sala-massagem.jpg',
-    '05-sala-procedimentos.jpg', '06-sala-atendimento.jpg'
+    'tres-salas.webp', 'sala-de-estetica-avancada.webp',
+    'sala-de-estetica-facial.webp', 'sala-de-massagem.webp'
   ]) assert.match(ambiente, new RegExp(image.replace('.', '\\.')));
   assert.match(ambiente, /cinematic-frame/);
+  assert.equal((ambiente.match(/data-sala/g) || []).length, 4);
 });

@@ -31,14 +31,18 @@ test('A Clinica preserves official identity and location facts', () => {
   assert.match(html, /Menos achismo\. Mais ciência\./);
 });
 
-test('a recepção e as três salas usam fotos independentes com legenda HTML', () => {
+test('a recepção e as três salas usam os cartazes novos com legenda HTML e visualizador', () => {
   assert.equal((html.match(/03-recepcao-bc-estetica\.jpg"[^>]*width=/g) || []).length, 1);
-  assert.doesNotMatch(html, /tres-salas\.webp|sala-de-.*\.webp/);
-  for (const room of ['atendimento', 'procedimentos', 'massagem']) {
+  for (const [room, name] of [
+    ['estetica-avancada', 'Sala de Estética Avançada'],
+    ['estetica-facial', 'Sala de Estética Facial'],
+    ['massagem', 'Sala de Massagem'],
+  ]) {
     const figure = html.split('id="sala-' + room + '"')[1]?.split('</figure>')[0];
-    assert.ok(figure?.includes('sala-' + room + '.jpg'));
-    assert.ok(figure.includes('<figcaption>Sala de ' + room + '</figcaption>'));
-    assert.match(figure, /width="\d+" height="\d+" loading="lazy" decoding="async"/);
+    assert.ok(figure?.includes('sala-de-' + room + '-560.webp'), room);
+    assert.ok(figure.includes('data-sala'), room);
+    assert.ok(figure.includes('<figcaption>' + name + '</figcaption>'), room);
+    assert.match(figure, /width="1122" height="1402"[^>]*loading="lazy" decoding="async"/);
   }
 });
 
