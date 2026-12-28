@@ -15,6 +15,8 @@ import {
   subscribeChatMessages,
   testChatPush,
 } from './chat-api.js';
+import { initTeamPanel } from './team-panel.js';
+import { teamUnreadTotal } from './team-api.js';
 import {
   disableReturnPush,
   enableReturnPush,
@@ -85,7 +87,8 @@ export function renderChatShell(root) {
       <div class="bcg-chat-thread" data-chat-thread>
         <div class="bcg-empty">Selecione uma conversa.</div>
       </div>
-    </div>`;
+    </div>
+    <section data-team-panel></section>`;
   return {
     status: root.querySelector('[data-chat-status]'),
     list: root.querySelector('[data-chat-list]'),
@@ -93,6 +96,7 @@ export function renderChatShell(root) {
     links: root.querySelector('[data-chat-links]'),
     search: root.querySelector('[data-chat-search]'),
     push: root.querySelector('[data-chat-push]'),
+    team: root.querySelector('[data-team-panel]'),
   };
 }
 
@@ -393,6 +397,7 @@ export async function initChatPanel({ client, profile, root = document, onUnread
   }
   ui.search?.addEventListener('input', renderList);
   renderPushCard().catch(() => {});
+  initTeamPanel({ client, profile, host: ui.team, onUnreadChange }).catch(() => {});
   await refreshList();
   try {
     const wanted = new URLSearchParams(globalThis.location?.search ?? '').get('conversa');
@@ -420,7 +425,8 @@ export function startChatBadge({ client, root = document, authorize } = {}) {
     if (stopped) return;
     try {
       if (authorize && !(await authorize())) return;
-      const total = Number(await chatUnreadTotal({ client })) || 0;
+      const total = (Number(await chatUnreadTotal({ client })) || 0)
+        + (Number(await teamUnreadTotal({ client }).catch(() => 0)) || 0);
       badges().forEach((badge) => {
         badge.textContent = total > 99 ? '99+' : String(total);
         badge.hidden = total === 0;

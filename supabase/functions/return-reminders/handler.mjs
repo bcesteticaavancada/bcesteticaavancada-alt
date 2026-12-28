@@ -15,6 +15,17 @@ export function chatPushPayload(job) {
       tag: 'bc-chat-teste',
     };
   }
+  if (job?.kind === 'equipe') {
+    const sender = String(job?.equipe_primeiro_nome ?? '').trim().split(/\s+/)[0];
+    const teamId = String(job?.team_conversation_id ?? '');
+    return {
+      kind: 'equipe',
+      title: 'BC Gestão — equipe',
+      body: sender ? `Nova mensagem de ${sender} na comunicação interna.` : 'Nova mensagem na comunicação interna da BC.',
+      url: teamId ? `/gestao/login/?equipe=${encodeURIComponent(teamId)}#conversas` : '/gestao/login/#conversas',
+      tag: teamId ? `bc-equipe-${teamId}` : 'bc-equipe',
+    };
+  }
   const firstName = String(job?.cliente_primeiro_nome ?? '').trim().split(/\s+/)[0];
   const conversationId = String(job?.conversation_id ?? '');
   return {

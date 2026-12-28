@@ -64,6 +64,15 @@
       <h2>Meus próximos horários</h2>
       <div id="areaProximos"></div>
 
+      <h2>Meus retornos</h2>
+      <div id="areaRetornos"></div>
+
+      <h2>Orientações da equipe</h2>
+      <div id="areaOrientacoes"></div>
+
+      <h2>Pontos BC</h2>
+      <div id="areaPontos"></div>
+
       <h2>Meu histórico</h2>
       <div id="areaHistorico"></div>
 
@@ -138,6 +147,26 @@ async function loadProfile() {
       await loadProfile();
     });
   });
+  const retornos = profile.retornos ?? [];
+  document.getElementById('areaRetornos').innerHTML = retornos.length
+    ? retornos.map((item) => `<div class="bcg-empty">
+        <strong>Retorno sugerido: ${escapeHtml(new Date(`${item.retorno_sugerido_em}T12:00:00`).toLocaleDateString('pt-BR'))}</strong>
+        ${item.procedimento ? ` • ${escapeHtml(item.procedimento)}` : ''}
+        ${item.profissional ? ` • com ${escapeHtml(item.profissional)}` : ''}
+        ${item.ja_agendou ? ' • você já tem horário marcado'
+          : ' <a class="bcg-small-button" href="../agenda/">Agendar retorno</a>'}
+      </div>`).join('')
+    : '<div class="bcg-empty">Nenhum retorno sugerido no momento.</div>';
+  const orientacoes = profile.orientacoes ?? [];
+  document.getElementById('areaOrientacoes').innerHTML = orientacoes.length
+    ? orientacoes.map((item) => `<div class="bcg-empty">
+        <strong>${escapeHtml(item.procedimento ?? 'Atendimento')}</strong>
+        <p>${escapeHtml(item.orientacoes)}</p></div>`).join('')
+    : '<div class="bcg-empty">As orientações pós-atendimento aparecem aqui.</div>';
+  document.getElementById('areaPontos').innerHTML =
+    profile.pontos?.status === 'ativo'
+      ? '<div class="bcg-empty">Programa de pontos ativo. Fale com a equipe para consultar seu saldo.</div>'
+      : '<div class="bcg-empty">O programa Pontos BC está em preparação. Quando abrir, seu saldo aparece aqui.</div>';
   renderList(document.getElementById('areaHistorico'), profile.historico,
     'Seu histórico de atendimentos aparece aqui.');
   show('perfil', `Olá, ${String(profile.nome ?? '').split(' ')[0]}.`);
