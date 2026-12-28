@@ -52,7 +52,7 @@ try{
         assert.equal(opening.navigation==='none',width<=900);
         if(width<=760)assert.equal(opening.overlap,false);
         await page.locator('.essencia-secondary').click();
-        for (const room of ['recepcao', 'atendimento', 'procedimentos', 'massagem']) {
+        for (const room of ['recepcao', 'estetica-avancada', 'estetica-facial', 'massagem']) {
           const radio = page.locator('.space-choice input[value="' + room + '"]');
           await radio.check();
           const photo = page.locator('#foto-' + room + ' img');
@@ -64,7 +64,7 @@ try{
         }
         await page.locator('.space-choice input:checked').focus();
         await page.keyboard.press('ArrowLeft');
-        assert.ok(await page.locator('#foto-procedimentos').isVisible());
+        assert.ok(await page.locator('#foto-estetica-facial').isVisible());
         await page.locator('#menuToggle').focus();
         await page.keyboard.press('Enter');
         assert.equal(await page.evaluate(()=>document.activeElement.id),'drawerClose');
