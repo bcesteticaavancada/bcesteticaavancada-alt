@@ -35,6 +35,7 @@ export const approveClientLink = ({ client, userId, confirm }) =>
     p_confirm: Boolean(confirm),
   });
 export const listChatLinks = ({ client }) => rpc(client, 'bc_chat_list_links');
+export const testChatPush = ({ client }) => rpc(client, 'bc_chat_push_test');
 export async function listChatStaff({ client }) {
   if (!client?.from) throw new Error('Cliente Supabase indisponível.');
   const { data, error } = await client

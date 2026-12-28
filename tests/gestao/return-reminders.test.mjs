@@ -50,6 +50,7 @@ test('falha transitória ao revalidar o aviso preserva tentativa para reenvio',a
   if(name==='bc_return_push_worker_config')return {data:{public_key:'p',private_key:'s'}};
   if(name==='bc_return_push_claim')return {data:[{id:'d',claim_token:'c',subscription:{}}]};
   if(name==='bc_return_push_is_current')return {error:{message:'temporary database error'}};
+  if(name==='bc_chat_push_claim')return {data:[]};
   outcomes.push(payload.p_outcome);return {data:true};
  }};
  const handler=createReturnReminderHandler({service,sendNotification:async()=>{pushes++;}});
