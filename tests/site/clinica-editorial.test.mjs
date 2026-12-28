@@ -42,7 +42,7 @@ test('a recepção e as três salas usam os cartazes novos com legenda HTML e vi
     assert.ok(figure?.includes('sala-de-' + room + '-560.webp'), room);
     assert.ok(figure.includes('data-sala'), room);
     assert.ok(figure.includes('<figcaption>' + name + '</figcaption>'), room);
-    assert.match(figure, /width="1122" height="1402" loading="lazy" decoding="async"/);
+    assert.match(figure, /width="1122" height="1402"[^>]*loading="lazy" decoding="async"/);
   }
 });
 
