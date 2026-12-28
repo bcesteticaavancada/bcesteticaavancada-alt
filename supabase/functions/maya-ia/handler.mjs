@@ -147,9 +147,10 @@ export function createHandler({ enabled, apiKey, identify, provider, base, searc
     dayCount += 1;
 
     let fontes = [];
-    if (!trechos.length && searcher) {
+    const duvidaGeral = /diferen|como funciona|o que (é|e)|versus|\bvs\b|compar|vantagen|desvantagen|risco|efeito colateral|contraindica|durabilidade|quanto tempo dura/i.test(pergunta);
+    if ((!trechos.length || duvidaGeral) && searcher) {
       try { fontes = await searcher(pergunta); } catch { fontes = []; }
-      if (!fontes.length) {
+      if (!fontes.length && !trechos.length) {
         return reply(200, {
           resposta: 'Não tenho uma resposta aprovada para isso na minha base e a pesquisa não trouxe nada confiável agora. Melhor falar com a Mel.',
           fonte: 'sem-base', transferir: true,
