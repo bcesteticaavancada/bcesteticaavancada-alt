@@ -1,5 +1,5 @@
 import {getReturnReminder,saveReturnReminder,listReturnReminders,completeReturnReminder} from './return-reminders-api.js';
-import {enableReturnPush,pushAvailability} from './return-notifications.js';
+import {beginEnableReturnPush,pushAvailability} from './return-notifications.js';
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');
 const civil=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v))?String(v).split('-').reverse().join('/'):'—';
 function localInput(value){if(!value)return '';const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;}
@@ -31,8 +31,11 @@ function attachActions({client,root,afterSave}){
  };
  const click=async event=>{
   const push=event.target.closest?.('[data-return-push-enable]');const complete=event.target.closest?.('[data-reminder-complete]');if(!push&&!complete)return;
-  const button=push||complete;button.disabled=true;
-  try{if(push){await enableReturnPush({client});setStatus(root,'Notificações ativadas para esta conta neste aparelho.','success');}
+  const button=push||complete;
+  // Sem await antes: a permissão nasce direto do toque (iOS).
+  const enabling=push?beginEnableReturnPush({client}):null;
+  button.disabled=true;
+  try{if(push){await enabling;setStatus(root,'Notificações ativadas para esta conta neste aparelho.','success');}
   else{await completeReturnReminder({client,reminderId:complete.dataset.reminderComplete});await afterSave({reminderId:complete.dataset.reminderComplete});setStatus(root,'Lembrete concluído / cancelado.','success');}}
   catch(error){setStatus(root,error.message,'error');}finally{button.disabled=false;}
  };

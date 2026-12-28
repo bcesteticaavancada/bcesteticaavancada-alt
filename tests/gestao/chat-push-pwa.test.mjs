@@ -110,7 +110,7 @@ test('tela de ativação mostra estado, teste e instrução de instalar', () => 
   assert.match(panel, /data-push-off/);
   assert.match(panel, /Adicionar à Tela de Início/);
   assert.match(panel, /Instalar app/);
-  assert.match(panel, /enableReturnPush/);
+  assert.match(panel, /beginEnableReturnPush/);
 });
 
 test('service worker agrupa por conversa e abre a conversa certa', () => {

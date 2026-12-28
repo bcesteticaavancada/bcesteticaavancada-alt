@@ -18,8 +18,8 @@ import {
 import { initTeamPanel } from './team-panel.js';
 import { teamUnreadTotal } from './team-api.js';
 import {
+  beginEnableReturnPush,
   disableReturnPush,
-  enableReturnPush,
   pushDeviceState,
 } from './return-notifications.js';
 
@@ -197,12 +197,13 @@ export async function initChatPanel({ client, profile, root = document, onUnread
             : '<button type="button" class="bcg-small-button" data-push-on>Ligar notificações</button>'}
         </span>
       </div>`;
-    ui.push.querySelector('[data-push-on]')?.addEventListener('click', async () => {
-      try {
-        await enableReturnPush({ client });
+    ui.push.querySelector('[data-push-on]')?.addEventListener('click', () => {
+      // Sem await antes: a permissão nasce direto do toque (iOS).
+      const enabling = beginEnableReturnPush({ client });
+      enabling.then(async () => {
         setStatus('Notificações ligadas neste aparelho.');
         await renderPushCard();
-      } catch (error) { setStatus(error.message); }
+      }).catch((error) => { setStatus(error.message); });
     });
     ui.push.querySelector('[data-push-off]')?.addEventListener('click', async () => {
       try {
