@@ -42,7 +42,10 @@ select is((
       -- Chat interno fase 1 (#103): SELECT de authenticated é intencional e
       -- limitado por RLS de participante/admin; escrita continua só via RPC.
       'bc_client_auth_links','bc_chat_conversations','bc_chat_participants',
-      'bc_chat_messages')
+      'bc_chat_messages',
+      -- Comunicação interna da equipe: SELECT intencional, RLS só equipe
+      -- ativa participante; cliente nunca lê conversa interna.
+      'bc_team_conversations','bc_team_participants','bc_team_messages')
     and has_table_privilege('authenticated',c.oid,'SELECT')
 ),0,'RPC-only tables stay closed even where a SELECT policy exists');
 
