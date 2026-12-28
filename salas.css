@@ -6,7 +6,7 @@
 }
 .sala-abrir img{display:block;width:100%;height:100%;object-fit:cover}
 .sala-abrir .sala-dica{
-  position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:7px;
+  position:absolute;right:12px;top:12px;display:inline-flex;align-items:center;gap:7px;
   padding:8px 13px;border-radius:999px;background:rgba(23,16,8,.72);color:#f7ead0;
   font:600 .8rem/1.2 var(--sans,system-ui,sans-serif);letter-spacing:.02em;
   backdrop-filter:blur(4px);pointer-events:none;
@@ -14,8 +14,12 @@
 .sala-abrir:focus-visible{outline:3px solid var(--bc-copper,#b08a3e);outline-offset:3px}
 .space-display .sala-abrir{border-radius:25% 3px 3px 3px;overflow:hidden}
 .space-display .sala-abrir img{aspect-ratio:4/5;height:auto}
-@media(max-width:760px){.space-display .sala-abrir img{aspect-ratio:1.13;object-position:50% 42%}}
+/* Cartão sempre 4/5 (formato da capa) para o título embutido não cortar:
+   sobrescreve o 1.1 mobile de espacos.css e o 9/16 de editorial.css. */
+.bc-guide .guide-room .cinematic-frame,
+.guide-room .cinematic-frame{aspect-ratio:4/5}
 .guide-room .cinematic-frame .sala-abrir{height:100%}
+.guide-room .cinematic-frame .sala-abrir img{object-position:center}
 .tour-completo{margin-top:34px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7%;align-items:center}
 .tour-completo .sala-abrir{max-width:420px;justify-self:center;border-radius:6px;overflow:hidden}
 .tour-completo .sala-abrir img{aspect-ratio:4/5;height:auto}

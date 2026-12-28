@@ -121,3 +121,29 @@ test('visualizador 3D: arraste caminha no vídeo e foto gira em cilindro', () =>
   // O pan antigo com zoom (rejeitado no teste do Fernando) não volta.
   assert.doesNotMatch(viewer, /ZOOM = 1\.45/);
 });
+
+test('cartão sempre 4/5 e selo no topo, sem cobrir o título da capa', () => {
+  // A capa tem título embutido na base: qualquer recorte mais largo
+  // (1.13/1.1 mobile, 9/16 desktop) cortava o texto no celular.
+  assert.match(viewerCss, /\.space-display \.sala-abrir img\{aspect-ratio:4\/5/);
+  assert.match(viewerCss, /\.bc-guide \.guide-room \.cinematic-frame,\s*\.guide-room \.cinematic-frame\{aspect-ratio:4\/5\}/);
+  assert.doesNotMatch(viewerCss, /aspect-ratio:1\.13/);
+  assert.doesNotMatch(viewerCss, /aspect-ratio:1\.1[;\}]/);
+  // Selo "Entrar na sala" no topo direito, longe do título da capa.
+  assert.match(viewerCss, /\.sala-abrir \.sala-dica\{\s*position:absolute;right:12px;top:12px;/);
+  assert.doesNotMatch(viewerCss, /\.sala-dica\{[^}]*bottom:/);
+});
+
+test('tour completo usa a capa nova e alt da massagem descreve a capa real', () => {
+  assert.ok(ambiente.includes('src="../assets/capa-tour-completo-bc-560.webp"'));
+  assert.ok(ambiente.includes('../assets/capa-tour-completo-bc.webp 1122w'));
+  assert.ok(ambiente.includes('og:image" content="https://www.bcesteticaavancada.com.br/assets/capa-tour-completo-bc.webp"'));
+  // Modo foto do tour mantém a arte antiga; arquivos antigos ficam.
+  assert.ok(ambiente.includes('data-foto="../assets/tres-salas.webp"'));
+  assert.ok(existsSync(new URL('../../assets/capa-tour-completo-bc.webp', import.meta.url)));
+  assert.ok(existsSync(new URL('../../assets/capa-tour-completo-bc-560.webp', import.meta.url)));
+  for (const page of [home, ambiente, clinica]) {
+    assert.ok(page.includes('alt="Sala de Massagem da BC, com maca de madeira com lençol branco e papel de parede estampado"'));
+    assert.doesNotMatch(page, /toalhas enroladas, velas/);
+  }
+});
