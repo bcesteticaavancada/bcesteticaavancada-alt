@@ -70,6 +70,8 @@ export function renderChatShell(root) {
     </div>
     <p class="bcg-chat-notice" role="note">${escapeHtml(CHAT_NOTICE)}</p>
     <p class="bcg-status" data-chat-status role="status" aria-live="polite"></p>
+    <label class="bcg-sr-only" for="bcChatSearch">Buscar conversa</label>
+    <input id="bcChatSearch" class="bcg-input" type="search" placeholder="Buscar por nome ou WhatsApp…" data-chat-search>
     <div data-chat-links></div>
     <div class="bcg-chat-layout">
       <div class="bcg-chat-list" data-chat-list><div class="bcg-empty">Carregando conversas…</div></div>
@@ -82,6 +84,7 @@ export function renderChatShell(root) {
     list: root.querySelector('[data-chat-list]'),
     thread: root.querySelector('[data-chat-thread]'),
     links: root.querySelector('[data-chat-links]'),
+    search: root.querySelector('[data-chat-search]'),
   };
 }
 
@@ -98,14 +101,35 @@ export async function initChatPanel({ client, profile, root = document, onUnread
 
   const setStatus = (text) => { ui.status.textContent = text ?? ''; };
 
+  const QUICK_REPLIES = [
+    'Olá! Como posso ajudar?',
+    'Respondemos seg–sáb, das 9h às 19h. Já te retorno.',
+    'Para agendar, é só tocar em Agendar no site ou me dizer o melhor dia e horário.',
+    'Obrigada pela mensagem! Qualquer coisa, estou por aqui.',
+  ];
+  function visibleConversations() {
+    const term = (ui.search?.value ?? '').trim().toLowerCase();
+    const digits = term.replace(/\D/g, '');
+    return [...conversations]
+      .sort((a, b) => (Number(b.nao_lidas) || 0) - (Number(a.nao_lidas) || 0)
+        || String(b.last_message_at ?? '').localeCompare(String(a.last_message_at ?? '')))
+      .filter((item) => !term
+        || String(item.cliente_nome ?? '').toLowerCase().includes(term)
+        || (digits && String(item.cliente_telefone ?? '').replace(/\D/g, '').includes(digits)));
+  }
   function renderList() {
-    if (!conversations.length) {
+    const visible = visibleConversations();
+    if (!visible.length) {
+      if (conversations.length) {
+        ui.list.innerHTML = '<div class="bcg-empty">Nenhuma conversa encontrada para essa busca.</div>';
+        return;
+      }
       ui.list.innerHTML = profile?.role === 'admin'
         ? '<div class="bcg-empty">Nenhuma conversa ainda. As conversas aparecem quando a cliente vinculada fala com a BC ou quando a equipe abre uma conversa.</div>'
         : '<div class="bcg-empty">Nenhuma conversa atribuída a você no momento.</div>';
       return;
     }
-    ui.list.innerHTML = conversations.map((item) => `
+    ui.list.innerHTML = visible.map((item) => `
       <button type="button" class="bcg-chat-item${item.id === currentId ? ' is-active' : ''}"
         data-chat-open="${escapeHtml(item.id)}">
         <span class="bcg-chat-item-top">
@@ -200,6 +224,8 @@ export async function initChatPanel({ client, profile, root = document, onUnread
               ? `<button type="button" class="bcg-small-button" data-chat-delete="${escapeHtml(message.id)}">Apagar</button>` : ''}
           </div>`).join('') : '<div class="bcg-empty">Nenhuma mensagem nesta conversa.</div>'}
       </div>
+      ${conversation.status !== 'encerrada' ? `<div class="bcg-chat-quick">${QUICK_REPLIES.map((text) =>
+        `<button type="button" class="bcg-small-button" data-chat-quick="${escapeHtml(text)}">${escapeHtml(text)}</button>`).join('')}</div>` : ''}
       <form class="bcg-chat-form" data-chat-form>
         <label class="bcg-sr-only" for="bcChatInput">Mensagem</label>
         <textarea id="bcChatInput" class="bcg-input" rows="2" maxlength="4000"
@@ -237,6 +263,12 @@ export async function initChatPanel({ client, profile, root = document, onUnread
           await renderThread(conversation);
           await refreshList();
         } catch (error) { setStatus(error.message); }
+      });
+    });
+    ui.thread.querySelectorAll('[data-chat-quick]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const input = ui.thread.querySelector('#bcChatInput');
+        if (input) { input.value = button.dataset.chatQuick; input.focus(); }
       });
     });
     ui.thread.querySelector('[data-chat-form]')?.addEventListener('submit', async (event) => {
@@ -292,6 +324,7 @@ export async function initChatPanel({ client, profile, root = document, onUnread
   if (profile?.role === 'admin') {
     staff = await listChatStaff({ client }).catch(() => []);
   }
+  ui.search?.addEventListener('input', renderList);
   await refreshList();
   // Fallback de polling quando o Realtime não está disponível.
   pollTimer = setInterval(() => { refreshList(); }, 30000);
