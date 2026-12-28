@@ -63,6 +63,7 @@
   var base = script && script.src ? new URL('.', script.src).href : new URL('maya/', window.location.href).href;
   var agendaUrl = new URL('../agenda/', base).href;
   var valoresUrl = new URL('../valores/', base).href;
+  var simulacaoUrl = new URL('../simulacao/', base).href;
   var whatsappUrl = 'https://wa.me/5531995184110';
   var items = null;
   var loading = null;
@@ -85,6 +86,7 @@
       '<div><strong>Maya</strong><small>Assistente virtual da BC</small></div>' +
       '<button type="button" class="bc-maya-close" aria-label="Fechar conversa com a Maya">×</button>' +
     '</div>' +
+    '<a class="bc-maya-sim" href="' + simulacaoUrl + '"><span>✨ Simulação antes/depois com sua foto</span><small>Veja dia 1, dia 3, 1 semana e 1 mês</small></a>' +
     '<div class="bc-maya-messages" aria-live="polite"></div>' +
     '<div class="bc-maya-chips" aria-label="Perguntas frequentes"></div>' +
     '<form class="bc-maya-form">' +
@@ -94,6 +96,7 @@
     '</form>' +
     '<p class="bc-maya-note">Respostas aprovadas pela equipe da BC. Não envie dados pessoais ou de saúde por aqui.</p>' +
     '<div class="bc-maya-actions">' +
+      '<a href="' + simulacaoUrl + '">Simulação</a>' +
       '<a href="' + agendaUrl + '">Agendar</a>' +
       '<a href="' + whatsappUrl + '" target="_blank" rel="noopener">WhatsApp</a>' +
     '</div>';
