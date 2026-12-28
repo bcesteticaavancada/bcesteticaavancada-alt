@@ -43,3 +43,6 @@ verify_jwt = false
 # Piloto Maya IA: a função valida sessão/perfil e nasce desligada (MAYA_IA_ENABLED).
 [functions.maya-ia]
 verify_jwt = false
+
+[functions.maya-simulacao]
+verify_jwt = false
