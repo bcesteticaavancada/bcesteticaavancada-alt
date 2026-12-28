@@ -1,13 +1,15 @@
-/* Visualizador 3D das salas da BC (v2).
+/* Visualizador 3D das salas da BC (v3).
    Clicar num cartão [data-sala] abre a sala em tela cheia com a sensação de
    estar dentro dela:
    - Modo vídeo (principal): arrastar para os lados avança/volta o tour real
      da sala quadro a quadro, como virar a cabeça/caminhar; o botão de play
-     toca o trecho com som. Cada cartão aponta o trecho do vídeo daquela sala
+     toca o vídeo da própria sala (sem áudio), do início ao fim
      (data-video-inicio / data-video-fim, em segundos).
-   - Modo foto 360°: a foto da sala é projetada num cilindro (WebGL), então
+   - Modo foto 360°: a imagem da sala é projetada num cilindro (WebGL), então
      arrastar gira a vista ao redor com perspectiva de verdade — não é a foto
-     deslizando. No celular, o giroscópio é opcional (botão, com permissão).
+     deslizando. Cartões com data-foto-panoramica="1" usam a referência 3D
+     panorâmica 2:1 inteira; os demais mantêm o recorte do cartaz. No celular,
+     o giroscópio é opcional (botão, com permissão).
    Nada de vídeo é baixado antes do clique na sala; o modo vídeo só entra
    quando o arquivo já existe no site (conferência HEAD). */
 (function () {
@@ -61,6 +63,7 @@
   var modo = 'foto'; // 'foto' (360°) ou 'video' (arraste no tour)
   var videoSrc = '', videoTitulo = '', segIni = 0, segFim = 0;
   var videoPronto = false, usuarioEscolheuFoto = false, ultimoFoco = null;
+  var fotoPanoramica = false;
   var dragging = false, lastX = 0, lastY = 0, raf = 0;
 
   /* ---------- Foto 360°: projeção cilíndrica em WebGL ---------- */
@@ -77,15 +80,19 @@
     var fs =
       'precision mediump float;varying vec2 v;uniform sampler2D t;' +
       'uniform float yaw;uniform float pitch;uniform float aspecto;' +
+      'uniform float panoramica;' +
       'void main(){' +
       /* Raio da tela -> longitude/latitude na esfera ao redor de quem olha. */
       'float tanV=0.72;float tanH=tanV*aspecto;' +
       'float lon=yaw+atan(v.x*tanH);' +
       'float lat=pitch+atan(v.y*tanV/max(0.35,cos(atan(v.x*tanH))));' +
-      /* A foto cobre uma faixa larga da sala: mapeia a faixa útil do cartaz
-         (sem logo no topo nem título embaixo) no cilindro. */
-      'float u=0.5+lon/2.05;float w=0.5-lat/1.55;' +
-      'vec2 uv=vec2(mix(0.015,0.985,u),mix(0.86,0.10,w));' +
+      /* Panorâmica 2:1: imagem inteira, faixa de longitude mais larga.
+         Cartaz: mapeia só a faixa útil (sem logo no topo nem título embaixo). */
+      'vec2 uv;' +
+      'if(panoramica>0.5){float u=0.5+lon/3.4;float w=0.5-lat/1.9;' +
+      'uv=vec2(u,mix(0.98,0.02,w));}' +
+      'else{float u=0.5+lon/2.05;float w=0.5-lat/1.55;' +
+      'uv=vec2(mix(0.015,0.985,u),mix(0.86,0.10,w));}' +
       'vec4 c=texture2D(t,clamp(uv,0.001,0.999));' +
       /* Vinheta nas bordas para a sala "fechar" ao redor sem emenda dura. */
       'float borda=smoothstep(1.25,0.72,abs(lon))*smoothstep(0.95,0.55,abs(lat));' +
@@ -112,7 +119,8 @@
     glUniforms = {
       yaw: gl.getUniformLocation(glPrograma, 'yaw'),
       pitch: gl.getUniformLocation(glPrograma, 'pitch'),
-      aspecto: gl.getUniformLocation(glPrograma, 'aspecto')
+      aspecto: gl.getUniformLocation(glPrograma, 'aspecto'),
+      panoramica: gl.getUniformLocation(glPrograma, 'panoramica')
     };
     glTextura = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, glTextura);
@@ -149,6 +157,7 @@
     gl.uniform1f(glUniforms.yaw, yaw + (giroAtivo ? giroYaw : 0));
     gl.uniform1f(glUniforms.pitch, pitch + (giroAtivo ? giroPitch : 0));
     gl.uniform1f(glUniforms.aspecto, w / Math.max(1, h));
+    gl.uniform1f(glUniforms.panoramica, fotoPanoramica ? 1 : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
@@ -193,7 +202,7 @@
     atualizarProgresso();
   });
   function rotuloPlay() {
-    botaoPlay.textContent = video.paused ? '▶ Assistir com som' : '❚❚ Pausar';
+    botaoPlay.textContent = video.paused ? '▶ Assistir ao tour' : '❚❚ Pausar';
   }
   botaoPlay.addEventListener('click', function () {
     if (!videoPronto) return;
@@ -202,7 +211,7 @@
         tempoAlvo = segIni; aplicarTempo();
       }
       var p = video.play();
-      if (p && p.catch) p.catch(function () { /* sem som liberado: fica pausado */ });
+      if (p && p.catch) p.catch(function () { /* reprodução recusada: fica pausado */ });
     } else {
       video.pause();
       tempoAlvo = video.currentTime;
@@ -378,6 +387,7 @@
     titulo.textContent = trigger.getAttribute('data-titulo') || '';
     descricao.textContent = trigger.getAttribute('data-descricao') || '';
     var fotoSrc = trigger.getAttribute('data-foto') || '';
+    fotoPanoramica = trigger.getAttribute('data-foto-panoramica') === '1';
     foto.src = fotoSrc;
     foto.alt = trigger.getAttribute('data-alt') || titulo.textContent;
     videoSrc = trigger.getAttribute('data-video') || '';
