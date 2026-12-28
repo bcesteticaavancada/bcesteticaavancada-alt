@@ -1,5 +1,5 @@
 {
- "fonte": "Respostas aprovadas pela Mel (gestão + públicas) e nomes de procedimentos, sem preços",
+ "fonte": "Respostas aprovadas pela Mel, queixas validadas, procedimentos e texto público do site, sem preços",
  "geradoPor": "scripts/build-maya-ia-base.mjs",
  "items": [
   {
@@ -868,6 +868,114 @@
     "servicos"
    ],
    "answer": "Procedimentos da BC (valores e indicação são confirmados na avaliação): Limpeza de pele + Peeling; Massagem Relaxante; Skinbooster Facial; Microagulhamento; Microvasos; Peeling Coreano; Radiofrequência Fracionada; Ultrassom Microfocado; Combo Colágeno."
+  },
+  {
+   "id": "site-protocolos-1",
+   "question": "Tratamentos e protocolos da BC",
+   "triggers": [],
+   "answer": "BC ESTÉTICA AVANÇADA · PROCEDIMENTOS E PROTOCOLOS Cada cuidado começa por você. Conheça nossos cuidados faciais, corporais e capilares. A avaliação individual orienta a escolha da técnica, da combinação e do número de sessões que fazem sentido para cada objetivo. CONHEÇA CADA CUIDADO Tratamentos em movimento. Dê o play e assista em sequência. Você também pode escolher o próximo vídeo pelas miniaturas. Seu navegador não conseguiu reproduzir o vídeo. Escolha uma das opções abaixo para abri-lo. 1 de 5 Toxina Botulínica Terço superior, Full Face e Nefertiti: planejamentos diferentes conforme a anatomia e a avaliação individual. A avaliação individual orienta a escolha do tratamento. ← Anterior Próximo →"
+  },
+  {
+   "id": "site-protocolos-2",
+   "question": "Tratamentos e protocolos da BC",
+   "triggers": [],
+   "answer": "Toxina Botulínica 0:29 Bioestimulador 0:30 Black Peel 1:20 Despigmentação 1:28 Microagulhamento 0:22 Rosto Pele Colágeno Corpo Capilar Bem-estar ROSTO · PELE · COLÁGENO Escolha pelo seu objetivo. Encontre seu cuidado e toque em “Saiba mais” para conhecer as opções de cada grupo. Expressão Toxina Botulínica Planejamento para suavizar temporariamente linhas de expressão e equilibrar a dinâmica muscular. Terço Superior: testa, glabela e região dos olhos, conforme avaliação. Full Face: planejamento em diferentes regiões da face de acordo com anatomia e objetivo. Nefertiti: abordagem da região inferior da face e pescoço, incluindo platisma quando indicado. Renovação Limpeza & Renovação Cuidados para higiene, textura, luminosidade, oleosidade e uniformidade do tom."
+  },
+  {
+   "id": "site-protocolos-3",
+   "question": "Tratamentos e protocolos da BC",
+   "triggers": [],
+   "answer": "Limpeza de Pele: higienização profunda e remoção de impurezas conforme o tipo de pele. Limpeza + Peeling: associa limpeza com renovação superficial escolhida após avaliação. Peeling: renovação controlada com protocolo selecionado profissionalmente. Black Peel: protocolo de renovação com ativos específicos. Despigmentação: estratégia direcionada a alterações de pigmentação, conforme avaliação. Qualidade da pele Hidratação & Biorremodelação Estratégias voltadas ao viço, hidratação, elasticidade e qualidade global da pele. Skinbooster: pequenas aplicações de ácido hialurônico ou substâncias indicadas para hidratação e qualidade da pele. Profhilo®: tratamento à base de ácido hialurônico voltado à biorremodelação. Não é o mesmo procedimento que Skinbooster."
+  },
+  {
+   "id": "site-protocolos-4",
+   "question": "Tratamentos e protocolos da BC",
+   "triggers": [],
+   "answer": "Reset Glow™ e Monaco Glow™: protocolos autorais relacionados a revitalização e qualidade da pele, combinados conforme avaliação. Firmeza e textura Colágeno & Textura Cuidados que buscam estimular renovação, firmeza e melhora progressiva da textura. Bioestimulador de Colágeno: substâncias selecionadas para estimular progressivamente a produção de colágeno. Microagulhamento: microperfurações controladas que ativam processos naturais de renovação. Skin Reset™: protocolo integrado que pode combinar tecnologias, bioestimulação e microagulhamento. Proporções Harmonização Facial Planejamento individualizado para cuidar de volumes, contorno e proporções respeitando a identidade facial. Harmonização / Preenchimento:"
+  },
+  {
+   "id": "site-protocolos-5",
+   "question": "Tratamentos e protocolos da BC",
+   "triggers": [],
+   "answer": "pode utilizar ácido hialurônico em pontos definidos após avaliação anatômica. Face Reset™: protocolo autoral que pode combinar toxina botulínica e preenchimento de forma estratégica. Indicação, produto, quantidade e regiões são definidos individualmente. Tecnologia Tecnologias de Firmeza Recursos selecionados para firmeza, contorno e qualidade da pele de acordo com profundidade e região. Ultrassom Microfocado: utiliza ultrassom concentrado em profundidades específicas. Radiofrequência / Criofrequência: trabalham energia térmica com características próprias de cada equipamento. Jato de Plasma: atua em cuidados localizados próximos à superfície. Essas tecnologias têm mecanismos e indicações diferentes e não são substitutas automáticas entre si."
+  },
+  {
+   "id": "site-protocolos-6",
+   "question": "Tratamentos e protocolos da BC",
+   "triggers": [],
+   "answer": "CORPO · BEM-ESTAR Contorno, cuidado e leveza. Recursos corporais e manuais são planejados de acordo com região, objetivo e resposta individual. Corpo Contorno Corporal Estratégias personalizadas para firmeza, contorno e cuidado de regiões específicas. Sculpt Cryo™: protocolo autoral de contorno corporal com tecnologia selecionada conforme avaliação. Aplicação de Enzimas / Intradermoterapia: aplicações localizadas de ativos escolhidos conforme objetivo e indicação. Papada: cuidado da região submentoniana definido após avaliação de volume, flacidez e características da pele. Bem-estar Massagens & Bem-estar Técnicas manuais escolhidas conforme a necessidade de relaxamento, inchaço ou contorno. Relaxante:"
+  },
+  {
+   "id": "site-protocolos-7",
+   "question": "Tratamentos e protocolos da BC",
+   "triggers": [],
+   "answer": "voltada à tensão corporal e sensação de descanso. Drenagem: cuidado manual para inchaço, retenção e sensação de leveza. Redutora / Modeladora: técnica manual voltada ao contorno dentro de um planejamento individualizado. CAPILAR · CUIDADOS ESPECÍFICOS Atenção aos detalhes. Protocolos capilares e cuidados localizados entram no planejamento após avaliação da região e da necessidade individual. Fios e couro cabeludo Capilar & Sobrancelhas Cuidados personalizados para couro cabeludo, fios e sobrancelhas conforme avaliação. Fort Hair™: protocolo capilar com ativos e tecnologias selecionados após avaliação. Fort Hair Plus™: versão intensiva que pode combinar recursos adicionais e cuidados domiciliares."
+  },
+  {
+   "id": "site-protocolos-8",
+   "question": "Tratamentos e protocolos da BC",
+   "triggers": [],
+   "answer": "Fort Brow™: protocolo direcionado a sobrancelhas com falhas ou redução de densidade. Cuidados localizados Cuidados Específicos Tratamentos direcionados a características particulares da pele e pigmentos. Estrias: técnicas escolhidas conforme tipo, cor, profundidade e localização. Vasinhos: cuidado direcionado a pequenos vasos superficiais, conforme avaliação profissional. Remoção a Laser: tecnologia direcionada a pigmentos de tatuagens ou micropigmentações; a resposta depende de cor, profundidade e pigmento. PROTOCOLOS AUTORAIS Assinaturas BC — identidade própria. Protocolos desenvolvidos para combinar técnicas e tecnologias de acordo com cada objetivo, sempre a partir da avaliação individual."
+  },
+  {
+   "id": "site-protocolos-9",
+   "question": "Tratamentos e protocolos da BC",
+   "triggers": [],
+   "answer": "Fort Hair™ Cuidado capilar personalizado. Fort Hair Plus™ Abordagem capilar intensiva. Fort Brow™ Cuidado direcionado às sobrancelhas. Sculpt Cryo™ Planejamento de contorno corporal. Reset Glow™ Revitalização, hidratação e viço. Monaco Glow™ Qualidade global da pele. Skin Reset™ Estratégia integrada para a pele. Face Reset™ Harmonização Invisível com planejamento facial e naturalidade. As imagens são ilustrativas. Os resultados podem variar conforme características individuais, indicação profissional, técnica utilizada, número de sessões e resposta do organismo. Procedimentos agrupados nesta página podem ter mecanismos, produtos e indicações diferentes. Todos os tratamentos devem ser precedidos de avaliação individual."
+  },
+  {
+   "id": "site-protocolos-10",
+   "question": "Tratamentos e protocolos da BC",
+   "triggers": [],
+   "answer": "SEU PRÓXIMO PASSO Não sabe qual tratamento combina com seu objetivo? A avaliação individual ajuda a definir o cuidado mais adequado para sua pele, seu corpo e o resultado que você busca. Informações sobre valores Resultados da BC Consulte a agenda online BC Estética Avançada Menos achismo. Mais ciência."
+  },
+  {
+   "id": "site-clinica-1",
+   "question": "A clínica BC Estética Avançada",
+   "triggers": [],
+   "answer": "A clínica · Nova Suissa Conheça a BC. Desde 2025, a BC Estética Avançada recebe você em Belo Horizonte para atendimentos faciais, corporais e de bem-estar. A primeira visita Antes de escolher, vamos conversar. Na avaliação, você pode contar o que procura, conhecer as opções e tirar dúvidas com a equipe. Conheça a equipe Menos achismo. Mais ciência. Informações da clínica Nome oficial Beleza & Companhia Estética Avançada Nome comercial BC Estética Fundação 2025 CNPJ 24.899.014/0001-57 Atendimento Segunda a sábado, 09h às 19h, com intervalo das 12h às 13h Os ambientes As três salas da clínica. Sala de atendimento Sala de procedimentos Sala de massagem Conhecer os ambientes Onde estamos BC Estética em"
+  },
+  {
+   "id": "site-clinica-2",
+   "question": "A clínica BC Estética Avançada",
+   "triggers": [],
+   "answer": "Belo Horizonte. Rua Gávea, 358 — Loja 02 — 2º andar, Nova Suissa, Belo Horizonte — MG. Segunda a sábado, 09h às 19h, com intervalo das 12h às 13h. O WhatsApp é o canal preferido de contato da clínica. Abrir no GPS Fale com a BC. Telefone (31) 99518-4110 E-mail bcesteticaav@gmail.com Instagram @bc.esteticaavancada Bairro Nova Suissa Marque sua visita Escolha o atendimento e consulte os horários disponíveis. Ver horários BC Estética Avançada Menos achismo. Mais ciência."
+  },
+  {
+   "id": "site-campanhas-1",
+   "question": "Campanhas da BC",
+   "triggers": [],
+   "answer": "Campanhas Campanhas BC Estética Avançada · Campanhas de venda Seu próximo cuidado. Uma nova oportunidade. Campanhas de venda, experiências de cuidado e acesso ao Grupo Diamond. Um espaço exclusivo da BC para celebrar você. Conhecer o Grupo Diamond Campanha em destaque 1 Ano Diamond. Super Aniversário da BC. Sua beleza merece ser celebrada. Conheça a campanha de venda do nosso primeiro ano e o Grupo Diamond, exclusivo para até 100 participantes. Descobrir o Diamond Grupo Diamond · Exclusivo para até 100 participantes A celebração começa agora. O cuidado continua. Celebre o primeiro ano da BC e acompanhe nossas campanhas de venda no Grupo Diamond. A experiência continua depois do aniversário, com novidades semanais."
+  },
+  {
+   "id": "site-campanhas-2",
+   "question": "Campanhas da BC",
+   "triggers": [],
+   "answer": "Grupo Diamond Exclusivo, limitado a 100 participantes. Entrar no Grupo Diamond Falar com a equipe A entrada no grupo está indisponível no momento. Fale com a equipe. A entrada é voluntária. Em um grupo de WhatsApp, seu número fica visível aos outros participantes. BC Estética Avançada Rua Gávea, 358 — Loja 02 — 2º andar Nova Suissa, Belo Horizonte — MG (31) 99518-4110 Campanhas"
+  },
+  {
+   "id": "site-contato-1",
+   "question": "Contato e endereço da BC",
+   "triggers": [],
+   "answer": "BC ESTÉTICA AVANÇADA • CONTATO Uma conversa pode começar aqui. WhatsApp é o canal preferencial para dúvidas, informações e agendamento. Fale com a BC Próxima, clara e acessível. WhatsApp: (31) 99518-4110 E-mail: bcesteticaav@gmail.com Endereço: Rua Gávea, 358 — Loja 02 — 2º andar Nova Suissa, Belo Horizonte — MG Horário: Segunda a sábado, 09h às 19h, com intervalo das 12h às 13h Falar pelo WhatsApp Abrir no GPS Canal direto para dúvidas, valores atualizados e agendamento. Chat da BC Conversa direta com a equipe dentro do site, para quem já é cliente. Respondemos no horário de funcionamento da clínica. Localização Rua Gávea, 358 — Loja 02 — 2º andar, Nova Suissa, Belo Horizonte — MG. Atendimento"
+  },
+  {
+   "id": "site-contato-2",
+   "question": "Contato e endereço da BC",
+   "triggers": [],
+   "answer": "Segunda a sábado, 09h às 19h, com intervalo das 12h às 13h. Quer preparar sua avaliação? Preencha a pré-anamnese para organizar informações importantes antes do atendimento presencial. Iniciar pré-anamnese Agenda online Cartão digital da BC Sobre a clínica BC Estética Avançada Menos achismo. Mais ciência."
+  },
+  {
+   "id": "site-equipe-1",
+   "question": "Equipe da BC",
+   "triggers": [],
+   "answer": "Nossa equipe Quem recebe você. Conheça as profissionais da BC e veja a formação de cada uma antes de marcar sua visita. Profissional responsável Ver perfil de Mel Mel reúne a formação em estética e biomedicina no planejamento de cada atendimento. Nome Maria Luisa Franco de Assis Formação Cosmetologia e Estética + Biomedicina Registro 00544 Conheça a Mel → Alice Rocha Biomédica Esteta Ver perfil de Alice Rocha Alice atua com tratamentos faciais e corporais. Nome informado Alice Izabel Rocha Formação Estética e Cosmetologia + Biomedicina Registro 19272 Katia Graduanda em Estética Ver perfil de Katia Katia integra a equipe enquanto cursa a graduação em Estética. Formação Faculdade de Estética — em andamento"
+  },
+  {
+   "id": "site-equipe-2",
+   "question": "Equipe da BC",
+   "triggers": [],
+   "answer": "Aline Esteticista Ver perfil de Aline Aline se dedica aos cuidados faciais, com foco em limpeza de pele. Formação Estética — 10 anos de formada Especialidade Limpeza de pele Sua primeira visita Como escolher um horário? Você pode indicar uma profissional ou selecionar “Sem preferência” para ver os horários disponíveis com a equipe. Ver tratamentos → Conheça o espaço antes de vir. A clínica → Os ambientes → Vamos agendar? Escolha um dia e confira as opções de horário. Ver horários BC Estética Avançada Menos achismo. Mais ciência."
   }
  ]
 }

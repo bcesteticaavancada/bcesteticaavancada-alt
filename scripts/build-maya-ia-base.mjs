@@ -2,7 +2,7 @@
    respostas internas da gestão (67, revisadas pela Mel) + públicas (53) +
    nomes de procedimentos (sem preços). Rodar ao atualizar as respostas:
    node scripts/build-maya-ia-base.mjs */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 const read = (path) => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
 const internas = read('gestao/maya-beta/respostas-65.json').items;
@@ -86,8 +86,45 @@ items.push({
     (procedimentos.procedimentos || []).map((p) => p.nome).join('; ') + '.',
 });
 
+/* Site inteiro: extrai o texto público das páginas (protocolos, clínica,
+   campanhas, contato) em trechos, para a base se alimentar sozinha do site.
+   Preços são removidos dos trechos. */
+const PAGINAS = [
+  ['protocolos', 'protocolos/index.html', 'Tratamentos e protocolos da BC'],
+  ['clinica', 'clinica/index.html', 'A clínica BC Estética Avançada'],
+  ['campanhas', 'campanhas/index.html', 'Campanhas da BC'],
+  ['contato', 'contato/index.html', 'Contato e endereço da BC'],
+  ['equipe', 'equipe/index.html', 'Equipe da BC'],
+];
+const limpar = (html) => html
+  .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>/gi, ' ')
+  .replace(/<[^>]+>/g, '\n')
+  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  .split('\n').map((l) => l.trim()).filter((l) => l.length > 2)
+  .filter((l) => !/^(Início|Tratamentos|A BC|Contato|Agendar|Menu|WhatsApp|Saiba mais|Agendar avaliação|Anterior|Próximo|Explorar.*|Falar com a BC.*|A Clínica|Nossa Equipe|Mel|Vídeos|Resultados|Protocolos|Ambiente|Valores|Agendamento|BC|×|agora|Ir para o conteúdo|Conhecer os espaços|Ver perfil de .*|.*\| BC Estética Avançada.*)$/.test(l));
+for (const [slug, arquivo, titulo] of PAGINAS) {
+  const url = new URL('../' + arquivo, import.meta.url);
+  if (!existsSync(url)) continue;
+  const linhas = limpar(readFileSync(url, 'utf8'));
+  let trecho = [];
+  let n = 0;
+  const fechar = () => {
+    const texto = trecho.join(' ').replace(/R\$\s?[\d.,]+/g, '').replace(/\s+/g, ' ').trim();
+    if (texto.length >= 120) {
+      n += 1;
+      items.push({ id: 'site-' + slug + '-' + n, question: titulo, triggers: [], answer: texto.slice(0, 900) });
+    }
+    trecho = [];
+  };
+  for (const linha of linhas) {
+    trecho.push(linha);
+    if (trecho.join(' ').length >= 700) fechar();
+  }
+  fechar();
+}
+
 const out = {
-  fonte: 'Respostas aprovadas pela Mel (gestão + públicas) e nomes de procedimentos, sem preços',
+  fonte: 'Respostas aprovadas pela Mel, queixas validadas, procedimentos e texto público do site, sem preços',
   geradoPor: 'scripts/build-maya-ia-base.mjs',
   items,
 };
