@@ -25,6 +25,7 @@
         <label>Senha<input class="bcg-input" name="password" type="password" autocomplete="current-password" required></label>
         <button class="bcg-button" type="submit">Entrar</button>
       </form>
+      <p class="bcg-muted"><a href="../minha-area/">Esqueci minha senha</a></p>
       <p class="bcg-muted">Ainda não tem conta? <a href="../minha-area/">Crie grátis em menos de um minuto</a> e fale com a equipe sem esperar liberação.</p>
     </section>
 
@@ -32,7 +33,7 @@
       <p>Confirme seu nome e WhatsApp para liberar a conversa na hora. Ninguém precisa aprovar: se e-mail e WhatsApp forem os do seu cadastro, ligamos ao seu histórico; se não, criamos seu cadastro agora.</p>
       <form id="chatClienteVinculoForm" class="bcg-form">
         <label>Nome<input class="bcg-input" name="nome" autocomplete="name" required></label>
-        <label>WhatsApp com DDD<input class="bcg-input" name="telefone" type="tel" autocomplete="tel" required></label>
+        <label>WhatsApp com DDD<input class="bcg-input" name="telefone" type="tel" inputmode="tel" autocomplete="tel" required></label>
         <label class="bcg-muted"><input type="checkbox" name="consentimento" required>
           Autorizo o uso do meu nome, WhatsApp e e-mail para o chat e minha área da cliente, sem propaganda embutida neste aceite.</label>
         <button class="bcg-button" type="submit">Liberar conversa</button>

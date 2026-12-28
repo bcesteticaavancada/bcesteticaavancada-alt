@@ -20,7 +20,7 @@
       <h2>Criar minha conta</h2>
       <form id="areaCadastroForm" class="bcg-form">
         <label>Nome<input class="bcg-input" name="nome" autocomplete="name" required></label>
-        <label>WhatsApp com DDD<input class="bcg-input" name="telefone" type="tel" autocomplete="tel" required></label>
+        <label>WhatsApp com DDD<input class="bcg-input" name="telefone" type="tel" inputmode="tel" autocomplete="tel" required></label>
         <label>E-mail<input class="bcg-input" name="email" type="email" autocomplete="email" required></label>
         <label>Senha<input class="bcg-input" name="password" type="password" autocomplete="new-password" minlength="6" required></label>
         <label class="bcg-muted"><input type="checkbox" name="consentimento" required>
@@ -38,6 +38,7 @@
         <button class="bcg-button" type="submit">Entrar</button>
       </form>
       <button class="bcg-small-button" id="areaIrCadastro" type="button">Criar conta grátis</button>
+      <button class="bcg-small-button" id="areaEsqueci" type="button">Esqueci minha senha</button>
     </section>
 
     <section id="areaCompletar" hidden>
@@ -45,7 +46,7 @@
       <p>Confirme seu nome e WhatsApp para liberar sua área e o chat. Ninguém precisa aprovar.</p>
       <form id="areaCompletarForm" class="bcg-form">
         <label>Nome<input class="bcg-input" name="nome" autocomplete="name" required></label>
-        <label>WhatsApp com DDD<input class="bcg-input" name="telefone" type="tel" autocomplete="tel" required></label>
+        <label>WhatsApp com DDD<input class="bcg-input" name="telefone" type="tel" inputmode="tel" autocomplete="tel" required></label>
         <label class="bcg-muted"><input type="checkbox" name="consentimento" required>
           Autorizo o uso do meu nome, WhatsApp e e-mail para minha área, agendamentos e chat com a equipe, sem propaganda embutida neste aceite.</label>
         <button class="bcg-button" type="submit">Liberar minha área</button>
@@ -69,7 +70,7 @@
       <h2>Meus dados</h2>
       <form id="areaDadosForm" class="bcg-form">
         <label>Nome<input class="bcg-input" name="nome" autocomplete="name" required></label>
-        <label>WhatsApp com DDD<input class="bcg-input" name="telefone" type="tel" autocomplete="tel" required></label>
+        <label>WhatsApp com DDD<input class="bcg-input" name="telefone" type="tel" inputmode="tel" autocomplete="tel" required></label>
         <label>E-mail<input class="bcg-input" name="email" type="email" disabled></label>
         <button class="bcg-button" type="submit">Salvar dados</button>
       </form>
@@ -107,13 +108,14 @@ const fmt = (iso) => new Date(iso).toLocaleString('pt-BR', {
 });
 const statusLabel = { agendado: 'Agendado', atendido: 'Atendido', cancelado: 'Cancelado', faltou: 'Faltou' };
 
-function renderList(el, items, emptyText) {
+function renderList(el, items, emptyText, cancellable = false) {
   el.innerHTML = items?.length ? items.map((item) => `
     <div class="bcg-empty">
       <strong>${escapeHtml(fmt(item.inicio))}</strong>
       ${item.procedimento ? ` • ${escapeHtml(item.procedimento)}` : ''}
       ${item.profissional ? ` • com ${escapeHtml(item.profissional)}` : ''}
       • ${escapeHtml(statusLabel[item.status] ?? item.status)}
+      ${cancellable && item.id ? `<button class="bcg-small-button" type="button" data-cancel="${escapeHtml(item.id)}">Cancelar horário</button>` : ''}
     </div>`).join('') : `<div class="bcg-empty">${escapeHtml(emptyText)}</div>`;
 }
 
@@ -124,7 +126,18 @@ async function loadProfile() {
   form.telefone.value = profile.telefone ?? '';
   form.email.value = profile.email ?? '';
   renderList(document.getElementById('areaProximos'), profile.proximos,
-    'Nenhum horário marcado. Toque em Agendar horário quando quiser.');
+    'Nenhum horário marcado. Toque em Agendar horário quando quiser.', true);
+  document.querySelectorAll('[data-cancel]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      if (!confirm('Cancelar este horário? Você pode agendar outro quando quiser.')) return;
+      button.disabled = true;
+      const { error } = await client.rpc('bc_area_cancel_appointment',
+        { p_agendamento_id: button.dataset.cancel });
+      if (error) { status.textContent = error.message; button.disabled = false; return; }
+      status.textContent = 'Horário cancelado. Obrigada por avisar.';
+      await loadProfile();
+    });
+  });
   renderList(document.getElementById('areaHistorico'), profile.historico,
     'Seu histórico de atendimentos aparece aqui.');
   show('perfil', `Olá, ${String(profile.nome ?? '').split(' ')[0]}.`);
@@ -214,6 +227,28 @@ document.getElementById('areaDadosForm').addEventListener('submit', async (event
   } catch (error) { status.textContent = error.message; }
 });
 
+document.getElementById('areaEsqueci').addEventListener('click', async () => {
+  const email = document.querySelector('#areaEntrarForm [name="email"]').value.trim();
+  if (!email) { status.textContent = 'Digite seu e-mail acima e toque de novo em Esqueci minha senha.'; return; }
+  const { error } = await client.auth.resetPasswordForEmail(email, {
+    redirectTo: `${location.origin}/minha-area/`,
+  });
+  status.textContent = error
+    ? 'Não foi possível enviar agora. Tente de novo em instantes.'
+    : 'Se este e-mail tiver conta, enviamos um link para criar uma nova senha.';
+});
+
+async function handleRecovery() {
+  if (!location.hash.includes('type=recovery')) return false;
+  const nova = prompt('Crie uma nova senha (mínimo 6 caracteres):');
+  if (!nova || nova.length < 6) { status.textContent = 'Senha não alterada.'; return true; }
+  const { error } = await client.auth.updateUser({ password: nova });
+  history.replaceState(null, '', location.pathname);
+  status.textContent = error ? 'Não foi possível trocar a senha.' : 'Senha nova salva. Você já está dentro.';
+  if (!error) await boot();
+  return true;
+}
+
 document.getElementById('areaIrEntrar').addEventListener('click', () => show('entrar'));
 document.getElementById('areaIrCadastro').addEventListener('click', () => show('cadastro'));
 ['areaSair', 'areaSairCompletar'].forEach((id) => document.getElementById(id)
@@ -222,7 +257,7 @@ document.getElementById('areaIrCadastro').addEventListener('click', () => show('
     show('entrar');
   }));
 
-boot();
+handleRecovery().then((handled) => { if (!handled) boot(); });
   </script>
 </body>
 </html>
