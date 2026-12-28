@@ -147,3 +147,15 @@ test('tour completo usa a capa nova e alt da massagem descreve a capa real', () 
     assert.doesNotMatch(page, /toalhas enroladas, velas/);
   }
 });
+
+test('Mel e Procedimentos usam a foto nova da sala, sem a antiga', () => {
+  const mel = read('mel/index.html');
+  const procedimentos = read('procedimentos/index.html');
+  for (const page of [mel, procedimentos]) {
+    assert.ok(page.includes('../assets/sala-mel-harmonizacao.webp'));
+    assert.doesNotMatch(page, /05-sala-procedimentos/);
+  }
+  assert.ok(existsSync(new URL('../../assets/sala-mel-harmonizacao.webp', import.meta.url)));
+  // Poster da massagem em Procedimentos não muda.
+  assert.ok(procedimentos.includes('poster="../assets/04-sala-massagem.jpg"'));
+});
