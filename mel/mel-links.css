@@ -1,0 +1,75 @@
+/* Link na bio da Mel — cartão de links no topo de /mel/.
+   Identidade BC Essência (creme/dourado), mobile-first. */
+.mel-links{
+  background:var(--bc-base,#faf7f2);
+  padding:clamp(28px,6vw,56px) 18px clamp(30px,6vw,52px);
+}
+.mel-links-card{
+  max-width:430px;
+  margin:0 auto;
+  text-align:center;
+}
+.mel-links-photo{
+  width:112px;
+  height:112px;
+  border-radius:50%;
+  object-fit:cover;
+  display:block;
+  margin:0 auto;
+  border:3px solid var(--bc-tan,#b49568);
+}
+.mel-links-card h1{
+  font-family:var(--serif,Georgia,serif);
+  font-size:clamp(34px,9vw,44px);
+  line-height:1.1;
+  margin:16px 0 4px;
+  color:var(--bc-ink,#30241f);
+}
+.mel-links-sub{
+  margin:0 0 4px;
+  color:var(--bc-copper,#815a38);
+  font-size:15px;
+}
+.mel-links-tag{
+  margin:0 0 22px;
+  font-family:var(--serif,Georgia,serif);
+  font-style:italic;
+  font-size:19px;
+  color:var(--bc-ink,#30241f);
+}
+.mel-links-btn{
+  display:block;
+  text-decoration:none;
+  text-align:center;
+  padding:15px 18px;
+  border-radius:16px;
+  margin:11px 0;
+  font-size:17px;
+  font-weight:700;
+  background:var(--bc-paper,#fffdfb);
+  color:var(--bc-ink,#30241f);
+  border:1px solid var(--bc-line,#e3d9ca);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.mel-links-btn small{
+  display:block;
+  font-weight:400;
+  font-size:13px;
+  color:#66594f;
+  margin-top:3px;
+}
+.mel-links-btn:hover,.mel-links-btn:focus-visible{
+  transform:translateY(-1px);
+  box-shadow:0 8px 22px rgba(129,90,56,.16);
+}
+.mel-links-btn.main{
+  background:linear-gradient(135deg,#c9a45c,#a97f3d);
+  color:#fff;
+  border:none;
+}
+.mel-links-btn.main small{color:#f7ead0}
+.mel-links-hours{
+  margin:20px 0 0;
+  color:#66594f;
+  font-size:13.5px;
+}
