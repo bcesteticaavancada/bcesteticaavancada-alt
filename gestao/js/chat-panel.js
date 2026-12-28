@@ -13,7 +13,13 @@ import {
   subscribeChatBadge,
   subscribeChatConversation,
   subscribeChatMessages,
+  testChatPush,
 } from './chat-api.js';
+import {
+  disableReturnPush,
+  enableReturnPush,
+  pushDeviceState,
+} from './return-notifications.js';
 
 export const CHAT_NOTICE =
   'Este chat não é canal de urgência. Em emergência, procure atendimento imediato. ' +
@@ -70,6 +76,7 @@ export function renderChatShell(root) {
     </div>
     <p class="bcg-chat-notice" role="note">${escapeHtml(CHAT_NOTICE)}</p>
     <p class="bcg-status" data-chat-status role="status" aria-live="polite"></p>
+    <div class="bcg-chat-push" data-chat-push></div>
     <label class="bcg-sr-only" for="bcChatSearch">Buscar conversa</label>
     <input id="bcChatSearch" class="bcg-input" type="search" placeholder="Buscar por nome ou WhatsApp…" data-chat-search>
     <div data-chat-links></div>
@@ -85,6 +92,7 @@ export function renderChatShell(root) {
     thread: root.querySelector('[data-chat-thread]'),
     links: root.querySelector('[data-chat-links]'),
     search: root.querySelector('[data-chat-search]'),
+    push: root.querySelector('[data-chat-push]'),
   };
 }
 
@@ -147,6 +155,65 @@ export async function initChatPanel({ client, profile, root = document, onUnread
       </button>`).join('');
     ui.list.querySelectorAll('[data-chat-open]').forEach((button) => {
       button.addEventListener('click', () => openConversation(button.dataset.chatOpen));
+    });
+  }
+
+
+  // Notificação no aparelho (PWA instalado): mesma inscrição dos
+  // lembretes de retorno. Cada pessoa liga no próprio celular.
+  async function renderPushCard() {
+    if (!ui.push) return;
+    const state = await pushDeviceState().catch(() => ({
+      supported: false, permission: 'default', subscribed: false,
+      unavailable: 'Notificações indisponíveis neste aparelho.',
+    }));
+    const installHint = 'Para receber com o site fechado, instale o app da BC: '
+      + 'no Android, menu do navegador → Instalar app; '
+      + 'no iPhone, Compartilhar → Adicionar à Tela de Início e abra pelo ícone.';
+    if (!state.supported) {
+      ui.push.innerHTML = `
+        <div class="bcg-chat-item">
+          <strong>Notificações do chat neste aparelho</strong>
+          <span class="bcg-chat-item-preview">${escapeHtml(state.unavailable)}</span>
+          <span class="bcg-chat-item-meta">${escapeHtml(installHint)}</span>
+        </div>`;
+      return;
+    }
+    ui.push.innerHTML = `
+      <div class="bcg-chat-item">
+        <strong>Notificações do chat neste aparelho: ${state.subscribed ? 'ligadas' : 'desligadas'}</strong>
+        <span class="bcg-chat-item-preview">${state.subscribed
+          ? 'Você é avisado quando uma cliente manda mensagem, mesmo com o site fechado.'
+          : 'Ligue para ser avisado quando uma cliente mandar mensagem, mesmo com o site fechado.'}</span>
+        <span class="bcg-chat-item-meta">${escapeHtml(installHint)}</span>
+        <span class="bcg-chat-item-meta">
+          ${state.subscribed
+            ? '<button type="button" class="bcg-small-button" data-push-test>Enviar teste</button>'
+              + '<button type="button" class="bcg-small-button" data-push-off>Desligar neste aparelho</button>'
+            : '<button type="button" class="bcg-small-button" data-push-on>Ligar notificações</button>'}
+        </span>
+      </div>`;
+    ui.push.querySelector('[data-push-on]')?.addEventListener('click', async () => {
+      try {
+        await enableReturnPush({ client });
+        setStatus('Notificações ligadas neste aparelho.');
+        await renderPushCard();
+      } catch (error) { setStatus(error.message); }
+    });
+    ui.push.querySelector('[data-push-off]')?.addEventListener('click', async () => {
+      try {
+        await disableReturnPush({ client });
+        setStatus('Notificações desligadas neste aparelho.');
+        await renderPushCard();
+      } catch (error) { setStatus(error.message); }
+    });
+    ui.push.querySelector('[data-push-test]')?.addEventListener('click', async () => {
+      try {
+        const result = await testChatPush({ client });
+        setStatus(result?.ok
+          ? 'Teste enviado. A notificação chega em até 1 minuto.'
+          : 'Nenhum aparelho ligado para esta conta ainda.');
+      } catch (error) { setStatus(error.message); }
     });
   }
 
@@ -325,7 +392,14 @@ export async function initChatPanel({ client, profile, root = document, onUnread
     staff = await listChatStaff({ client }).catch(() => []);
   }
   ui.search?.addEventListener('input', renderList);
+  renderPushCard().catch(() => {});
   await refreshList();
+  try {
+    const wanted = new URLSearchParams(globalThis.location?.search ?? '').get('conversa');
+    if (wanted && conversations.some((item) => item.id === wanted)) {
+      await openConversation(wanted);
+    }
+  } catch { /* link direto é só atalho; a lista já está na tela */ }
   // Fallback de polling quando o Realtime não está disponível.
   pollTimer = setInterval(() => { refreshList(); }, 30000);
 

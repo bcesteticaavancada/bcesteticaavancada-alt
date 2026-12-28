@@ -17,6 +17,17 @@ export async function enableReturnPush({client,env=globalThis}={}){
  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(publicKey)});
  await savePushSubscription({client,subscription:subscription.toJSON()});return subscription;
 }
+// Estado do push neste aparelho, para a tela de ativação do chat.
+// A mesma inscrição serve lembretes de retorno e avisos do chat.
+export async function pushDeviceState(env=globalThis){
+ const unavailable=pushAvailability(env);
+ if(unavailable)return {supported:false,permission:env.Notification?.permission??'default',subscribed:false,unavailable};
+ try{
+  const registration=await env.navigator.serviceWorker.getRegistration('/gestao/');
+  const subscription=await registration?.pushManager?.getSubscription();
+  return {supported:true,permission:env.Notification.permission,subscribed:Boolean(subscription),unavailable:''};
+ }catch{return {supported:true,permission:env.Notification.permission,subscribed:false,unavailable:''};}
+}
 export async function disableReturnPush({client,env=globalThis}={}){
  if(!env.navigator?.serviceWorker)return;
  const registration=await env.navigator.serviceWorker.getRegistration('/gestao/');
