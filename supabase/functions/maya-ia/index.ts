@@ -7,7 +7,7 @@ const env = (k: string) => Deno.env.get(k) || '';
 const base = env('SUPABASE_URL').replace(/\/$/, '');
 const anon = env('SUPABASE_ANON_KEY');
 const apiKey = env('GEMINI_API_KEY');
-const model = env('MAYA_IA_MODEL') || 'gemini-2.5-flash-lite';
+const model = env('MAYA_IA_MODEL') || 'gemini-3.5-flash-lite';
 const dailyCap = Number(env('MAYA_IA_DAILY_CAP')) || 300;
 
 async function local(path: string, authorization: string) {
@@ -41,7 +41,7 @@ Deno.serve(createHandler({
     return p?.user_id === user.id ? { id: user.id, active: p.active === true, role: p.role } : null;
   },
   async provider(prompt: string) {
-    const models = [...new Set([model, 'gemini-2.5-flash-lite', 'gemini-2.0-flash-lite', 'gemini-2.5-flash'])];
+    const models = [...new Set([model, 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.5-flash'])];
     let lastError = 'provedor';
     for (const m of models) {
       const r = await fetch(
