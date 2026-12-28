@@ -10,19 +10,22 @@ const viewer = read('salas.js');
 const viewerCss = read('salas.css');
 
 const SALAS = [
-  ['estetica-avancada', 'Sala de Estética Avançada'],
-  ['estetica-facial', 'Sala de Estética Facial'],
-  ['massagem', 'Sala de Massagem'],
+  ['estetica-avancada', 'Sala de Estética Avançada', '8.43'],
+  ['estetica-facial', 'Sala de Estética Facial', '12.87'],
+  ['massagem', 'Sala de Massagem', '6.47'],
 ];
 
 test('home, ambiente e clínica mostram as três salas novas clicáveis', () => {
   for (const [slug, nome] of SALAS) {
     for (const [page, prefix] of [[home, ''], [ambiente, '../'], [clinica, '../']]) {
       assert.match(page, new RegExp(`data-titulo="${nome}"`), nome);
-      assert.ok(page.includes(`data-foto="${prefix}assets/sala-de-${slug}.webp"`), slug);
-      assert.ok(page.includes(`${prefix}assets/sala-de-${slug}-560.webp`), slug);
-      assert.ok(existsSync(new URL(`../../assets/sala-de-${slug}.webp`, import.meta.url)), slug);
-      assert.ok(existsSync(new URL(`../../assets/sala-de-${slug}-560.webp`, import.meta.url)), slug);
+      // Capa real nova no cartão; referência 3D panorâmica no visualizador.
+      assert.ok(page.includes(`data-foto="${prefix}assets/referencia-3d-sala-de-${slug}.webp" data-foto-panoramica="1"`), slug);
+      assert.ok(page.includes(`src="${prefix}assets/capa-sala-de-${slug}-560.webp"`), slug);
+      assert.ok(page.includes(`${prefix}assets/capa-sala-de-${slug}.webp 1122w`), slug);
+      assert.ok(existsSync(new URL(`../../assets/capa-sala-de-${slug}.webp`, import.meta.url)), slug);
+      assert.ok(existsSync(new URL(`../../assets/capa-sala-de-${slug}-560.webp`, import.meta.url)), slug);
+      assert.ok(existsSync(new URL(`../../assets/referencia-3d-sala-de-${slug}.webp`, import.meta.url)), slug);
     }
   }
   assert.equal((home.match(/data-sala/g) || []).length, 3);
@@ -65,30 +68,32 @@ test('vídeo só carrega após o toque e o botão espera o arquivo existir', () 
   assert.match(viewer, /preload="none"/);
   assert.match(viewer, /method: 'HEAD'/);
   for (const page of [home, ambiente, clinica]) {
-    assert.match(page, /data-video="[^"]*assets\/videos\/tour-completo-bc\.mp4"/);
-    assert.match(page, /data-video="[^"]*assets\/videos\/sala-massagem-bem-estar\.mp4"/);
+    for (const [slug] of SALAS) {
+      assert.match(page, new RegExp(`data-video="[^"]*assets/videos/sala-de-${slug}-3d\\.mp4"`), slug);
+    }
     // Nenhum <video> novo baixando na abertura da página.
-    assert.doesNotMatch(page, /<video[^>]*tour-completo|<video[^>]*sala-massagem-bem-estar/);
+    assert.doesNotMatch(page, /<video[^>]*sala-de-[^"]*-3d\.mp4/);
   }
+  // O cartão do tour completo em /ambiente/ segue com o vídeo dele.
+  assert.match(ambiente, /data-video="\.\.\/assets\/videos\/tour-completo-bc\.mp4"/);
 });
 
-test('cada sala aponta o trecho do tour que mostra aquela sala', () => {
-  // Tempos conferidos quadro a quadro nos vídeos do Fernando (2026-12-28):
-  // avançada 16,8–23,6s e facial 26,8–31,6s do tour completo;
-  // massagem 17,8–28,8s do vídeo de bem-estar; tour 3,8–34,8s sem vinhetas.
-  const trechos = [
-    ['Sala de Estética Avançada', '16.8', '23.6'],
-    ['Sala de Estética Facial', '26.8', '31.6'],
-    ['Sala de Massagem', '17.8', '28.8'],
-  ];
-  for (const [nome, ini, fim] of trechos) {
-    for (const page of [home, ambiente, clinica]) {
+test('cada sala aponta o vídeo próprio, sem áudio, do início ao fim', () => {
+  // Vídeos reais tratados por sala (2026-12-28), sem trilha de áudio:
+  // massagem 6,47s, facial 12,87s, avançada 8,43s.
+  for (const [slug, nome, fim] of SALAS) {
+    for (const [page, prefix] of [[home, ''], [ambiente, '../'], [clinica, '../']]) {
       const cartao = page.match(
         new RegExp(`data-titulo="${nome}"[^>]*>`),
       )?.[0] ?? '';
-      assert.ok(cartao.includes(`data-video-inicio="${ini}"`), `${nome} início`);
+      assert.ok(cartao.includes(`data-video="${prefix}assets/videos/sala-de-${slug}-3d.mp4"`), `${nome} vídeo`);
+      assert.ok(cartao.includes('data-video-inicio="0"'), `${nome} início`);
       assert.ok(cartao.includes(`data-video-fim="${fim}"`), `${nome} fim`);
+      assert.ok(cartao.includes('data-video-titulo="Assistir ao tour da sala"'), `${nome} título`);
+      assert.ok(cartao.includes(`data-poster="${prefix}assets/videos/sala-de-${slug}-3d-poster.webp"`), `${nome} poster`);
     }
+    assert.ok(existsSync(new URL(`../../assets/videos/sala-de-${slug}-3d.mp4`, import.meta.url)), slug);
+    assert.ok(existsSync(new URL(`../../assets/videos/sala-de-${slug}-3d-poster.webp`, import.meta.url)), slug);
   }
   assert.match(ambiente, /data-titulo="Tour completo da BC"[^>]*data-video-inicio="3\.8" data-video-fim="34\.8"/);
 });
@@ -99,10 +104,15 @@ test('visualizador 3D: arraste caminha no vídeo e foto gira em cilindro', () =>
   assert.match(viewer, /tempoAlvo \+= vTempo/);
   assert.match(viewer, /fastSeek/);
   assert.match(viewer, /Arraste para caminhar pela sala/);
-  assert.match(viewer, /Assistir com som/);
+  assert.match(viewer, /Assistir ao tour/);
+  assert.doesNotMatch(viewer, /Assistir com som/); // vídeos das salas sem áudio
   // Foto 360°: projeção cilíndrica em WebGL, não a foto deslizando.
   assert.match(viewer, /getContext\('webgl'/);
   assert.match(viewer, /uniform float yaw/);
+  // Referência panorâmica 2:1 usa a imagem inteira; cartaz mantém o recorte.
+  assert.match(viewer, /uniform float panoramica/);
+  assert.match(viewer, /data-foto-panoramica/);
+  assert.match(viewer, /lon\/3\.4/);
   assert.match(viewer, /Ver foto 360°/);
   assert.match(viewerCss, /sala-viewer-canvas/);
   // Giroscópio opcional, só com permissão e a pedido da pessoa.
