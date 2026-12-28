@@ -57,5 +57,5 @@ test('página tem consentimento, selo e nenhuma chave', () => {
   assert.match(page, /não fica guardada/);
   assert.match(page, /maior de 18 anos/);
   assert.ok(!/CF_API_TOKEN|api\.cloudflare\.com/.test(page));
-  assert.equal(Object.keys(PROCEDIMENTOS).length, 4);
+  assert.equal(Object.keys(PROCEDIMENTOS).length, 8);
 });

@@ -39,7 +39,7 @@ items.push({
   id: 'simulacao-antes-depois',
   question: 'A BC tem simulação antes/depois com a minha foto?',
   triggers: ['simulacao', 'simulação', 'antes e depois', 'antes/depois', 'foto'],
-  answer: 'Tem sim: na página https://www.bcesteticaavancada.com.br/simulacao/ a cliente envia uma foto com consentimento, escolhe entre limpeza de pele + peeling, skinbooster, microagulhamento ou peeling, e recebe uma simulação ilustrativa da evolução no dia 1, dia 3, 1 semana e 1 mês. A foto não fica guardada, cada imagem leva o selo de simulação ilustrativa e a indicação real é confirmada na avaliação com a Mel. Ofereça esse link quando a pessoa quiser imaginar o resultado.',
+  answer: 'Tem sim: na página https://www.bcesteticaavancada.com.br/simulacao/ a cliente envia uma foto com consentimento, escolhe entre limpeza de pele + peeling, skinbooster, microagulhamento, peeling, despigmentação, ultrassom microfocado, radiofrequência fracionada ou combo colágeno, e recebe uma simulação ilustrativa da evolução no dia 1, dia 3, 1 semana e 1 mês. A foto não fica guardada, cada imagem leva o selo de simulação ilustrativa e a indicação real é confirmada na avaliação com a Mel. Ofereça esse link quando a pessoa quiser imaginar o resultado.',
 });
 const QUEIXAS = [
   ['queixa-manchas', 'O que a BC oferece para manchas, melasma ou tom irregular da pele?',
