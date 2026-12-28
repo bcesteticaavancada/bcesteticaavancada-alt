@@ -1,4 +1,5 @@
-/* Salas da BC: cartões clicáveis + visualizador imersivo (arrastar para olhar ao redor). */
+/* Salas da BC: cartões clicáveis + visualizador 3D (arraste no tour em vídeo
+   e foto 360° em projeção cilíndrica). */
 .sala-abrir{
   display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;
   position:relative;text-align:left;font:inherit;color:inherit;
@@ -28,15 +29,28 @@ dialog.sala-viewer{
 dialog.sala-viewer::backdrop{background:rgba(10,6,2,.92)}
 .sala-viewer-palco{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
 .sala-viewer-palco.arrastando{cursor:grabbing}
-.sala-viewer-foto{
-  position:absolute;left:50%;top:50%;width:100%;height:100%;object-fit:cover;
-  transform:translate(-50%,-50%);will-change:transform;user-select:none;-webkit-user-drag:none;
+.sala-viewer-canvas{
+  position:absolute;inset:0;width:100%;height:100%;display:block;background:#171008;
 }
+.sala-viewer-foto{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;
+  user-select:none;-webkit-user-drag:none;
+}
+/* Sem WebGL, a foto plana assume o lugar do cilindro 360°. */
+.sala-viewer.sem-webgl .sala-viewer-canvas{display:none}
+.sala-viewer.sem-webgl:not(.modo-video) .sala-viewer-foto{display:block}
 .sala-viewer-video{
-  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none;
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:none;
 }
 .sala-viewer.modo-video .sala-viewer-video{display:block}
+.sala-viewer.modo-video .sala-viewer-canvas,
 .sala-viewer.modo-video .sala-viewer-foto{display:none}
+.sala-viewer-carregando{
+  position:absolute;left:50%;bottom:118px;transform:translateX(-50%);
+  padding:8px 16px;border-radius:999px;background:rgba(23,16,8,.72);color:#f7ead0;
+  font:600 .85rem/1.2 var(--sans,system-ui,sans-serif);pointer-events:none;
+}
+.sala-viewer-carregando[hidden]{display:none}
 .sala-viewer-topo{
   position:absolute;inset:0 0 auto 0;display:flex;align-items:flex-start;gap:14px;
   padding:max(16px,env(safe-area-inset-top)) 18px 34px;pointer-events:none;
@@ -55,12 +69,30 @@ dialog.sala-viewer::backdrop{background:rgba(10,6,2,.92)}
   background:linear-gradient(transparent,rgba(15,9,3,.82));
 }
 .sala-viewer-arraste{font:600 .85rem/1.3 var(--sans,system-ui,sans-serif);color:#e8d5ae;letter-spacing:.03em}
-.sala-viewer-acao{
-  margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:50px;
-  padding:12px 20px;border-radius:999px;border:0;cursor:pointer;
-  background:linear-gradient(135deg,#c9a45c,#b08a3e);color:#fff;
+.sala-viewer-progresso{
+  position:relative;flex:1 1 160px;height:26px;display:flex;align-items:center;cursor:pointer;
+}
+.sala-viewer-progresso[hidden]{display:none}
+.sala-viewer-progresso::before{
+  content:"";position:absolute;left:0;right:0;height:5px;border-radius:999px;
+  background:rgba(247,234,208,.28);
+}
+.sala-viewer-progresso-barra{
+  position:relative;display:block;height:5px;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#c9a45c,#e8d5ae);
+}
+.sala-viewer-botoes{margin-left:auto;display:flex;flex-wrap:wrap;gap:10px}
+.sala-viewer-play,.sala-viewer-modo,.sala-viewer-giro{
+  display:inline-flex;align-items:center;gap:8px;min-height:50px;
+  padding:12px 20px;border-radius:999px;cursor:pointer;
   font:700 .95rem/1.2 var(--sans,system-ui,sans-serif);
 }
-.sala-viewer-acao[hidden]{display:none}
+.sala-viewer-play{
+  border:0;background:linear-gradient(135deg,#c9a45c,#b08a3e);color:#fff;
+}
+.sala-viewer-modo,.sala-viewer-giro{
+  border:1px solid rgba(247,234,208,.55);background:rgba(23,16,8,.65);color:#f7ead0;
+}
+.sala-viewer-play[hidden],.sala-viewer-modo[hidden],.sala-viewer-giro[hidden]{display:none}
 .sala-viewer :focus-visible{outline:3px solid #c9a45c;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.sala-viewer-foto{transition:none!important}}

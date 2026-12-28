@@ -71,3 +71,43 @@ test('vídeo só carrega após o toque e o botão espera o arquivo existir', () 
     assert.doesNotMatch(page, /<video[^>]*tour-completo|<video[^>]*sala-massagem-bem-estar/);
   }
 });
+
+test('cada sala aponta o trecho do tour que mostra aquela sala', () => {
+  // Tempos conferidos quadro a quadro nos vídeos do Fernando (2026-12-28):
+  // avançada 16,8–23,6s e facial 26,8–31,6s do tour completo;
+  // massagem 17,8–28,8s do vídeo de bem-estar; tour 3,8–34,8s sem vinhetas.
+  const trechos = [
+    ['Sala de Estética Avançada', '16.8', '23.6'],
+    ['Sala de Estética Facial', '26.8', '31.6'],
+    ['Sala de Massagem', '17.8', '28.8'],
+  ];
+  for (const [nome, ini, fim] of trechos) {
+    for (const page of [home, ambiente, clinica]) {
+      const cartao = page.match(
+        new RegExp(`data-titulo="${nome}"[^>]*>`),
+      )?.[0] ?? '';
+      assert.ok(cartao.includes(`data-video-inicio="${ini}"`), `${nome} início`);
+      assert.ok(cartao.includes(`data-video-fim="${fim}"`), `${nome} fim`);
+    }
+  }
+  assert.match(ambiente, /data-titulo="Tour completo da BC"[^>]*data-video-inicio="3\.8" data-video-fim="34\.8"/);
+});
+
+test('visualizador 3D: arraste caminha no vídeo e foto gira em cilindro', () => {
+  // Arraste-no-vídeo: o arraste muda o tempo do tour, com inércia e play.
+  assert.match(viewer, /data-video-inicio/);
+  assert.match(viewer, /tempoAlvo \+= vTempo/);
+  assert.match(viewer, /fastSeek/);
+  assert.match(viewer, /Arraste para caminhar pela sala/);
+  assert.match(viewer, /Assistir com som/);
+  // Foto 360°: projeção cilíndrica em WebGL, não a foto deslizando.
+  assert.match(viewer, /getContext\('webgl'/);
+  assert.match(viewer, /uniform float yaw/);
+  assert.match(viewer, /Ver foto 360°/);
+  assert.match(viewerCss, /sala-viewer-canvas/);
+  // Giroscópio opcional, só com permissão e a pedido da pessoa.
+  assert.match(viewer, /requestPermission/);
+  assert.match(viewer, /deviceorientation/);
+  // O pan antigo com zoom (rejeitado no teste do Fernando) não volta.
+  assert.doesNotMatch(viewer, /ZOOM = 1\.45/);
+});
