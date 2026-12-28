@@ -27,6 +27,7 @@ async function local(path: string, authorization: string) {
 Deno.serve(createHandler({
   enabled: env('MAYA_IA_ENABLED') === 'true',
   search: env('MAYA_IA_SEARCH') === 'true',
+  publicEnabled: env('MAYA_IA_PUBLIC') === 'true',
   searcher: env('TAVILY_API_KEY') ? async (pergunta: string) => {
     const r = await fetch('https://api.tavily.com/search', {
       method: 'POST',
