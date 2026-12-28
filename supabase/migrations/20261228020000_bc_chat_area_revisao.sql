@@ -56,10 +56,10 @@ begin
   if (select count(*) from public.bc_chat_messages m
        where m.sender_user_id = v_uid
          and m.created_at > now() - interval '1 minute')
-     >= case when exists (select 1 from public.bc_chat_participants p
+     >= (case when exists (select 1 from public.bc_chat_participants p
                            where p.conversation_id = p_conversation_id
                              and p.user_id = v_uid and p.papel = 'cliente')
-             then 30 else 120 end then
+             then 30 else 120 end) then
     raise exception 'Muitas mensagens em pouco tempo. Aguarde um instante e tente de novo.'
       using errcode = '54000';
   end if;
