@@ -146,15 +146,35 @@
       messages.scrollTop = messages.scrollHeight;
       return;
     }
-    loadItems().then(function (loaded) {
-      var found = findAnswer(loaded, query);
-      if (found) {
-        addMessage(found.answer, 'maya');
-      } else {
-        addMessage('Ainda não tenho uma resposta aprovada para isso. A equipe da BC pode te ajudar pelo WhatsApp, pelo chat Falar com a BC aqui do site, ou você pode agendar uma avaliação para conversar pessoalmente.', 'maya');
-      }
+    var thinking = addMessage('Deixa eu pensar…', 'maya');
+    askIa(query).then(function (resposta) {
+      thinking.textContent = resposta;
+      messages.scrollTop = messages.scrollHeight;
     }).catch(function () {
-      addMessage('Não consegui carregar minhas respostas agora. Fale com a equipe pelo WhatsApp ou tente de novo em instantes.', 'maya');
+      loadItems().then(function (loaded) {
+        var found = findAnswer(loaded, query);
+        thinking.textContent = found ? found.answer
+          : 'Ainda não tenho uma resposta aprovada para isso. A equipe da BC pode te ajudar pelo WhatsApp, pelo chat Falar com a BC aqui do site, ou você pode agendar uma avaliação para conversar pessoalmente.';
+        messages.scrollTop = messages.scrollHeight;
+      }).catch(function () {
+        thinking.textContent = 'Não consegui carregar minhas respostas agora. Fale com a equipe pelo WhatsApp ou tente de novo em instantes.';
+      });
+    });
+  }
+
+  var historico = [];
+  function askIa(query) {
+    return fetch('https://tpqsmerlxquyrzrjbogj.supabase.co/functions/v1/maya-ia', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pergunta: query, historico: historico.slice(-10), publico: true })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('ia');
+      return r.json();
+    }).then(function (data) {
+      if (!data || !data.resposta) throw new Error('ia');
+      historico.push({ de: 'equipe', texto: query }, { de: 'maya', texto: data.resposta });
+      return data.resposta;
     });
   }
 
@@ -190,7 +210,7 @@
     if (open) {
       if (!greeted) {
         greeted = true;
-        addMessage('Olá! Sou a Maya, assistente virtual da BC. Respondo dúvidas sobre tratamentos e a clínica com informações aprovadas pela nossa equipe. Como posso ajudar?', 'maya');
+        addMessage('Olá! Sou a Maya, assistente virtual da BC. Posso tirar dúvidas sobre tratamentos e a clínica, e pesquisar informações gerais para você. Como posso ajudar?', 'maya');
         loadItems().catch(function () {});
       }
       input.focus();

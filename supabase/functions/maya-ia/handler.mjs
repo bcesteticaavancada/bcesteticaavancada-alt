@@ -74,7 +74,7 @@ const PRICE_INTENT = /\b(preco|valor|valores|custa|custo|parcel|desconto|promoca
 const SENSITIVE = /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b|[^\s@]+@[^\s@]+\.[^\s@]+/;
 const PRICE_OUT = /R\$\s?\d/;
 
-export function createHandler({ enabled, apiKey, identify, provider, base, search = false, searcher = null, clock = () => new Date(), limits = LIMITS }) {
+export function createHandler({ enabled, apiKey, identify, provider, base, search = false, searcher = null, publicEnabled = false, clock = () => new Date(), limits = LIMITS }) {
   const perUser = new Map();
   let day = '';
   let dayCount = 0;
@@ -97,15 +97,20 @@ export function createHandler({ enabled, apiKey, identify, provider, base, searc
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     if (!enabled || !apiKey) return reply(503, { error: 'maya_ia_desligada' });
     if (req.method !== 'POST') return reply(405, { error: 'metodo' });
-    const bearer = req.headers.get('authorization') || '';
-    if (!/^Bearer [^\s]{1,8192}$/.test(bearer)) return reply(401, { error: 'sessao' });
-    let profile;
-    try { profile = await identify(bearer); } catch { return reply(503, { error: 'autenticacao_indisponivel' }); }
-    if (!profile?.active || !['admin', 'colaborador', 'admin_criacao'].includes(profile.role)) {
-      return reply(403, { error: 'perfil' });
-    }
     let body;
     try { body = await req.json(); } catch { return reply(400, { error: 'pedido' }); }
+    let profile;
+    if (publicEnabled && body?.publico === true) {
+      const ip = (req.headers.get('x-forwarded-for') || 'sem-ip').split(',')[0].trim().slice(0, 64);
+      profile = { id: 'publico:' + ip, active: true, role: 'publico' };
+    } else {
+      const bearer = req.headers.get('authorization') || '';
+      if (!/^Bearer [^\s]{1,8192}$/.test(bearer)) return reply(401, { error: 'sessao' });
+      try { profile = await identify(bearer); } catch { return reply(503, { error: 'autenticacao_indisponivel' }); }
+      if (!profile?.active || !['admin', 'colaborador', 'admin_criacao'].includes(profile.role)) {
+        return reply(403, { error: 'perfil' });
+      }
+    }
     const pergunta = String(body?.pergunta || '').trim();
     if (!pergunta || pergunta.length > limits.maxQuestion) return reply(400, { error: 'pergunta' });
     const historico = (Array.isArray(body?.historico) ? body.historico : [])
@@ -115,7 +120,7 @@ export function createHandler({ enabled, apiKey, identify, provider, base, searc
 
     if (SENSITIVE.test(pergunta) || pergunta.replace(/\D/g, '').length >= 10) {
       return reply(200, {
-        resposta: 'No piloto eu não recebo dado pessoal de cliente. Para mexer em cadastro, use os atalhos de ação aqui do painel, que gravam com confirmação.',
+        resposta: profile.role === 'publico' ? 'Por segurança, não envie dados pessoais ou de saúde por este chat. Para agendar, use o formulário do site ou fale com a equipe pelo WhatsApp.' : 'No piloto eu não recebo dado pessoal de cliente. Para mexer em cadastro, use os atalhos de ação aqui do painel, que gravam com confirmação.',
         fonte: 'guarda', transferir: false,
       });
     }
@@ -139,7 +144,7 @@ export function createHandler({ enabled, apiKey, identify, provider, base, searc
     const hourKey = profile.id + ':' + now.toISOString().slice(0, 13);
     if ((perUser.get(hourKey) || 0) >= limits.perUserPerHour || dayCount >= limits.dailyCap) {
       return reply(200, {
-        resposta: 'Atingi meu limite de uso do piloto por agora. Use os guias e a biblioteca aqui do painel, ou fale com a Mel.',
+        resposta: 'Estou com muitas perguntas agora. Tente de novo em instantes ou fale com a equipe pelo WhatsApp.',
         fonte: 'limite', transferir: true,
       });
     }
@@ -162,7 +167,7 @@ export function createHandler({ enabled, apiKey, identify, provider, base, searc
       texto = await provider(buildPrompt({ pergunta, historico, trechos, internet: search || fontes.length > 0, fontes }), { search });
     } catch {
       return reply(200, {
-        resposta: 'Minha IA está indisponível agora. Segue pelos guias e respostas aprovadas aqui do painel, ou fale com a Mel.',
+        resposta: 'Minha IA está indisponível agora. Fale com a equipe pelo WhatsApp ou tente de novo em instantes.',
         fonte: 'erro-provedor', transferir: true,
       });
     }
