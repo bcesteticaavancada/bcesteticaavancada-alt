@@ -39,7 +39,7 @@ test('a recepção e as três salas usam os cartazes novos com legenda HTML e vi
     ['massagem', 'Sala de Massagem'],
   ]) {
     const figure = html.split('id="sala-' + room + '"')[1]?.split('</figure>')[0];
-    assert.ok(figure?.includes('sala-de-' + room + '-560.webp'), room);
+    assert.ok(figure?.includes('capa-sala-de-' + room + '-560.webp'), room);
     assert.ok(figure.includes('data-sala'), room);
     assert.ok(figure.includes('<figcaption>' + name + '</figcaption>'), room);
     assert.match(figure, /width="1122" height="1402"[^>]*loading="lazy" decoding="async"/);

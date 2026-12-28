@@ -64,8 +64,8 @@ test('Protocolos presents the documented authorial protocol names without publis
 test('Ambiente shows the three new room posters and the composed tour card', () => {
   expectNativeShell(ambiente);
   for (const image of [
-    'tres-salas.webp', 'sala-de-estetica-avancada.webp',
-    'sala-de-estetica-facial.webp', 'sala-de-massagem.webp'
+    'tres-salas.webp', 'capa-sala-de-estetica-avancada.webp',
+    'capa-sala-de-estetica-facial.webp', 'capa-sala-de-massagem.webp'
   ]) assert.match(ambiente, new RegExp(image.replace('.', '\\.')));
   assert.match(ambiente, /cinematic-frame/);
   assert.equal((ambiente.match(/data-sala/g) || []).length, 4);
