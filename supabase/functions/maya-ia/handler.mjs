@@ -45,7 +45,7 @@ export function retrieve(base, query, max = LIMITS.maxTrechos) {
   return scored.sort((a, b) => b.score - a.score).slice(0, max).map((s) => s.item);
 }
 
-export function buildPrompt({ pergunta, historico, trechos, internet = false }) {
+export function buildPrompt({ pergunta, historico, trechos, internet = false, fontes = [] }) {
   const base = trechos.map((t, i) => `[${i + 1}] ${t.question}\n${t.answer}`).join('\n\n');
   const conversa = (historico || [])
     .map((h) => (h.de === 'maya' ? 'Maya: ' : 'Equipe: ') + h.texto).join('\n');
@@ -63,7 +63,8 @@ export function buildPrompt({ pergunta, historico, trechos, internet = false }) 
     '- Português do Brasil, conversa natural e direta, no máximo 150 palavras. Termine oferecendo o próximo passo quando fizer sentido (avaliação, agenda ou falar com a Mel), sem forçar.',
     '',
     'Trechos aprovados:',
-    base,
+    base || '(nenhum trecho da base para esta pergunta)',
+    fontes.length ? '\nResultados da pesquisa na internet (cite as fontes no fim da resposta):\n' + fontes.map((f, i) => '[' + (i + 1) + '] ' + f.titulo + ' — ' + f.url + '\n' + f.resumo).join('\n\n') : '',
     conversa ? '\nConversa até aqui:\n' + conversa : '',
     '\nPergunta da equipe: ' + pergunta,
   ].join('\n');
@@ -73,7 +74,7 @@ const PRICE_INTENT = /\b(preco|valor|valores|custa|custo|parcel|desconto|promoca
 const SENSITIVE = /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b|[^\s@]+@[^\s@]+\.[^\s@]+/;
 const PRICE_OUT = /R\$\s?\d/;
 
-export function createHandler({ enabled, apiKey, identify, provider, base, search = false, clock = () => new Date(), limits = LIMITS }) {
+export function createHandler({ enabled, apiKey, identify, provider, base, search = false, searcher = null, clock = () => new Date(), limits = LIMITS }) {
   const perUser = new Map();
   let day = '';
   let dayCount = 0;
@@ -125,7 +126,7 @@ export function createHandler({ enabled, apiKey, identify, provider, base, searc
       });
     }
     const trechos = retrieve(base, pergunta, limits.maxTrechos);
-    if (!trechos.length && !search) {
+    if (!trechos.length && !search && !searcher) {
       return reply(200, {
         resposta: 'Não tenho uma resposta aprovada para isso na minha base. Melhor falar com a Mel — ela confirma e, se aprovar, entra na minha base.',
         fonte: 'sem-base', transferir: true,
@@ -145,9 +146,19 @@ export function createHandler({ enabled, apiKey, identify, provider, base, searc
     perUser.set(hourKey, (perUser.get(hourKey) || 0) + 1);
     dayCount += 1;
 
+    let fontes = [];
+    if (!trechos.length && searcher) {
+      try { fontes = await searcher(pergunta); } catch { fontes = []; }
+      if (!fontes.length) {
+        return reply(200, {
+          resposta: 'Não tenho uma resposta aprovada para isso na minha base e a pesquisa não trouxe nada confiável agora. Melhor falar com a Mel.',
+          fonte: 'sem-base', transferir: true,
+        });
+      }
+    }
     let texto;
     try {
-      texto = await provider(buildPrompt({ pergunta, historico, trechos, internet: search }), { search });
+      texto = await provider(buildPrompt({ pergunta, historico, trechos, internet: search || fontes.length > 0, fontes }), { search });
     } catch {
       return reply(200, {
         resposta: 'Minha IA está indisponível agora. Segue pelos guias e respostas aprovadas aqui do painel, ou fale com a Mel.',

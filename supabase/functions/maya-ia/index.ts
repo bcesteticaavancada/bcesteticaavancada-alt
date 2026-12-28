@@ -27,6 +27,21 @@ async function local(path: string, authorization: string) {
 Deno.serve(createHandler({
   enabled: env('MAYA_IA_ENABLED') === 'true',
   search: env('MAYA_IA_SEARCH') === 'true',
+  searcher: env('TAVILY_API_KEY') ? async (pergunta: string) => {
+    const r = await fetch('https://api.tavily.com/search', {
+      method: 'POST',
+      signal: AbortSignal.timeout(15000),
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env('TAVILY_API_KEY') },
+      body: JSON.stringify({ query: pergunta, search_depth: 'basic', max_results: 4, include_answer: false }),
+    });
+    if (!r.ok) { console.error('maya-ia tavily', r.status); return []; }
+    const data = await r.json();
+    return (data?.results || []).slice(0, 4).map((x: { title?: string; url?: string; content?: string }) => ({
+      titulo: String(x.title || '').slice(0, 160),
+      url: String(x.url || ''),
+      resumo: String(x.content || '').slice(0, 500),
+    })).filter((x: { url: string }) => x.url.startsWith('https://'));
+  } : null,
   apiKey,
   base: baseJson.items,
   limits: {
