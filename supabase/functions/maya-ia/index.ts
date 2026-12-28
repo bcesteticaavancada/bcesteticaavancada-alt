@@ -41,19 +41,29 @@ Deno.serve(createHandler({
     return p?.user_id === user.id ? { id: user.id, active: p.active === true, role: p.role } : null;
   },
   async provider(prompt: string) {
-    const r = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
-      {
-        method: 'POST',
-        signal: AbortSignal.timeout(20000),
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: 400 },
-        }),
-      });
-    if (!r.ok) throw Error('provedor');
-    const data = await r.json();
-    return data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || '').join('') || '';
+    const models = [...new Set([model, 'gemini-2.5-flash-lite', 'gemini-2.0-flash-lite', 'gemini-2.5-flash'])];
+    let lastError = 'provedor';
+    for (const m of models) {
+      const r = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent',
+        {
+          method: 'POST',
+          signal: AbortSignal.timeout(20000),
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.2, maxOutputTokens: 400 },
+          }),
+        });
+      if (!r.ok) {
+        const detail = (await r.text()).slice(0, 300);
+        console.error('maya-ia provedor', m, r.status, detail);
+        lastError = 'provedor ' + r.status;
+        continue;
+      }
+      const data = await r.json();
+      return data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || '').join('') || '';
+    }
+    throw Error(lastError);
   },
 }));
