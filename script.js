@@ -64,11 +64,26 @@ function ensureBCAreaClienteMenuLink(){
   link.setAttribute("data-bc-area-link","true");
   nav.insertBefore(link,contactLink);
 }
+function ensureBCSimulacaoMenuLink(){
+  if(!drawer)return;
+  const nav=drawer.querySelector(".drawer-nav");
+  if(!nav||nav.querySelector('[data-bc-simulacao-link="true"]'))return;
+  const contactLink=Array.from(nav.querySelectorAll("a")).find(function(link){
+    return link.textContent.trim()==="Contato";
+  });
+  if(!contactLink)return;
+  const link=document.createElement("a");
+  link.textContent="Simulação antes/depois";
+  link.href=new URL("../simulacao/",contactLink.href).href;
+  link.setAttribute("data-bc-simulacao-link","true");
+  nav.insertBefore(link,contactLink);
+}
 if(!isMobileBeta){
   ensureBCGestaoMenuLink();
   ensureBCInstallMenuLink();
   ensureBCChatMenuLink();
   ensureBCAreaClienteMenuLink();
+  ensureBCSimulacaoMenuLink();
 }
 
 /* Menu público enxugado: 6 itens principais agrupados, sem remover páginas ou URLs.
