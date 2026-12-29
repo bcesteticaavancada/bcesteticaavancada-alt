@@ -31,7 +31,7 @@ function extractJsonLd(html) {
 test('home SEO head is explicit, local and share-ready', async () => {
   const html = await homeHtml();
   const title = html.match(/<title>([^<]+)<\/title>/i)?.[1]?.trim() || '';
-  assert.equal(title, 'BC Estética Avançada | Beleza, Ciência e Cuidado em BH');
+  assert.equal(title, 'Estética Avançada em BH | BC Estética Avançada');
   assert.ok(title.length >= 30 && title.length <= 65);
   assert.match(html, /<link\s+rel=["']canonical["']\s+href=["']https:\/\/www\.bcesteticaavancada\.com\.br\/["']\s*\/?\s*>/i);
   assert.equal(extractMeta(html, 'og:title'), title);
