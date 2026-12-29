@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 const mel = readFileSync(new URL('../../mel/index.html', import.meta.url), 'utf8');
 
 test('Mel page works as link na bio with the approved buttons in order', () => {
-  assert.match(mel, /<title>Mel Assis \| BC Estética Avançada<\/title>/);
+  assert.match(mel, /<title>Mel Assis \| BC Estética Avançada no Nova Suissa, BH<\/title>/);
   assert.match(mel, /class="mel-links-photo"[^>]+01-mel-perfil\.jpg/);
   assert.match(mel, /<h1>Mel Assis<\/h1>/);
   assert.match(mel, /Estética Avançada · BC · Nova Suissa, BH/);
