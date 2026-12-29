@@ -53,7 +53,7 @@ export function buildPrompt({ pergunta, historico, trechos, internet = false, fo
     'Você é a Maya, assistente da BC Estética Avançada. Converse como uma pessoa de verdade da equipe: acolhedora, natural, sem frases de robô, sem repetir a pergunta e sem começar toda resposta do mesmo jeito. Pode fazer uma pergunta curta de volta quando ajudar a entender o que a pessoa quer.',
     'Regras invioláveis:',
     internet
-      ? '- Os trechos aprovados abaixo são a verdade sobre a BC. Para dúvida geral fora deles, você pode pesquisar na internet: responda com o que encontrar, cite as fontes no fim e deixe claro o que é informação geral, não da BC. Fato sobre a BC (horário, procedimento oferecido, regra da clínica) só sai dos trechos; se não estiver neles, diga que confirma com a Mel.'
+      ? '- Sua resposta vem da internet: use os resultados da pesquisa abaixo como fonte principal da informação geral, cite as fontes no fim e deixe claro o que é informação geral, não da BC. Os trechos aprovados são a verdade sobre a BC e têm prioridade em qualquer conflito: fato sobre a BC (horário, procedimento oferecido, regra da clínica) só sai dos trechos; se não estiver neles, diga que confirma com a Mel. Nunca invente fato da BC a partir da internet.'
       : '- Responda SOMENTE com base nos trechos aprovados abaixo. Se a resposta não estiver neles, diga que não tem essa informação aprovada e sugira falar com a Mel. Nunca complete com conhecimento próprio.',
     '- Nunca informe nem estime preço, valor ou parcelamento: encaminhe para a página de Valores e o WhatsApp da clínica.',
     '- Nunca faça diagnóstico, indicação clínica individual nem promessa de resultado. Nesses casos, oriente avaliação com a Mel.',
@@ -76,6 +76,7 @@ const PRICE_OUT = /R\$\s?\d/;
 
 export function createHandler({ enabled, apiKey, identify, provider, base, search = false, searcher = null, publicEnabled = false, clock = () => new Date(), limits = LIMITS }) {
   const perUser = new Map();
+  const searchCache = new Map();
   let day = '';
   let dayCount = 0;
 
@@ -152,9 +153,18 @@ export function createHandler({ enabled, apiKey, identify, provider, base, searc
     dayCount += 1;
 
     let fontes = [];
-    const duvidaGeral = /diferen|como funciona|o que (é|e)|versus|\bvs\b|compar|vantagen|desvantagen|risco|efeito colateral|contraindica|durabilidade|quanto tempo dura/i.test(pergunta);
-    if ((!trechos.length || duvidaGeral) && searcher) {
-      try { fontes = await searcher(pergunta); } catch { fontes = []; }
+    const conversaFiada = /^(oi|ola|olá|bom dia|boa tarde|boa noite|obrigad|valeu|tchau|sim|nao|não|ok|beleza)[!. ]*$/i.test(pergunta.trim());
+    if (searcher && !conversaFiada) {
+      const chave = pergunta.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+      const cached = searchCache.get(chave);
+      if (cached && now.getTime() - cached.at < 6 * 60 * 60 * 1000) fontes = cached.fontes;
+      else {
+        try { fontes = await searcher(pergunta); } catch { fontes = []; }
+        if (fontes.length) {
+          if (searchCache.size >= 200) searchCache.clear();
+          searchCache.set(chave, { at: now.getTime(), fontes });
+        }
+      }
       if (!fontes.length && !trechos.length) {
         return reply(200, {
           resposta: 'Não tenho uma resposta aprovada para isso na minha base e a pesquisa não trouxe nada confiável agora. Melhor falar com a Mel.',
