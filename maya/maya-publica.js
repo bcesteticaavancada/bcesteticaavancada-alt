@@ -1,5 +1,8 @@
-/* Maya pública da BC: respostas pré-escritas aprovadas pela Mel, sem IA generativa,
-   sem backend e sem persistir conversa. Publicação aprovada pelo Fernando em 25/12/2026. */
+/* Maya pública da BC: respostas aprovadas pela Mel (base local e Maya IA),
+   sem persistir conversa. Quando não há resposta aprovada, oferece o botão
+   "Falar com a Mel": só no toque da pessoa um resumo vai, via sessionStorage,
+   para o chat interno (/conversa/) como rascunho que ela confere e envia.
+   Publicação aprovada pelo Fernando em 25/12/2026; transferência em 28/12/2026. */
 (function () {
   'use strict';
 
@@ -55,7 +58,59 @@
     return bestScore >= 2 ? best : null;
   }
 
-  var api = { normalize: normalize, guard: guard, findAnswer: findAnswer };
+  /* Transferência Maya → Mel. A chave é a mesma lida em /conversa/. */
+  var MEL_STORAGE_KEY = 'bc-maya-transferencia-mel';
+
+  var MEL_SUGGESTIONS = [
+    'falar com a mel', 'conversar com a mel', 'confirmar com a mel',
+    'avaliacao com a mel', 'perguntar para a mel', 'perguntar a mel',
+    'mel confirma', 'mel avalia', 'mel responde'
+  ];
+
+  /* Botão aparece quando o servidor sinaliza transferir (sem base, preço,
+     limite, erro) ou quando a própria resposta sugere falar com a Mel. */
+  function shouldOfferMel(resposta, transferir) {
+    if (transferir === true) return true;
+    var text = ' ' + normalize(resposta) + ' ';
+    return MEL_SUGGESTIONS.some(function (phrase) {
+      return text.indexOf(' ' + phrase) !== -1 || text.indexOf(phrase + ' ') !== -1;
+    });
+  }
+
+  /* Defesa extra: mesmo com as guardas da Maya, dado pessoal que tenha
+     escapado numa pergunta não entra no resumo levado ao chat. */
+  function redactPersonal(text) {
+    return String(text || '')
+      .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[e-mail removido]')
+      .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, '[documento removido]')
+      .replace(/(?:\+?55[\s-]?)?(?:\(?\d{2}\)?[\s-]?)?\d{4,5}[\s-]?\d{4}\b/g, '[telefone removido]');
+  }
+
+  /* Resumo curto da conversa para a Mel, montado só no toque no botão.
+     conversa: [{ de: 'cliente' | 'maya', texto }]. Cabe no limite do chat. */
+  function buildMelSummary(conversa) {
+    var lines = (Array.isArray(conversa) ? conversa : [])
+      .filter(function (item) { return item && (item.de === 'cliente' || item.de === 'maya') && String(item.texto || '').trim(); })
+      .slice(-12)
+      .map(function (item) {
+        return (item.de === 'cliente' ? 'Eu: ' : 'Maya: ') +
+          redactPersonal(item.texto).trim().slice(0, 320);
+      });
+    var header = 'Olá, Mel! Vim da Maya do site e ela não tinha uma resposta aprovada para mim. ' +
+      'Segue o resumo da nossa conversa:';
+    var footer = 'Pode me ajudar?';
+    while (lines.length > 2 &&
+        (header.length + lines.join('\n').length + footer.length) > 3400) {
+      lines.shift();
+    }
+    return [header, '', lines.join('\n'), '', footer].join('\n');
+  }
+
+  var api = {
+    normalize: normalize, guard: guard, findAnswer: findAnswer,
+    shouldOfferMel: shouldOfferMel, buildMelSummary: buildMelSummary,
+    redactPersonal: redactPersonal, MEL_STORAGE_KEY: MEL_STORAGE_KEY
+  };
   if (typeof globalThis !== 'undefined') globalThis.BCMayaPublica = api;
   if (typeof document === 'undefined' || document.querySelector('.bc-maya-button')) return;
 
@@ -64,6 +119,7 @@
   var agendaUrl = new URL('../agenda/', base).href;
   var valoresUrl = new URL('../valores/', base).href;
   var simulacaoUrl = new URL('../simulacao/', base).href;
+  var conversaUrl = new URL('../conversa/', base).href;
   var whatsappUrl = 'https://wa.me/5531995184110';
   var items = null;
   var loading = null;
@@ -117,6 +173,39 @@
     return bubble;
   }
 
+  /* Conversa desta sessão do painel, só em memória: vira resumo para a Mel
+     apenas se a pessoa tocar em "Falar com a Mel". Nada é enviado sozinho. */
+  var conversaMaya = [];
+  function registrar(de, texto) {
+    conversaMaya.push({ de: de, texto: String(texto || '') });
+    if (conversaMaya.length > 24) conversaMaya = conversaMaya.slice(-24);
+  }
+
+  function offerMel() {
+    var previous = messages.querySelector('.bc-maya-mel');
+    if (previous) previous.remove();
+    var wrap = document.createElement('div');
+    wrap.className = 'bc-maya-mel';
+    var melButton = document.createElement('button');
+    melButton.type = 'button';
+    melButton.textContent = 'Falar com a Mel';
+    var note = document.createElement('small');
+    note.textContent = 'Ao tocar, levamos um resumo desta conversa para o chat aqui do site. Você confere o texto antes de enviar.';
+    melButton.addEventListener('click', function () {
+      try {
+        window.sessionStorage.setItem(MEL_STORAGE_KEY, JSON.stringify({
+          resumo: buildMelSummary(conversaMaya),
+          origem: 'maya',
+          criadoEm: Date.now()
+        }));
+      } catch (error) { /* sem sessionStorage, o chat abre sem o resumo */ }
+      window.location.href = conversaUrl;
+    });
+    wrap.append(melButton, note);
+    messages.appendChild(wrap);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
   function loadItems() {
     if (items) return Promise.resolve(items);
     if (!loading) {
@@ -140,27 +229,40 @@
       return;
     }
     if (kind === 'preco') {
-      addMessage('Eu não informo valores por aqui, porque o investimento depende da avaliação de cada caso. Você pode ver a página de Valores do site ou pedir uma estimativa à equipe pelo WhatsApp.', 'maya');
+      var precoTexto = 'Eu não informo valores por aqui, porque o investimento depende da avaliação de cada caso. Você pode ver a página de Valores do site ou pedir uma estimativa à equipe pelo WhatsApp.';
+      addMessage(precoTexto, 'maya');
+      registrar('cliente', query);
+      registrar('maya', precoTexto);
       var link = document.createElement('a');
       link.className = 'bc-maya-inline-link';
       link.href = valoresUrl;
       link.textContent = 'Ver a página de Valores';
       messages.appendChild(link);
       messages.scrollTop = messages.scrollHeight;
+      offerMel();
       return;
     }
     var thinking = addMessage('Deixa eu pensar…', 'maya');
-    askIa(query).then(function (resposta) {
-      thinking.textContent = resposta;
+    askIa(query).then(function (result) {
+      thinking.textContent = result.resposta;
+      registrar('cliente', query);
+      registrar('maya', result.resposta);
       messages.scrollTop = messages.scrollHeight;
+      if (shouldOfferMel(result.resposta, result.transferir)) offerMel();
     }).catch(function () {
       loadItems().then(function (loaded) {
         var found = findAnswer(loaded, query);
         thinking.textContent = found ? found.answer
-          : 'Ainda não tenho uma resposta aprovada para isso. A equipe da BC pode te ajudar pelo WhatsApp, pelo chat Falar com a BC aqui do site, ou você pode agendar uma avaliação para conversar pessoalmente.';
+          : 'Ainda não tenho uma resposta aprovada para isso. A Mel pode te ajudar pelo chat aqui do site, pelo WhatsApp, ou você pode agendar uma avaliação para conversar pessoalmente.';
+        registrar('cliente', query);
+        registrar('maya', thinking.textContent);
         messages.scrollTop = messages.scrollHeight;
+        if (!found || shouldOfferMel(found.answer, false)) offerMel();
       }).catch(function () {
-        thinking.textContent = 'Não consegui carregar minhas respostas agora. Fale com a equipe pelo WhatsApp ou tente de novo em instantes.';
+        thinking.textContent = 'Não consegui carregar minhas respostas agora. Fale com a Mel pelo chat aqui do site, com a equipe pelo WhatsApp ou tente de novo em instantes.';
+        registrar('cliente', query);
+        registrar('maya', thinking.textContent);
+        offerMel();
       });
     });
   }
@@ -177,7 +279,7 @@
     }).then(function (data) {
       if (!data || !data.resposta) throw new Error('ia');
       historico.push({ de: 'equipe', texto: query }, { de: 'maya', texto: data.resposta });
-      return data.resposta;
+      return { resposta: data.resposta, transferir: data.transferir === true };
     });
   }
 

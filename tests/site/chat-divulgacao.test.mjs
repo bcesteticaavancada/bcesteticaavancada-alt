@@ -62,5 +62,8 @@ test('página do chat explica como entra, horário e não urgência', () => {
 });
 
 test('Maya encaminha para o chat quando não tem resposta aprovada', () => {
-  assert.match(read('maya/maya-publica.js'), /chat Falar com a BC aqui do site/);
+  const maya = read('maya/maya-publica.js');
+  assert.match(maya, /Ainda não tenho uma resposta aprovada para isso\. A Mel pode te ajudar pelo chat aqui do site/);
+  assert.match(maya, /'Falar com a Mel'/);
+  assert.match(maya, /new URL\('\.\.\/conversa\/', base\)/);
 });

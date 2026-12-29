@@ -18,6 +18,11 @@
     <p class="bcg-chat-notice" role="note">Este chat não é canal de urgência. Em emergência, procure atendimento imediato. Respondemos no horário de funcionamento da clínica: segunda a sábado, das 9h às 19h, com intervalo das 12h às 13h.</p>
     <p id="chatClienteStatus" class="bcg-status" role="status" aria-live="polite">Carregando…</p>
 
+    <section id="chatClienteMaya" hidden>
+      <p class="bcg-chat-notice" role="note">Você veio da Maya 💬 Trouxemos um resumo da conversa com ela e deixamos pronto na caixa de mensagem: confira, ajuste se quiser e toque em <strong>Enviar</strong> para a Mel receber. Nada foi enviado ainda.</p>
+      <button class="bcg-small-button" id="chatClienteMayaDescartar" type="button">Descartar resumo da Maya</button>
+    </section>
+
     <section id="chatClienteLogin" hidden>
       <p>Entre com o e-mail do seu cadastro na BC para conversar com a equipe.</p>
       <form id="chatClienteLoginForm" class="bcg-form">
@@ -90,6 +95,43 @@ let myUserId = null;
 let unsubscribe = null;
 let unsubscribeConv = null;
 let conversationStatus = null;
+
+// Transferência Maya → Mel: a Maya pública grava o resumo em sessionStorage
+// só quando a pessoa toca em "Falar com a Mel" (mesma chave de
+// maya/maya-publica.js). Aqui ele vira rascunho na caixa de mensagem para a
+// pessoa conferir e enviar — nunca é enviado automaticamente. Ao enviar, a
+// mensagem entra na conversa e o push existente avisa a Mel e os admins.
+const MAYA_TRANSFER_KEY = 'bc-maya-transferencia-mel';
+let mayaDraft = null;
+
+function loadMayaDraft() {
+  try {
+    const raw = sessionStorage.getItem(MAYA_TRANSFER_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    const resumo = String(data?.resumo ?? '').trim().slice(0, 4000);
+    const fresh = Number.isFinite(data?.criadoEm) && Date.now() - data.criadoEm < 2 * 60 * 60 * 1000;
+    if (!resumo || !fresh) { sessionStorage.removeItem(MAYA_TRANSFER_KEY); return; }
+    mayaDraft = resumo;
+    const input = document.getElementById('chatClienteInput');
+    if (!input.value.trim()) input.value = resumo;
+    document.getElementById('chatClienteMaya').hidden = false;
+  } catch { /* sem sessionStorage, o chat segue sem o resumo */ }
+}
+
+function clearMayaDraft() {
+  mayaDraft = null;
+  try { sessionStorage.removeItem(MAYA_TRANSFER_KEY); } catch { /* idem */ }
+  document.getElementById('chatClienteMaya').hidden = true;
+}
+
+document.getElementById('chatClienteMayaDescartar').addEventListener('click', () => {
+  const input = document.getElementById('chatClienteInput');
+  if (input.value.trim() === mayaDraft) input.value = '';
+  clearMayaDraft();
+});
+
+loadMayaDraft();
 
 function setClosedUi(closed) {
   conversationStatus = closed ? 'encerrada' : conversationStatus;
@@ -189,6 +231,7 @@ document.getElementById('chatClienteForm').addEventListener('submit', async (eve
   try {
     await sendChatMessage({ client, conversationId, corpo: input.value });
     input.value = '';
+    if (mayaDraft) clearMayaDraft();
     await renderMessages();
   } catch (error) {
     if (/encerrada/i.test(error.message ?? '')) setClosedUi(true);

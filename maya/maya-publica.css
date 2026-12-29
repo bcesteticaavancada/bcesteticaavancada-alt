@@ -83,3 +83,8 @@
 .bc-maya-sim span{font-weight:700;font-size:.98rem}
 .bc-maya-sim small{opacity:.92;font-size:.78rem}
 .bc-maya-sim:hover{filter:brightness(1.06)}
+
+.bc-maya-mel{display:grid;gap:6px;align-self:stretch;padding:12px;border:1px solid #d7b676;border-radius:14px;background:#fff}
+.bc-maya-mel button{min-height:48px;border:0;border-radius:12px;background:#211b18;color:#fcfaf8;font:700 .92rem Arial,sans-serif;cursor:pointer}
+.bc-maya-mel button:hover{background:#2c231e}
+.bc-maya-mel small{color:#756c66;font-size:.72rem;line-height:1.45}
