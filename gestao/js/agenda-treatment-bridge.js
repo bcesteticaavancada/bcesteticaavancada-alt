@@ -37,9 +37,9 @@ function ensureStyles(root){
 }
 
 function decorateAppointments(root){
-  root.querySelectorAll?.('[data-appointment-id]')?.forEach?.((card)=>{
+  root.querySelectorAll?.('.bcg-appointment-card[data-appointment-id]')?.forEach?.((card)=>{
     const id=card.dataset.appointmentId;
-    if(!id||card.querySelector?.('[data-open-clinical-treatment]'))return;
+    if(!id||card.dataset.clinicalPending==='true'||card.querySelector?.('[data-open-clinical-treatment]'))return;
     const actions=card.querySelector?.('.bcg-actions')||card;
     actions.insertAdjacentHTML?.('beforeend',renderAgendaTreatmentButton(id,{status:card.dataset.appointmentStatus}));
   });

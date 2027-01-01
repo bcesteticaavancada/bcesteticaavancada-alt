@@ -63,3 +63,26 @@ export async function listEligibleProcedures({client,professionalUserId}) {
   const {data,error}=await client.rpc('bc_agenda_eligible_procedures',{p_professional_user_id:cleanRequired(professionalUserId,'Profissional')});
   throwIfError(error,'Não foi possível carregar os procedimentos autorizados.');return data||[];
 }
+
+export async function createManualAppointment({client,name,professionalUserId,inicioIso}) {
+  ensureClient(client);
+  const cleanName=cleanRequired(name,'Nome da pessoa');
+  if(cleanName.length>120)throw new Error('O nome deve ter até 120 caracteres.');
+  const {data,error}=await client.rpc('bc_agendamento_manual_create',{
+    p_nome:cleanName,p_professional_user_id:cleanRequired(professionalUserId,'Profissional'),p_inicio:cleanRequired(inicioIso,'Horário'),
+  });
+  if(error?.code==='23P01')throw new Error('Este horário está ocupado ou bloqueado. Escolha outro horário.');
+  throwIfError(error,'Não foi possível salvar o agendamento.');
+  return data;
+}
+export async function updateManualAppointment({client,appointmentId,name,inicioIso,fimIso=null,procedimentoId=null,clienteId=null,observacao=null}) {
+  ensureClient(client);
+  const {data,error}=await client.rpc('bc_agendamento_manual_update',{
+    p_agendamento_id:cleanRequired(appointmentId,'Agendamento'),p_nome:cleanRequired(name,'Nome da pessoa'),
+    p_inicio:cleanRequired(inicioIso,'Horário'),p_fim:cleanOptional(fimIso),p_procedimento_id:cleanOptional(procedimentoId),
+    p_cliente_id:cleanOptional(clienteId),p_observacao:cleanOptional(observacao),
+  });
+  if(error?.code==='23P01')throw new Error('Este horário está ocupado ou bloqueado. Escolha outro horário.');
+  throwIfError(error,'Não foi possível atualizar o agendamento.');
+  return data;
+}

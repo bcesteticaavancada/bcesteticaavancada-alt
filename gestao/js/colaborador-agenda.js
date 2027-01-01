@@ -7,9 +7,11 @@ import {
   listEligibleProcedures,
   createAppointment,
   updateAppointment,
+  updateManualAppointment,
   setAppointmentStatus,
 } from './agenda-api.js';
 import { listClients } from './clientes-api.js';
+import { initManualAgendaForm } from './manual-agenda.js';
 import { linkPublicAppointment } from './schedule-api.js';
 import {
   clinicDayRange,
@@ -78,7 +80,7 @@ export function ownAppointmentPayload(profile, values) {
 }
 
 export function canOpenClinicalAppointment(appointment) {
-  return Boolean(appointment?.cliente_id);
+  return Boolean(appointment?.cliente_id && (!appointment.manual_booking_name || appointment.procedimento_id));
 }
 
 export async function linkPendingPublicBooking({ client, appointmentId, clienteId }) {
@@ -89,23 +91,27 @@ export function renderCollaboratorAppointments(appointments = [], staffMap = new
   if (!appointments.length) return '<div class="bcg-empty">Nenhum atendimento encontrado neste período.</div>';
   return `<div class="bcg-agenda-list">${appointments.map((appointment) => {
     const pendingSite = agendaOriginKind(appointment) === 'site' && !appointment.cliente_id;
-    const clientName = appointment.clientes?.nome || appointment.public_booking_name || 'Cliente';
+    const manual = Boolean(appointment.manual_booking_name);
+    const pendingManual = manual && !canOpenClinicalAppointment(appointment);
+    const clientName = appointment.clientes?.nome || appointment.manual_booking_name || appointment.public_booking_name || 'Cliente';
     const phone = pendingSite ? appointment.public_booking_phone : '';
-    const procedureName = appointment.procedimentos?.nome || 'Procedimento';
+    const procedureName = appointment.procedimentos?.nome || (manual ? 'Procedimento a definir' : 'Procedimento');
     const professionalName = staffMap.get(appointment.colaboradora_user_id) || '';
     const status = appointment.status || 'agendado';
     const chips = [
       `<span class="bcg-chip ${statusClass(status)}">${escapeHtml(statusLabel(status))}</span>`,
       agendaOriginKind(appointment) === 'site' ? '<span class="bcg-chip">Site</span>' : '',
       pendingSite ? '<span class="bcg-chip bcg-status-pending">Cadastro pendente</span>' : '',
+      manual ? '<span class="bcg-chip">Reserva simples</span>' : '',
+      pendingManual ? '<span class="bcg-chip bcg-status-pending">Dados pendentes</span>' : '',
     ].join('');
     const secondary = [procedureName, professionalName, phone].filter(Boolean).join(' • ');
     return `
-      <article class="bcg-appointment-card bcg-collaborator-card" data-appointment-id="${escapeHtml(appointment.id)}" data-appointment-status="${escapeHtml(status)}">
+      <article class="bcg-appointment-card bcg-collaborator-card" data-appointment-id="${escapeHtml(appointment.id)}" data-appointment-status="${escapeHtml(status)}"${pendingManual||pendingSite?' data-clinical-pending="true"':''}>
         <div class="bcg-appointment-time">${escapeHtml(appointmentTime(appointment.inicio))}</div>
         <div class="bcg-appointment-main"><strong>${escapeHtml(clientName)}</strong><span>${escapeHtml(secondary)}</span></div>
         <div class="bcg-appointment-chips">${chips}</div>
-        <div class="bcg-actions"><button type="button" class="bcg-small-button" data-open-appointment="${escapeHtml(appointment.id)}">${pendingSite ? 'Vincular cliente' : 'Abrir atendimento'}</button></div>
+        <div class="bcg-actions"><button type="button" class="bcg-small-button" data-open-appointment="${escapeHtml(appointment.id)}">${pendingManual ? 'Editar reserva' : pendingSite ? 'Vincular cliente' : 'Abrir atendimento'}</button></div>
       </article>`;
   }).join('')}</div>`;
 }
@@ -130,6 +136,22 @@ export function renderAppointmentDetail(appointment, procedures = [], clients = 
   const client = appointment.clientes || {};
   const procedure = appointment.procedimentos || {};
   const status = appointment.status || 'agendado';
+  if (appointment.manual_booking_name) {
+    const pending = !canOpenClinicalAppointment(appointment);
+    const name = appointment.clientes?.nome || appointment.manual_booking_name;
+    const editor = status === 'agendado' ? `<form class="bcg-form bcg-form-grid bcg-appointment-edit" data-own-appointment-edit data-manual-appointment="true" data-appointment-id="${escapeHtml(appointment.id)}">
+      <label class="bcg-field-wide">Nome da pessoa<input class="bcg-input" name="manual_nome" maxlength="120" value="${escapeHtml(appointment.manual_booking_name)}" required></label>
+      <label class="bcg-field-wide">Início<input class="bcg-input" name="inicio" type="datetime-local" value="${escapeHtml(localInputValue(appointment.inicio))}" required></label>
+      <details class="bcg-field-wide" ${pending?'':'open'}><summary>Completar dados (opcional)</summary>
+        <label>Vincular cadastro<select class="bcg-input" name="cliente_id" ${appointment.cliente_id?'disabled':''}><option value="">Vincular depois</option>${clients.map(item=>option(item.nome,item.id,item.id===appointment.cliente_id)).join('')}</select></label>
+        <label>Procedimento<select class="bcg-input" name="procedimento_id"><option value="">A definir</option>${procedures.map(item=>option(item.nome,item.id,item.id===appointment.procedimento_id)).join('')}</select></label>
+        <label>Fim<input class="bcg-input" name="fim" type="datetime-local" value="${escapeHtml(localInputValue(appointment.fim))}"><small>Se vazio, mantém a duração ou usa a do novo procedimento.</small></label>
+        <label>Observação<textarea class="bcg-input bcg-textarea" name="observacao" rows="2">${escapeHtml(appointment.observacao_administrativa||'')}</textarea></label>
+      </details>
+      <div class="bcg-form-actions bcg-field-wide"><button class="bcg-button" type="submit">Salvar alterações</button><span class="bcg-status" data-own-appointment-status role="status" aria-live="polite"></span></div>
+    </form>` : '';
+    return `<div class="bcg-detail-head"><div><p class="bcg-eyebrow">RESERVA SIMPLES</p><h3>${escapeHtml(name)}</h3><p>${escapeHtml(formatClinicDateTime(appointment.inicio))} • ${escapeHtml(procedure.nome||'Procedimento a definir')}</p></div><div class="bcg-appointment-chips"><span class="bcg-chip ${statusClass(status)}">${escapeHtml(statusLabel(status))}</span>${pending?'<span class="bcg-chip bcg-status-pending">Dados pendentes</span>':''}</div></div>${editor}${status==='agendado'?'<div class="bcg-actions"><button type="button" class="bcg-small-button" data-collab-status="faltou">Marcar falta</button><button type="button" class="bcg-small-button" data-collab-status="cancelado">Cancelar</button></div>':''}`;
+  }
   const edit = status === 'agendado' ? `<form class="bcg-form bcg-form-grid bcg-appointment-edit" data-own-appointment-edit data-appointment-id="${escapeHtml(appointment.id)}"><label>Procedimento<select class="bcg-input" name="procedimento_id" required>${procedures.map((item) => option(item.nome, item.id, item.id === appointment.procedimento_id)).join('')}</select></label><label>Início<input class="bcg-input" name="inicio" type="datetime-local" value="${escapeHtml(localInputValue(appointment.inicio))}" required></label><label>Fim <span class="bcg-optional">opcional</span><input class="bcg-input" name="fim" type="datetime-local" value="${escapeHtml(localInputValue(appointment.fim))}"></label><label class="bcg-field-wide">Observação administrativa <span class="bcg-optional">opcional</span><textarea class="bcg-input bcg-textarea" name="observacao" rows="2">${escapeHtml(appointment.observacao_administrativa || '')}</textarea></label><div class="bcg-form-actions bcg-field-wide"><button class="bcg-button" type="submit">Salvar horário</button><span class="bcg-status" data-own-appointment-status></span></div></form>` : '';
   if (pendingSite) {
     const name = appointment.public_booking_name || 'Cliente do site';
@@ -283,11 +305,12 @@ export async function initCollaboratorAgenda({ client, profile, root = document 
     if(version!==openingVersion)return null;
     currentAppointmentId = appointment.id;
     detail.dataset.appointmentId = appointment.id;
+    detail.dataset.clinicalPending = canOpenClinicalAppointment(appointment) ? 'false' : 'true';
     detailContent.innerHTML = renderAppointmentDetail(appointment, eligible, clients);
 
     detail.hidden = false;
     if (!canOpenClinicalAppointment(appointment)) {
-      historyTimeline.innerHTML = '<div class="bcg-empty">Vincule esta reserva a um cadastro oficial para liberar o fluxo clínico da profissional responsável.</div>';
+      historyTimeline.innerHTML = appointment.manual_booking_name ? '<div class="bcg-empty">Vincule o cadastro e defina o procedimento para liberar o atendimento clínico.</div>' : '<div class="bcg-empty">Vincule esta reserva a um cadastro oficial para liberar o fluxo clínico da profissional responsável.</div>';
     } else if (!isOwnClinicalAppointment(profile, appointment)) {
       historyTimeline.innerHTML = '<div class="bcg-empty">Gestão administrativa da agenda. Histórico clínico, ficha e financeiro permanecem restritos à profissional responsável.</div>';
     } else {
@@ -359,6 +382,13 @@ export async function initCollaboratorAgenda({ client, profile, root = document 
   nextList.addEventListener('click', handleListClick);
   closeButton?.addEventListener('click', closeDetail);
 
+  detail.addEventListener('change', event => {
+    const form=event.target.closest?.('[data-manual-appointment]');
+    if(form && ['inicio','procedimento_id'].includes(event.target.name)) {
+      const end=form.querySelector('[name="fim"]');
+      if(end)end.value='';
+    }
+  });
   detail.addEventListener('submit', async (event) => {
     const linkForm = event.target.closest?.('[data-public-booking-link]');
     if (linkForm) {
@@ -382,7 +412,9 @@ export async function initCollaboratorAgenda({ client, profile, root = document 
     const statusEl = form.querySelector('[data-own-appointment-status]');
     try {
       const start = data.get('inicio'); const end = data.get('fim');
-      await updateAppointment({ client, appointmentId: form.dataset.appointmentId, procedimentoId: data.get('procedimento_id'), inicioIso: clinicLocalDateTimeToIso(start), fimIso: end ? clinicLocalDateTimeToIso(end) : null, observacao: data.get('observacao') });
+      const payload={ client, appointmentId: form.dataset.appointmentId, procedimentoId: data.get('procedimento_id'), inicioIso: clinicLocalDateTimeToIso(start), fimIso: end ? clinicLocalDateTimeToIso(end) : null, observacao: data.get('observacao') };
+      if(form.dataset.manualAppointment==='true')await updateManualAppointment({...payload,name:data.get('manual_nome'),clienteId:data.get('cliente_id')});
+      else await updateAppointment(payload);
       setStatus(statusEl, 'Horário atualizado.', 'success');
       const id = form.dataset.appointmentId; await refresh(); await openAppointment(id);
     } catch (error) { setStatus(statusEl, error?.message || 'Não foi possível atualizar o horário.', 'error'); }
@@ -401,12 +433,19 @@ export async function initCollaboratorAgenda({ client, profile, root = document 
   agendaProfessional?.addEventListener('change', () => { closeDetail(); refresh().catch(() => {}); });
   clearReceipt();
   await loadLookups();
+  initManualAgendaForm({root,client,profile,canChooseProfessional:manager,staffRows,agendaDate,professionalFilter:agendaProfessional,onSaved:async({date,professionalUserId})=>{
+    if(agendaDate)agendaDate.value=date;
+    if(originFilter?.value==='site')originFilter.value='all';
+    if(manager&&agendaProfessional?.value&&agendaProfessional.value!==professionalUserId)agendaProfessional.value=professionalUserId;
+    closeDetail();
+    await refresh();
+  }});
   await refresh();
   return {
     refresh, refreshClients, openAppointment, closeDetail,
     getCurrentAppointment: () => {
       const appointment = appointments.get(currentAppointmentId) || null;
-      return appointment && isOwnClinicalAppointment(profile, appointment) ? appointment : null;
+      return appointment && isOwnClinicalAppointment(profile, appointment) && canOpenClinicalAppointment(appointment) ? appointment : null;
     },
   };
 }
